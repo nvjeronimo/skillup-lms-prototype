@@ -113,8 +113,8 @@ export const threeLevelCourse: Course = {
       isCompleted: false,
       topics: [
         { id: "qs-t1", type: "Video", title: "Introduction to the DMAIC methodology", duration: "3m 20s", completed: true },
-        { id: "qs-t2", type: "Quiz", title: "Practice Quiz: Define and Measure", duration: "3m 20s", completed: false, active: true },
-        { id: "qs-t3", type: "Reading", title: "Reading: Hierarchy in mockups", duration: "3m 20s", completed: false },
+        { id: "qs-t2", type: "Quiz", title: "Define and Measure", duration: "3m 20s", completed: false, active: true, assignmentType: "Practice" },
+        { id: "qs-t3", type: "Reading", title: "Hierarchy in mockups", duration: "3m 20s", completed: false },
         { id: "qs-t4", type: "Video", title: "Capstone reflection", duration: "3m 20s", completed: false, locked: true },
       ],
     },

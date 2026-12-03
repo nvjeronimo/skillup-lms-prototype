@@ -134,7 +134,7 @@ export const outline: Course = {
             {
               id: "sec3-m1-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Authentication",
+              title: "Authentication",
               duration: "8 min approx.",
               completed: false,
             },
@@ -210,7 +210,7 @@ export const outline: Course = {
             {
               id: "sec3-m1-t9",
               type: "Quiz",
-              title: "Graded Quiz: Identity and authentication",
+              title: "Identity and authentication",
               duration: "12 min approx.",
               completed: false,
             },
@@ -345,7 +345,7 @@ export const outline: Course = {
             {
               id: "sec3-m2-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Access control",
+              title: "Access control",
               duration: "8 min approx.",
               completed: false,
             },
@@ -386,7 +386,7 @@ export const outline: Course = {
             {
               id: "sec3-m2-t10",
               type: "Quiz",
-              title: "Graded Quiz: Access control",
+              title: "Access control",
               duration: "12 min approx.",
               completed: false,
             },
@@ -521,7 +521,7 @@ export const outline: Course = {
             {
               id: "sec3-m3-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Cloud fundamentals",
+              title: "Cloud fundamentals",
               duration: "8 min approx.",
               completed: false,
             },
@@ -556,7 +556,7 @@ export const outline: Course = {
             {
               id: "sec3-m3-t10",
               type: "Quiz",
-              title: "Graded Quiz: Cloud security fundamentals",
+              title: "Cloud security fundamentals",
               duration: "12 min approx.",
               completed: false,
             },
@@ -611,7 +611,7 @@ export const outline: Course = {
             {
               id: "sec3-m4-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Protecting data",
+              title: "Protecting data",
               duration: "8 min approx.",
               completed: false,
               locked: true,
@@ -649,7 +649,7 @@ export const outline: Course = {
             {
               id: "sec3-m4-t9",
               type: "Quiz",
-              title: "Graded Quiz: Protecting data",
+              title: "Protecting data",
               duration: "15 min approx.",
               completed: false,
               locked: true,

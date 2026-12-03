@@ -148,7 +148,7 @@ export const page: CourseDetail = {
           title: "Module 1 · Social Media Strategy & Platform Fundamentals",
           items: [
             { title: "Assignment 01 · Platform and audience audit", score: "0/100 · 0%" },
-            { title: "Graded Quiz: Social strategy and platforms", score: "0/3 · 0%" },
+            { title: "Social strategy and platforms", score: "0/3 · 0%" },
           ],
         },
         {
@@ -159,7 +159,7 @@ export const page: CourseDetail = {
           title: "Module 3 · Social Commerce & Ecommerce Storefronts",
           items: [
             { title: "Assignment 03 · Product page and shop listing", score: "0/100 · 0%" },
-            { title: "Graded Quiz: Social commerce and storefronts", score: "0/3 · 0%" },
+            { title: "Social commerce and storefronts", score: "0/3 · 0%" },
           ],
         },
         {
@@ -169,7 +169,7 @@ export const page: CourseDetail = {
         {
           title: "Module 5 · Final Project, Assessment, and Wrap-Up",
           items: [
-            { title: "Final Project: Social commerce launch plan", score: "0/20 · 0%" },
+            { title: "Social commerce launch plan", score: "0/20 · 0%" },
             { title: "Final Assessment", score: "0/3 · 0%" },
           ],
         },

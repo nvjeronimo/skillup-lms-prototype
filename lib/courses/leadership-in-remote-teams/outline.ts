@@ -71,7 +71,7 @@ export const outline: Course = {
           topics: [
             { id: "lrt-m1-t4", type: "Reading", title: "Writing a team working agreement", duration: "12 min read approx.", completed: true },
             { id: "lrt-m1-t5", type: "Activity", title: "Draft the working agreement for a team of six", duration: "20 min approx.", completed: true },
-            { id: "lrt-m1-t6", type: "Quiz", title: "Graded Quiz: Trust and expectations", duration: "10 min approx.", completed: true },
+            { id: "lrt-m1-t6", type: "Quiz", title: "Trust and expectations", duration: "10 min approx.", completed: true },
           ],
         },
       ],
@@ -123,7 +123,7 @@ export const outline: Course = {
                 { id: "lrt-m2-t3-ln8", ts: "1:47", text: "And when a call must fall outside someone's hours, rotate the cost. The same person should not take the late slot every week." },
               ],
             },
-            { id: "lrt-m2-t4", type: "Practice Assignment", title: "Practice Quiz: Channels and response times", duration: "8 min approx.", completed: true },
+            { id: "lrt-m2-t4", type: "Practice Assignment", title: "Channels and response times", duration: "8 min approx.", completed: true },
           ],
         },
         {
@@ -208,7 +208,7 @@ export const outline: Course = {
               ],
             },
             { id: "lrt-m3-t5", type: "Reading", title: "Belonging and informal contact at a distance", duration: "10 min read approx.", completed: false },
-            { id: "lrt-m3-t6", type: "Quiz", title: "Graded Quiz: Meetings and rituals", duration: "10 min approx.", completed: false },
+            { id: "lrt-m3-t6", type: "Quiz", title: "Meetings and rituals", duration: "10 min approx.", completed: false },
           ],
         },
       ],
@@ -234,7 +234,7 @@ export const outline: Course = {
           id: "lrt-m4-l2",
           label: "Final project",
           topics: [
-            { id: "lrt-m4-t4", type: "Project", title: "Final Project: 30-day plan for a remote team", duration: "1 h approx.", completed: false, locked: true },
+            { id: "lrt-m4-t4", type: "Project", title: "30-day plan for a remote team", duration: "1 h approx.", completed: false, locked: true },
             { id: "lrt-m4-t5", type: "Reading", title: "After you submit: how your mentor grades the 30-day plan", duration: "15 min read approx.", completed: false, locked: true },
             { id: "lrt-m4-t6", type: "Video", title: "Course wrap-up and next steps", duration: "5 min", completed: false, locked: true },
           ],

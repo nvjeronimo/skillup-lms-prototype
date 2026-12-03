@@ -539,13 +539,41 @@ export function getQuiz(topic: FlatTopic): QuizQuestion[] {
 }
 
 /**
+ * Practice, graded or final. The title used to carry this ("Graded Quiz:", "Final Exam:").
+ * It now lives on the badge: `assignmentType` when the course names it, otherwise the topic
+ * type (a Quiz is graded; "Final Assessment" still says final) — never a prefix on the title.
+ */
+export function quizVariant(topic: FlatTopic): "practice" | "graded" | "final" {
+  const assignment = (topic.assignmentType ?? "").toLowerCase();
+  const title = topic.title.toLowerCase();
+  if (assignment.includes("practice")) return "practice";
+  if (
+    assignment.includes("final") ||
+    assignment.includes("exam") ||
+    title.includes("final") ||
+    title.includes("exam")
+  ) {
+    return "final";
+  }
+  if (
+    assignment.includes("graded") ||
+    topic.type === "Graded Assignment" ||
+    topic.type === "Quiz" ||
+    title.includes("graded")
+  ) {
+    return "graded";
+  }
+  return "practice";
+}
+
+/**
  * Quiz configuration for a topic. Mirrors Open edX: these values come from the
  * SUBSECTION (grading policy + assignment type), not from the problem blocks.
  */
 export function getQuizConfig(topic: FlatTopic, mode?: QuizMode): QuizConfig {
-  const title = topic.title.toLowerCase();
-  const isFinal = title.includes("final") || title.includes("exam");
-  const isGraded = isFinal || topic.type === "Graded Assignment" || title.includes("graded");
+  const variant = quizVariant(topic);
+  const isFinal = variant === "final";
+  const isGraded = variant === "graded" || isFinal;
 
   // A is the platform page, so every quiz opens in A. B is reached only by
   // asking for it in the demo menu — a reviewer should have to choose the
@@ -601,12 +629,16 @@ export function getQuizConfig(topic: FlatTopic, mode?: QuizMode): QuizConfig {
 
 /**
  * The quiz header's type badge: the grading policy's assignment type of a graded quiz, as the
- * course names it (`Topic.assignmentType`), or "Practice" for an ungraded one. Data, never a
- * string picked here: Open edX shows the subsection's assignment type, whatever the course
- * called it.
+ * course names it (`Topic.assignmentType`). Without one, a Quiz is "Graded quiz", a final
+ * assessment is "Final exam", and an ungraded quiz is "Practice". The title does not carry
+ * that word.
  */
 export function quizBadgeLabel(topic: FlatTopic): string {
-  return topic.assignmentType ?? "Practice";
+  if (topic.assignmentType) return topic.assignmentType;
+  const variant = quizVariant(topic);
+  if (variant === "final") return "Final exam";
+  if (variant === "graded") return "Graded quiz";
+  return "Practice";
 }
 
 /**

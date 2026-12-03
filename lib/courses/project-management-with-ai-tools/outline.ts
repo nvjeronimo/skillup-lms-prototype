@@ -90,8 +90,8 @@ export const outline: Course = {
               ],
             },
             { id: "pma-m1-t6", type: "Activity", title: "Turn a kickoff email into a one-page charter", duration: "25 min approx.", completed: true },
-            { id: "pma-m1-t7", type: "Practice Assignment", title: "Practice Quiz: Project foundations", duration: "8 min approx.", completed: true },
-            { id: "pma-m1-t8", type: "Quiz", title: "Graded Quiz: Foundations and AI basics", duration: "10 min approx.", completed: true },
+            { id: "pma-m1-t7", type: "Practice Assignment", title: "Project foundations", duration: "8 min approx.", completed: true },
+            { id: "pma-m1-t8", type: "Quiz", title: "Foundations and AI basics", duration: "10 min approx.", completed: true },
           ],
         },
       ],
@@ -152,7 +152,7 @@ export const outline: Course = {
           label: "Schedules and sprints",
           topics: [
             { id: "pma-m2-t5", type: "Reading", title: "Dependencies, critical path and buffers", duration: "18 min read approx.", completed: true },
-            { id: "pma-m2-t6", type: "Practice Assignment", title: "Practice Quiz: Planning and estimating", duration: "10 min approx.", completed: true },
+            { id: "pma-m2-t6", type: "Practice Assignment", title: "Planning and estimating", duration: "10 min approx.", completed: true },
             {
               id: "pma-m2-t7",
               type: "Video",
@@ -216,8 +216,8 @@ export const outline: Course = {
           topics: [
             { id: "pma-m3-t5", type: "Reading", title: "Status reports people read", duration: "12 min read approx.", completed: false },
             { id: "pma-m3-t6", type: "Video", title: "Meeting notes, decisions and actions with an AI assistant", duration: "16 min", completed: false },
-            { id: "pma-m3-t7", type: "Practice Assignment", title: "Practice Quiz: Risk and communication", duration: "10 min approx.", completed: false },
-            { id: "pma-m3-t8", type: "Quiz", title: "Graded Quiz: Risks and stakeholders", duration: "12 min approx.", completed: false },
+            { id: "pma-m3-t7", type: "Practice Assignment", title: "Risk and communication", duration: "10 min approx.", completed: false },
+            { id: "pma-m3-t8", type: "Quiz", title: "Risks and stakeholders", duration: "12 min approx.", completed: false },
           ],
         },
       ],
@@ -247,7 +247,7 @@ export const outline: Course = {
             { id: "pma-m4-t5", type: "Reading", title: "Confidential data, client contracts and AI tools", duration: "14 min read approx.", completed: false },
             { id: "pma-m4-t6", type: "Video", title: "When the plan changes: change requests and replanning", duration: "15 min", completed: false },
             { id: "pma-m4-t7", type: "Graded Assignment", title: "Assignment 02 · Risk register and status report", duration: "50 min approx.", completed: false },
-            { id: "pma-m4-t8", type: "Quiz", title: "Graded Quiz: Tracking and reporting", duration: "12 min approx.", completed: false },
+            { id: "pma-m4-t8", type: "Quiz", title: "Tracking and reporting", duration: "12 min approx.", completed: false },
           ],
         },
       ],
@@ -266,7 +266,7 @@ export const outline: Course = {
           topics: [
             { id: "pma-m5-t1", type: "Reading", title: "Final project brief: plan a product launch", duration: "12 min read approx.", completed: false, locked: true },
             { id: "pma-m5-t2", type: "Video", title: "Planning your project pack", duration: "12 min", completed: false, locked: true },
-            { id: "pma-m5-t3", type: "Project", title: "Final Project: Project plan pack", duration: "1 h 30 min approx.", completed: false, locked: true },
+            { id: "pma-m5-t3", type: "Project", title: "Project plan pack", duration: "1 h 30 min approx.", completed: false, locked: true },
             { id: "pma-m5-t4", type: "Reading", title: "After you submit: how your mentor grades the plan pack", duration: "25 min read approx.", completed: false, locked: true },
           ],
         },

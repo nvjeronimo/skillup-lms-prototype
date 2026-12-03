@@ -115,7 +115,7 @@ export const page: CourseDetail = {
         iso: "2026-11-03",
         day: "03",
         month: "NOV",
-        title: "Graded Quiz: AI for visual content",
+        title: "AI for visual content",
         detail: "Assignment due · 11:59 PM · your time",
         relative: relativeLabel("2026-11-03"),
         relativeColor: relativeColor("2026-11-03"),
@@ -156,7 +156,7 @@ export const page: CourseDetail = {
           title: "Module 1 · Brand Strategy & Voice Systems",
           items: [
             { title: "Assignment 01 · Brand voice guide", score: "90/100 · 90%" },
-            { title: "Graded Quiz: Brand strategy and voice", score: "3/3 · 100%" },
+            { title: "Brand strategy and voice", score: "3/3 · 100%" },
           ],
         },
         {
@@ -165,12 +165,12 @@ export const page: CourseDetail = {
         },
         {
           title: "Module 3 · AI for Visual Content",
-          items: [{ title: "Graded Quiz: AI for visual content", score: "0/3 · 0%" }],
+          items: [{ title: "AI for visual content", score: "0/3 · 0%" }],
         },
         {
           title: "Module 4 · Final Project, Assessment, and Wrap-Up",
           items: [
-            { title: "Final Project: Brand content kit", score: "0/20 · 0%" },
+            { title: "Brand content kit", score: "0/20 · 0%" },
             { title: "Final Assessment", score: "0/3 · 0%" },
           ],
         },

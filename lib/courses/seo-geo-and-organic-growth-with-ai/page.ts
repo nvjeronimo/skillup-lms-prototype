@@ -146,7 +146,7 @@ export const page: CourseDetail = {
           title: "Module 1 · How Search Works & Keyword Strategy",
           items: [
             { title: "Assignment 01 · Keyword map", score: "0/100 · 0%" },
-            { title: "Graded Quiz: Search and keyword strategy", score: "0/3 · 0%" },
+            { title: "Search and keyword strategy", score: "0/3 · 0%" },
           ],
         },
         {
@@ -155,12 +155,12 @@ export const page: CourseDetail = {
         },
         {
           title: "Module 3 · GEO, Authority and Measurement",
-          items: [{ title: "Graded Quiz: GEO, authority and measurement", score: "0/3 · 0%" }],
+          items: [{ title: "GEO, authority and measurement", score: "0/3 · 0%" }],
         },
         {
           title: "Module 4 · Final Project, Assessment, and Wrap-Up",
           items: [
-            { title: "Final Project: Organic growth plan", score: "0/20 · 0%" },
+            { title: "Organic growth plan", score: "0/20 · 0%" },
             { title: "Final Assessment", score: "0/3 · 0%" },
           ],
         },

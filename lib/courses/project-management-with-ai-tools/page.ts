@@ -103,7 +103,7 @@ export const page: CourseDetail = {
         iso: "2026-11-10",
         day: "10",
         month: "NOV",
-        title: "Graded Quiz: Risks and stakeholders",
+        title: "Risks and stakeholders",
         detail: "Assignment due · 11:59 PM · your time",
         relative: relativeLabel("2026-11-10"),
         relativeColor: relativeColor("2026-11-10"),
@@ -142,7 +142,7 @@ export const page: CourseDetail = {
       sections: [
         {
           title: "Module 1 · Project Foundations and Where AI Fits",
-          items: [{ title: "Graded Quiz: Foundations and AI basics", score: "3/3 · 100%" }],
+          items: [{ title: "Foundations and AI basics", score: "3/3 · 100%" }],
         },
         {
           title: "Module 2 · Planning and Estimating with AI",
@@ -150,19 +150,19 @@ export const page: CourseDetail = {
         },
         {
           title: "Module 3 · Risks, Stakeholders and Communication",
-          items: [{ title: "Graded Quiz: Risks and stakeholders", score: "0/3 · 0%" }],
+          items: [{ title: "Risks and stakeholders", score: "0/3 · 0%" }],
         },
         {
           title: "Module 4 · Tracking, Reporting and Responsible Use",
           items: [
             { title: "Assignment 02 · Risk register and status report", score: "0/100 · 0%" },
-            { title: "Graded Quiz: Tracking and reporting", score: "0/3 · 0%" },
+            { title: "Tracking and reporting", score: "0/3 · 0%" },
           ],
         },
         {
           title: "Module 5 · Final Project and Wrap-Up",
           items: [
-            { title: "Final Project: Project plan pack", score: "0/20 · 0%" },
+            { title: "Project plan pack", score: "0/20 · 0%" },
             { title: "Final Assessment", score: "0/3 · 0%" },
           ],
         },

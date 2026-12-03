@@ -150,7 +150,7 @@ export const page: CourseDetail = {
           title: "Module 1 · Paid Media Foundations & Search Advertising",
           items: [
             { title: "Assignment 01 · Search campaign plan", score: "0/100 · 0%" },
-            { title: "Graded Quiz: Paid media foundations", score: "0/3 · 0%" },
+            { title: "Paid media foundations", score: "0/3 · 0%" },
           ],
         },
         {
@@ -159,12 +159,12 @@ export const page: CourseDetail = {
         },
         {
           title: "Module 3 · Measurement, Optimization & AI-Integrated Strategy",
-          items: [{ title: "Graded Quiz: Measurement and AI-integrated strategy", score: "0/3 · 0%" }],
+          items: [{ title: "Measurement and AI-integrated strategy", score: "0/3 · 0%" }],
         },
         {
           title: "Module 4 · Final Project, Assessment, and Wrap-Up",
           items: [
-            { title: "Final Project: Integrated campaign plan", score: "0/20 · 0%" },
+            { title: "Integrated campaign plan", score: "0/20 · 0%" },
             { title: "Final Assessment", score: "0/3 · 0%" },
           ],
         },

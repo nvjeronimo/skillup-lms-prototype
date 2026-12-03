@@ -104,7 +104,7 @@ export const page: CourseDetail = {
         iso: "2026-11-24",
         day: "24",
         month: "NOV",
-        title: "Graded Quiz: Python and pandas foundations",
+        title: "Python and pandas foundations",
         detail: "Assignment due · 11:59 PM · your time",
         relative: relativeLabel("2026-11-24"),
         relativeColor: relativeColor("2026-11-24"),
@@ -141,7 +141,7 @@ export const page: CourseDetail = {
       sections: [
         {
           title: "Module 1 · Python for Analysts",
-          items: [{ title: "Graded Quiz: Python and pandas foundations", score: "0/3 · 0%" }],
+          items: [{ title: "Python and pandas foundations", score: "0/3 · 0%" }],
         },
         {
           title: "Module 2 · Cleaning and Reshaping Business Data",
@@ -149,7 +149,7 @@ export const page: CourseDetail = {
         },
         {
           title: "Module 3 · Exploring and Visualizing",
-          items: [{ title: "Graded Quiz: Exploration and visualization", score: "0/3 · 0%" }],
+          items: [{ title: "Exploration and visualization", score: "0/3 · 0%" }],
         },
         {
           title: "Module 4 · Models for Business Decisions",
@@ -158,7 +158,7 @@ export const page: CourseDetail = {
         {
           title: "Module 5 · Capstone: From Analysis to Recommendation",
           items: [
-            { title: "Capstone Project: Pricing and retention review", score: "0/20 · 0%" },
+            { title: "Pricing and retention review", score: "0/20 · 0%" },
             { title: "Final Assessment", score: "0/3 · 0%" },
           ],
         },

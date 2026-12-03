@@ -90,7 +90,7 @@ export const page: CourseDetail = {
         iso: "2026-11-03",
         day: "03",
         month: "NOV",
-        title: "Graded Quiz: Meetings and rituals",
+        title: "Meetings and rituals",
         detail: "Assignment due · 11:59 PM · your time",
         relative: relativeLabel("2026-11-03"),
         relativeColor: relativeColor("2026-11-03"),
@@ -100,7 +100,7 @@ export const page: CourseDetail = {
         iso: "2026-11-17",
         day: "17",
         month: "NOV",
-        title: "Final Project: 30-day plan for a remote team",
+        title: "30-day plan for a remote team",
         detail: "Project due · 11:59 PM · your time",
         relative: relativeLabel("2026-11-17"),
         relativeColor: relativeColor("2026-11-17"),
@@ -138,7 +138,7 @@ export const page: CourseDetail = {
       sections: [
         {
           title: "Module 1 · Trust and Expectations at a Distance",
-          items: [{ title: "Graded Quiz: Trust and expectations", score: "3/3 · 100%" }],
+          items: [{ title: "Trust and expectations", score: "3/3 · 100%" }],
         },
         {
           title: "Module 2 · Communication Norms",
@@ -146,11 +146,11 @@ export const page: CourseDetail = {
         },
         {
           title: "Module 3 · Meetings, Rituals and Async Work",
-          items: [{ title: "Graded Quiz: Meetings and rituals", score: "0/3 · 0%" }],
+          items: [{ title: "Meetings and rituals", score: "0/3 · 0%" }],
         },
         {
           title: "Module 4 · Performance, Feedback and Wellbeing",
-          items: [{ title: "Final Project: 30-day plan for a remote team", score: "0/20 · 0%" }],
+          items: [{ title: "30-day plan for a remote team", score: "0/20 · 0%" }],
         },
       ],
     },

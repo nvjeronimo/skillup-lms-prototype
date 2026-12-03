@@ -230,7 +230,7 @@ export const personas: Record<PersonaId, Persona> = {
     firstName: "Priya",
     blurb: "Credential collector · ahead of cohort · six enrollments",
     enrolments: [
-      sixSigma({ pct: 71, topicsDone: 30, nextTopic: { type: "Quiz", title: "Practice Quiz: Analyze", href: "#" }, cert: "audit_passing" }),
+      sixSigma({ pct: 71, topicsDone: 30, nextTopic: { type: "Quiz", title: "Analyze", href: "#" }, cert: "audit_passing" }),
       { id: "remote-teams", title: "Leadership in Remote Teams", provider: "SkillUp", selfPaced: true, status: "completed", pct: 100, topicsDone: 24, topicsTotal: 24, cert: "downloadable", lastActive: "2 months ago" },
       { id: "agile", title: "Agile Delivery", provider: "SkillUp", selfPaced: true, status: "completed", pct: 100, topicsDone: 20, topicsTotal: 20, cert: "downloadable", lastActive: "4 months ago" },
       { id: "sql", title: "Data Analytics with SQL", provider: "SkillUp", selfPaced: true, status: "completed", pct: 100, topicsDone: 35, topicsTotal: 35, cert: "generating", lastActive: "Yesterday" },

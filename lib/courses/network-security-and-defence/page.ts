@@ -100,7 +100,7 @@ export const page: CourseDetail = {
         iso: "2026-12-01",
         day: "01",
         month: "DEC",
-        title: "Graded Quiz: How networks work",
+        title: "How networks work",
         detail: "Assignment due · 11:59 PM · your time",
         relative: relativeLabel("2026-12-01"),
         relativeColor: relativeColor("2026-12-01"),
@@ -131,23 +131,23 @@ export const page: CourseDetail = {
         { type: "Project", weight: "30%", grade: "0%", weighted: "0%" },
       ],
       sections: [
-        { title: "Module 1 · How Networks Work", items: [{ title: "Graded Quiz: How networks work", score: "0/10 · 0%" }] },
+        { title: "Module 1 · How Networks Work", items: [{ title: "How networks work", score: "0/10 · 0%" }] },
         {
           title: "Module 2 · Network Threats and Segmentation",
           items: [
             { title: "Assignment 01 · Segmentation plan for a two-site office", score: "0/20 · 0%" },
-            { title: "Graded Quiz: Threats and segmentation", score: "0/10 · 0%" },
+            { title: "Threats and segmentation", score: "0/10 · 0%" },
           ],
         },
         {
           title: "Module 3 · Firewalls, Detection and Monitoring",
-          items: [{ title: "Graded Quiz: Firewalls and monitoring", score: "0/10 · 0%" }],
+          items: [{ title: "Firewalls and monitoring", score: "0/10 · 0%" }],
         },
         {
           title: "Module 4 · Secure Communication and Wireless",
           items: [
             { title: "Network hardening review", score: "0/20 · 0%" },
-            { title: "Graded Quiz: Secure communication and wireless", score: "0/10 · 0%" },
+            { title: "Secure communication and wireless", score: "0/10 · 0%" },
           ],
         },
       ],

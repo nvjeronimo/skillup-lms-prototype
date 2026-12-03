@@ -142,7 +142,7 @@ export const outline: Course = {
             {
               id: "sec2-m1-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Network basics",
+              title: "Network basics",
               duration: "8 min approx.",
               completed: false,
             },
@@ -213,7 +213,7 @@ export const outline: Course = {
             {
               id: "sec2-m1-t9",
               type: "Quiz",
-              title: "Graded Quiz: How networks work",
+              title: "How networks work",
               duration: "12 min approx.",
               completed: false,
             },
@@ -264,7 +264,7 @@ export const outline: Course = {
             {
               id: "sec2-m2-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Threats and zones",
+              title: "Threats and zones",
               duration: "8 min approx.",
               completed: false,
             },
@@ -299,7 +299,7 @@ export const outline: Course = {
             {
               id: "sec2-m2-t10",
               type: "Quiz",
-              title: "Graded Quiz: Threats and segmentation",
+              title: "Threats and segmentation",
               duration: "12 min approx.",
               completed: false,
             },
@@ -387,7 +387,7 @@ export const outline: Course = {
             {
               id: "sec2-m3-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Firewalls",
+              title: "Firewalls",
               duration: "8 min approx.",
               completed: false,
             },
@@ -428,7 +428,7 @@ export const outline: Course = {
             {
               id: "sec2-m3-t10",
               type: "Quiz",
-              title: "Graded Quiz: Firewalls and monitoring",
+              title: "Firewalls and monitoring",
               duration: "12 min approx.",
               completed: false,
             },
@@ -483,7 +483,7 @@ export const outline: Course = {
             {
               id: "sec2-m4-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Secure communication",
+              title: "Secure communication",
               duration: "8 min approx.",
               completed: false,
               locked: true,
@@ -521,7 +521,7 @@ export const outline: Course = {
             {
               id: "sec2-m4-t9",
               type: "Quiz",
-              title: "Graded Quiz: Secure communication and wireless",
+              title: "Secure communication and wireless",
               duration: "15 min approx.",
               completed: false,
               locked: true,
