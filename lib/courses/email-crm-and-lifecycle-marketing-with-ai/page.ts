@@ -146,20 +146,20 @@ export const page: CourseDetail = {
           title: "Module 1 · Email Foundations & Deliverability",
           items: [
             { title: "Assignment 01 · Welcome series", score: "0/100 · 0%" },
-            { title: "Graded Quiz: Email foundations", score: "0/3 · 0%" },
+            { title: "Email foundations", score: "0/3 · 0%" },
           ],
         },
         {
           title: "Module 2 · CRM, Segmentation & Lifecycle Automation",
           items: [
             { title: "Assignment 02 · Lifecycle map and segments", score: "0/100 · 0%" },
-            { title: "Graded Quiz: CRM and automation", score: "0/3 · 0%" },
+            { title: "CRM and automation", score: "0/3 · 0%" },
           ],
         },
         {
           title: "Module 3 · AI Personalization, Final Project, and Wrap-Up",
           items: [
-            { title: "Final Project: Lifecycle email plan", score: "0/20 · 0%" },
+            { title: "Lifecycle email plan", score: "0/20 · 0%" },
             { title: "Final Assessment", score: "0/3 · 0%" },
           ],
         },

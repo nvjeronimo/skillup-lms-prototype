@@ -104,7 +104,7 @@ export const outline: Course = {
               ],
             },
             { id: "cps-m3-t2", type: "Graded Assignment", title: "Milestone 3 · Measurement plan and AI workflow log", duration: "45 min approx.", completed: false },
-            { id: "cps-m3-t3", type: "Practice Assignment", title: "Practice Quiz: Is your project ready to submit?", duration: "10 min approx.", completed: false },
+            { id: "cps-m3-t3", type: "Practice Assignment", title: "Is your project ready to submit?", duration: "10 min approx.", completed: false },
           ],
         },
       ],

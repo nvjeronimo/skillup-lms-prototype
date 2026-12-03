@@ -100,7 +100,7 @@ export const page: CourseDetail = {
         iso: "2027-01-12",
         day: "12",
         month: "JAN",
-        title: "Graded Quiz: Security operations",
+        title: "Security operations",
         detail: "Assignment due · 11:59 PM · your time",
         relative: relativeLabel("2027-01-12"),
         relativeColor: relativeColor("2027-01-12"),
@@ -133,24 +133,24 @@ export const page: CourseDetail = {
       sections: [
         {
           title: "Module 1 · Inside Security Operations",
-          items: [{ title: "Graded Quiz: Security operations", score: "0/10 · 0%" }],
+          items: [{ title: "Security operations", score: "0/10 · 0%" }],
         },
         {
           title: "Module 2 · Detection and Triage",
           items: [
             { title: "Assignment 01 · Triage report for three alerts", score: "0/20 · 0%" },
-            { title: "Graded Quiz: Detection and triage", score: "0/10 · 0%" },
+            { title: "Detection and triage", score: "0/10 · 0%" },
           ],
         },
         {
           title: "Module 3 · The Incident Response Lifecycle",
-          items: [{ title: "Graded Quiz: Incident response", score: "0/10 · 0%" }],
+          items: [{ title: "Incident response", score: "0/10 · 0%" }],
         },
         {
           title: "Module 4 · Evidence, Communication and Learning",
           items: [
             { title: "Tabletop exercise: incident summary", score: "0/20 · 0%" },
-            { title: "Graded Quiz: Evidence and communication", score: "0/10 · 0%" },
+            { title: "Evidence and communication", score: "0/10 · 0%" },
           ],
         },
       ],

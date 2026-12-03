@@ -111,7 +111,7 @@ export const page: CourseDetail = {
         iso: "2026-11-04",
         day: "04",
         month: "NOV",
-        title: "Graded Quiz: Synthesis and problem framing",
+        title: "Synthesis and problem framing",
         detail: "Assignment due · 11:59 PM · your time",
         relative: relativeLabel("2026-11-04"),
         relativeColor: relativeColor("2026-11-04"),
@@ -148,24 +148,24 @@ export const page: CourseDetail = {
         {
           title: "Module 1 · Empathize: Understanding Users",
           items: [
-            { title: "Graded Quiz: Research foundations", score: "0/3 · 0%" },
+            { title: "Research foundations", score: "0/3 · 0%" },
             { title: "Persona research draft", score: "0/20 · 0%" },
           ],
         },
         {
           title: "Module 2 · Define: From Research to Problem Statements",
-          items: [{ title: "Graded Quiz: Synthesis and problem framing", score: "0/3 · 0%" }],
+          items: [{ title: "Synthesis and problem framing", score: "0/3 · 0%" }],
         },
         {
           title: "Module 3 · Ideate and Prototype",
           items: [
             { title: "Prototype critique", score: "0/20 · 0%" },
-            { title: "Graded Quiz: Ideate and prototype", score: "0/3 · 0%" },
+            { title: "Ideate and prototype", score: "0/3 · 0%" },
           ],
         },
         {
           title: "Module 4 · Test, Iterate, and Final Project",
-          items: [{ title: "Final Project: Research-backed redesign", score: "0/20 · 0%" }],
+          items: [{ title: "Research-backed redesign", score: "0/20 · 0%" }],
         },
       ],
     },

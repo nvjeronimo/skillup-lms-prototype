@@ -88,8 +88,8 @@ export const outline: Course = {
               ],
             },
             { id: "ipa-m1-t6", type: "Activity", title: "Name the events for a sign-up flow", duration: "20 min approx.", completed: true },
-            { id: "ipa-m1-t7", type: "Practice Assignment", title: "Practice Quiz: Events and metrics", duration: "8 min approx.", completed: true },
-            { id: "ipa-m1-t8", type: "Quiz", title: "Graded Quiz: Analytics foundations", duration: "10 min approx.", completed: true },
+            { id: "ipa-m1-t7", type: "Practice Assignment", title: "Events and metrics", duration: "8 min approx.", completed: true },
+            { id: "ipa-m1-t8", type: "Quiz", title: "Analytics foundations", duration: "10 min approx.", completed: true },
           ],
         },
       ],
@@ -135,7 +135,7 @@ export const outline: Course = {
           topics: [
             { id: "ipa-m2-t5", type: "Reading", title: "Segmentation: who behaves differently, and why it matters", duration: "13 min read approx.", completed: true },
             { id: "ipa-m2-t6", type: "Video", title: "What averages hide: medians, percentiles and distributions", duration: "14 min", completed: true },
-            { id: "ipa-m2-t7", type: "Practice Assignment", title: "Practice Quiz: Funnels and segments", duration: "8 min approx.", completed: true },
+            { id: "ipa-m2-t7", type: "Practice Assignment", title: "Funnels and segments", duration: "8 min approx.", completed: true },
             { id: "ipa-m2-t8", type: "Graded Assignment", title: "Assignment 01 · Funnel analysis", duration: "40 min approx.", completed: true },
           ],
         },
@@ -182,8 +182,8 @@ export const outline: Course = {
           topics: [
             { id: "ipa-m3-t5", type: "Reading", title: "Churn: defining it before you measure it", duration: "12 min read approx.", completed: true },
             { id: "ipa-m3-t6", type: "Video", title: "Feature adoption and depth of use", duration: "13 min", completed: true },
-            { id: "ipa-m3-t7", type: "Practice Assignment", title: "Practice Quiz: Retention", duration: "8 min approx.", completed: true },
-            { id: "ipa-m3-t8", type: "Quiz", title: "Graded Quiz: Retention and engagement", duration: "12 min approx.", completed: true },
+            { id: "ipa-m3-t7", type: "Practice Assignment", title: "Retention", duration: "8 min approx.", completed: true },
+            { id: "ipa-m3-t8", type: "Quiz", title: "Retention and engagement", duration: "12 min approx.", completed: true },
           ],
         },
       ],
@@ -219,7 +219,7 @@ export const outline: Course = {
             },
             { id: "ipa-m4-t2", type: "Reading", title: "Reading a test result: significance, effect size and patience", duration: "15 min read approx.", completed: true },
             { id: "ipa-m4-t3", type: "Video", title: "Correlation, causation and the questions data cannot answer", duration: "12 min", completed: true },
-            { id: "ipa-m4-t4", type: "Practice Assignment", title: "Practice Quiz: Experiments", duration: "8 min approx.", completed: true },
+            { id: "ipa-m4-t4", type: "Practice Assignment", title: "Experiments", duration: "8 min approx.", completed: true },
           ],
         },
         {
@@ -227,7 +227,7 @@ export const outline: Course = {
           label: "Final project",
           topics: [
             { id: "ipa-m4-t5", type: "Reading", title: "Writing an analysis people act on", duration: "12 min read approx.", completed: true },
-            { id: "ipa-m4-t6", type: "Project", title: "Final Project: Product health report", duration: "50 min approx.", completed: true },
+            { id: "ipa-m4-t6", type: "Project", title: "Product health report", duration: "50 min approx.", completed: true },
             { id: "ipa-m4-t7", type: "Reading", title: "After you submit: how your mentor grades the product health report", duration: "18 min read approx.", completed: true },
             { id: "ipa-m4-t8", type: "Video", title: "Course wrap-up and next steps", duration: "6 min", completed: true },
           ],

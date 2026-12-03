@@ -134,7 +134,7 @@ export const outline: Course = {
             {
               id: "sec1-m1-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Security principles",
+              title: "Security principles",
               duration: "8 min approx.",
               completed: false,
             },
@@ -210,7 +210,7 @@ export const outline: Course = {
             {
               id: "sec1-m1-t9",
               type: "Quiz",
-              title: "Graded Quiz: Principles and risk",
+              title: "Principles and risk",
               duration: "12 min approx.",
               completed: false,
             },
@@ -345,7 +345,7 @@ export const outline: Course = {
             {
               id: "sec1-m2-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Threats and malware",
+              title: "Threats and malware",
               duration: "8 min approx.",
               completed: false,
             },
@@ -386,7 +386,7 @@ export const outline: Course = {
             {
               id: "sec1-m2-t10",
               type: "Quiz",
-              title: "Graded Quiz: The threat landscape",
+              title: "The threat landscape",
               duration: "12 min approx.",
               completed: false,
             },
@@ -479,7 +479,7 @@ export const outline: Course = {
             {
               id: "sec1-m3-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Social engineering",
+              title: "Social engineering",
               duration: "8 min approx.",
               completed: false,
             },
@@ -556,7 +556,7 @@ export const outline: Course = {
             {
               id: "sec1-m3-t10",
               type: "Quiz",
-              title: "Graded Quiz: The human factor",
+              title: "The human factor",
               duration: "12 min approx.",
               completed: false,
             },
@@ -611,7 +611,7 @@ export const outline: Course = {
             {
               id: "sec1-m4-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Frameworks and law",
+              title: "Frameworks and law",
               duration: "8 min approx.",
               completed: false,
               locked: true,
@@ -649,7 +649,7 @@ export const outline: Course = {
             {
               id: "sec1-m4-t9",
               type: "Quiz",
-              title: "Graded Quiz: Frameworks, law and ethics",
+              title: "Frameworks, law and ethics",
               duration: "15 min approx.",
               completed: false,
               locked: true,

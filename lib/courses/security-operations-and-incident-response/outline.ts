@@ -139,7 +139,7 @@ export const outline: Course = {
             {
               id: "sec4-m1-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Logs and telemetry",
+              title: "Logs and telemetry",
               duration: "8 min approx.",
               completed: false,
             },
@@ -215,7 +215,7 @@ export const outline: Course = {
             {
               id: "sec4-m1-t9",
               type: "Quiz",
-              title: "Graded Quiz: Security operations",
+              title: "Security operations",
               duration: "12 min approx.",
               completed: false,
             },
@@ -345,7 +345,7 @@ export const outline: Course = {
             {
               id: "sec4-m2-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: Detection and triage",
+              title: "Detection and triage",
               duration: "8 min approx.",
               completed: false,
             },
@@ -386,7 +386,7 @@ export const outline: Course = {
             {
               id: "sec4-m2-t10",
               type: "Quiz",
-              title: "Graded Quiz: Detection and triage",
+              title: "Detection and triage",
               duration: "12 min approx.",
               completed: false,
             },
@@ -521,7 +521,7 @@ export const outline: Course = {
             {
               id: "sec4-m3-t5",
               type: "Practice Assignment",
-              title: "Practice Quiz: The response lifecycle",
+              title: "The response lifecycle",
               duration: "8 min approx.",
               completed: false,
             },
@@ -556,7 +556,7 @@ export const outline: Course = {
             {
               id: "sec4-m3-t10",
               type: "Quiz",
-              title: "Graded Quiz: Incident response",
+              title: "Incident response",
               duration: "12 min approx.",
               completed: false,
             },
@@ -603,7 +603,7 @@ export const outline: Course = {
             {
               id: "sec4-m4-t4",
               type: "Practice Assignment",
-              title: "Practice Quiz: Evidence handling",
+              title: "Evidence handling",
               duration: "8 min approx.",
               completed: false,
               locked: true,
@@ -649,7 +649,7 @@ export const outline: Course = {
             {
               id: "sec4-m4-t9",
               type: "Quiz",
-              title: "Graded Quiz: Evidence and communication",
+              title: "Evidence and communication",
               duration: "15 min approx.",
               completed: false,
               locked: true,

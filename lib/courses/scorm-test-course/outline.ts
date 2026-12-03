@@ -48,7 +48,7 @@ export const outline: Course = {
           id: "sct-m2-l1",
           label: "M4.L2.A1",
           topics: [
-            { id: "sct-m2-t1", type: "Activity", title: "Activity: From Export to Board Narrative", duration: "15 min approx.", completed: false },
+            { id: "sct-m2-t1", type: "Activity", title: "From Export to Board Narrative", duration: "15 min approx.", completed: false },
           ],
         },
       ],
@@ -65,7 +65,7 @@ export const outline: Course = {
           id: "sct-m3-l1",
           label: "M5.L4.A1",
           topics: [
-            { id: "sct-m3-t1", type: "Activity", title: "Activity: Reading the Signal", duration: "15 min approx.", completed: false },
+            { id: "sct-m3-t1", type: "Activity", title: "Reading the Signal", duration: "15 min approx.", completed: false },
           ],
         },
       ],
@@ -82,7 +82,7 @@ export const outline: Course = {
           id: "sct-m4-l1",
           label: "M10.L2.A3",
           topics: [
-            { id: "sct-m4-t1", type: "Activity", title: "Activity: Clear the Prompt Queue", duration: "20 min approx.", completed: false },
+            { id: "sct-m4-t1", type: "Activity", title: "Clear the Prompt Queue", duration: "20 min approx.", completed: false },
           ],
         },
       ],
@@ -99,7 +99,7 @@ export const outline: Course = {
           id: "sct-m5-l1",
           label: "M12.L5.A2",
           topics: [
-            { id: "sct-m5-t1", type: "Activity", title: "Activity: Clearing the Deck", duration: "15 min approx.", completed: false },
+            { id: "sct-m5-t1", type: "Activity", title: "Clearing the Deck", duration: "15 min approx.", completed: false },
           ],
         },
       ],
