@@ -21,7 +21,7 @@ export interface TopicFooterNavProps {
   topicComplete?: boolean;
   onPrevious?: () => void;
   onNext?: () => void;
-  /** Mobile (<768): title hidden, milestone captions hidden. */
+  /** Mobile (<768): title hidden, counter only, milestone captions hidden. */
   compact?: boolean;
   className?: string;
 }
@@ -33,15 +33,21 @@ export interface TopicFooterNavProps {
  * text-tertiary) · Next (`LMS / Course Progression Button`, right-aligned).
  *
  * Responsive rules (also annotated on the Figma component):
- * - Desktop ≥1024 and Tablet 768–1023: the full row above.
- * - Mobile <768: same padding and 36px buttons; the topic title is hidden (the
- *   paginator stays) and milestone captions are hidden. The side columns hug their
- *   buttons (8px gap) and a milestone label may wrap to two lines. Previous is an
- *   icon-only arrow-left button (Figma `3985:61038`, Reading `5685:175603`; Nelson's
- *   SKO match review, 28 Oct 2026), named "Previous" for assistive tech.
+ * - Desktop ≥1024 and Tablet 768–1023: the full row above. Previous is the word
+ *   "Previous".
+ * - Mobile <768: same padding; the topic title is hidden (the paginator stays) and
+ *   milestone captions are hidden. The side columns hug their buttons (8px gap) and
+ *   a milestone label may wrap to two lines. Previous is an icon-only arrow-left
+ *   button (Figma `3985:61038`, Reading `5685:175603`; Nelson's SKO match review,
+ *   28 Oct 2026), named "Previous" for assistive tech.
+ *   Mobile standard (Nelson, 9 Dec 2026): Previous icon-only, Next text + arrow,
+ *   counter only. The sm control is 36px in the DS; larger touch targets are on by
+ *   default under 768px (app/layout.tsx THEME_INIT_SCRIPT, globals.css
+ *   [data-large-targets]), so the buttons measure 44 (Previous 44×44, Next 44 tall).
  * Next always reads "Next" + arrow; naming the next topic in the button is TBD.
  * Previous is disabled on the first topic, and hidden only on a course package (a SCORM course of
- * one topic, 4 Nov 2026), where there is nothing before it; Next is never hidden.
+ * one topic, 4 Nov 2026), where there is nothing before it. Next is never hidden, and it is
+ * disabled on the last topic.
  */
 export function TopicFooterNav({
   courseSlug = "",
@@ -80,7 +86,8 @@ export function TopicFooterNav({
         styles.nav,
         // Desktop/tablet: equal side columns keep the unit info centred, but a side never
         // shrinks below its content, so "Module completed" + "Go to next Module" pushes
-        // the centre over instead of wrapping inside a 36px button.
+        // the centre over instead of wrapping inside the sm button (36px where large
+        // targets are off). On mobile, large targets raise that floor to 44px.
         // Mobile: the side columns hug their buttons and the milestone label may wrap.
         compact ? styles.compact : styles.full,
         className,
