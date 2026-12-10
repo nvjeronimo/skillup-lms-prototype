@@ -7,9 +7,6 @@
 /* ICP: 8 between notes. */
 .list { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; gap: 8px; overflow-y: auto; }
 
-/* Empty: pushes the hint to the bottom of the panel, where it sits under a list. */
-.spacer { flex: 1 1 0%; }
-
 .hint {
   flex-shrink: 0;
   margin-top: 8px;
@@ -23,3 +20,6 @@
 }
 .hintIcon { margin-top: 2px; color: var(--color-icon-subtle); }
 .hintText { color: var(--color-text-muted); }
+
+/* No notes: the hint is the first thing in the panel, 12 under the tabs (ICP 8907:3736). */
+.hint:first-child { margin-top: 0; }

@@ -21,11 +21,10 @@ export function NotesTab({ topicId, courseSlug }: { topicId: string; courseSlug:
     router.push(`/course/${courseSlug}/topic/${topicId}`);
   }
 
-  // ICP Notes empty (10 Dec 2026): no cards and no count; only the hint.
+  // ICP Notes empty (8907:3736): no cards and no count; only the hint, right under the tabs.
   if (notes.length === 0) {
     return (
       <div className={styles.root}>
-        <div className={styles.spacer} />
         <NotesHint />
       </div>
     );
@@ -69,8 +68,7 @@ function NotesHint() {
     <div className={styles.hint}>
       <Icon icon={Info} size={16} className={styles.hintIcon} />
       <p className={`sk-text-body-medium-regular ${styles.hintText}`}>
-        Create notes from the Transcript tab — select a line, then click{" "}
-        <span className="sk-text-body-medium-semibold">Add Note</span>.
+        Create notes from the Transcript tab — select a line, then click Add Note.
       </p>
     </div>
   );
