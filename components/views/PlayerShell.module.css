@@ -73,6 +73,29 @@
    a short tab (Notes, Downloads) made the whole column narrower than the Transcript. Fill the
    scroll box instead; max-width still caps it at 1200 and the margins still centre it. */
 .videoStage { width: -moz-available; width: -webkit-fill-available; width: stretch; }
+/* 16px between the pinned actions (like/dislike, notes hint, download all) and Previous/Next.
+   Spacing/xl. Replaces the content-padding bottom (24/20/16) that made this gap ~24–32. */
+.videoActionsGap { padding-bottom: var(--sk-space-xl); }
+/* The title block translates up and clips away. Its height is the measured full size minus
+   how far the learner has scrolled it (set on the element). */
+.topicHeaderClip {
+  overflow: hidden;
+  flex-shrink: 0;
+  height: var(--topic-header-max, auto);
+}
+.topicHeaderInner {
+  transform: translateY(calc(-1 * var(--topic-header-hide, 0px)));
+  /* The 24 under the header (was .videoBody's margin) leaves with the header. */
+  padding-bottom: 24px;
+}
+/* Transcript / Notes / Downloads stay in view. The list under them is what scrolls. */
+.stickyTabs {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  flex-shrink: 0;
+  background-color: var(--color-bg-page);
+}
 .videoBodyFill { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
 .tabPanel { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
 /* The topic template wraps the tab in its own div (the page fade). That box has to pass the
@@ -93,7 +116,7 @@
 .videoBandDocked { padding: 0 0 8px; }
 .videoBandFull { padding-bottom: 12px; }
 .resume { padding-top: 4px; padding-bottom: 4px; }
-.videoBody { margin-top: 24px; }
+.videoBody { margin-top: 0; }
 
 /* Under the topic header: a partner lab 12 below it; a Reading (and a SCORM activity) a 1px
    rule 32 below it; every other type 24. */
