@@ -1,6 +1,8 @@
 /* The list scrolls. The hint stays at the bottom of the panel,
    the same way the transcript's like/dislike row does. */
-.root { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+/* The 16px under the hint is the panel's own gap (PlayerShell .videoActionsGap), shared with
+   the transcript's like/dislike row and Download all. */
+.root { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; gap: 12px; padding-top: 12px; }
 
 /* ICP: 8 between notes. */
 .list { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; gap: 8px; overflow-y: auto; }

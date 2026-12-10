@@ -1,7 +1,8 @@
 .empty { min-height: 0; flex: 1 1 0%; overflow-y: auto; padding-top: 12px; padding-bottom: 12px; }
 /* The file list scrolls. "Download all" stays at the bottom of the panel, the same way the
    transcript's like/dislike row does. */
-.list { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+/* The 16px under Download all is the panel's own gap (PlayerShell .videoActionsGap). */
+.list { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; gap: 8px; padding-top: 12px; }
 .files { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; gap: 8px; overflow-y: auto; }
 .footer {
   flex-shrink: 0;
