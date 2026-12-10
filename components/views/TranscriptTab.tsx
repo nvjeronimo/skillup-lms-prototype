@@ -253,7 +253,8 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
                 : transcript[0]?.id,
             })
           }
-          data-invented="notes: Open edX notes cannot anchor to a transcript line"
+          // Shown in both scopes (decision 044, amended 10 Dec 2026): a note is saved at a moment of
+          // the video, the line's timestamp, so the Notes tab is never a dead end in the Open edX scope.
           // DS Link Button, Type=Brand · Hierarchy=Primary · md: 1px bottom stroke in border/primary.
           className={`sk-text-body-medium-semibold ${styles.addNote}`}
         >
