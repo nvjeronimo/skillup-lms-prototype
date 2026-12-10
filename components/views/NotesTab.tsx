@@ -1,8 +1,7 @@
 import { useRouter } from "@/lib/router";
-import { Info, StickyNote } from "lucide-react";
+import { Info } from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { NoteItem } from "@/components/molecules/NoteItem";
-import { EmptyState } from "@/components/atoms/EmptyState";
 import { useLmsStore } from "@/lib/store";
 import { tsToSeconds } from "@/lib/utils";
 import { staggerStyle } from "@/lib/motion/stagger";
@@ -22,15 +21,12 @@ export function NotesTab({ topicId, courseSlug }: { topicId: string; courseSlug:
     router.push(`/course/${courseSlug}/topic/${topicId}`);
   }
 
-  // No notes at all for this topic → dedicated empty state (matches DS copy).
+  // ICP Notes empty (10 Dec 2026): no cards and no count; only the hint.
   if (notes.length === 0) {
     return (
-      <div className={styles.empty}>
-        <EmptyState
-          icon={StickyNote}
-          title="No notes yet for this lesson"
-          description="Use Add Note on the Transcript tab, or Note beside a line, to save a note at that moment of the video."
-        />
+      <div className={styles.root}>
+        <div className={styles.spacer} />
+        <NotesHint />
       </div>
     );
   }
@@ -62,13 +58,20 @@ export function NotesTab({ topicId, courseSlug }: { topicId: string; courseSlug:
         ))}
       </div>
 
-      <div className={styles.hint}>
-        <Icon icon={Info} size={16} className={styles.hintIcon} />
-        <p className={`sk-text-body-medium-regular ${styles.hintText}`}>
-          Create notes from the Transcript tab — click{" "}
-          <span className="sk-text-body-medium-semibold">+ Note</span> on any line.
-        </p>
-      </div>
+      <NotesHint />
+    </div>
+  );
+}
+
+/** ICP "Add note hint": how notes are created, under the list (or alone when there are none). */
+function NotesHint() {
+  return (
+    <div className={styles.hint}>
+      <Icon icon={Info} size={16} className={styles.hintIcon} />
+      <p className={`sk-text-body-medium-regular ${styles.hintText}`}>
+        Create notes from the Transcript tab — select a line, then click{" "}
+        <span className="sk-text-body-medium-semibold">Add Note</span>.
+      </p>
     </div>
   );
 }

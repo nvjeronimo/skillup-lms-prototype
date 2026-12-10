@@ -497,7 +497,8 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   const notesTab = {
     slug: "notes" as TabSlug,
     label: "Notes",
-    count: notesCount,
+    // ICP Notes empty (10 Dec 2026): no count at 0. Downloads keeps its count.
+    count: notesCount > 0 ? notesCount : undefined,
     href: `${base}/notes`,
   };
   const downloadsTab = {
