@@ -145,15 +145,18 @@
   aspect-ratio: 16 / 9;
   max-height: 34vh;
 }
-/* Docked: square top, rounded bottom (it is flush to the top). */
+/* Docked: flush with the content card's top corners, so those take the card radius
+   (decision 028). The bottom edge is square (Figma sticky 4146:154134). */
 .docked {
-  border-bottom-right-radius: var(--sk-radius-card);
-  border-bottom-left-radius: var(--sk-radius-card);
-  border-top-left-radius: var(--sk-radius-none);
-  border-top-right-radius: var(--sk-radius-none);
+  border-top-left-radius: var(--sk-radius-card);
+  border-top-right-radius: var(--sk-radius-card);
+  border-bottom-left-radius: var(--sk-radius-none);
+  border-bottom-right-radius: var(--sk-radius-none);
 }
+/* Undocked: padded inside the content card, so it keeps the control role
+   (decision 028 — a nested element never goes below its own role). */
 .undocked {
-  border-radius: var(--sk-radius-card);
+  border-radius: var(--sk-radius-control);
 }
 /* The picture: a 16:9 frame fitted in the player's height and centred. */
 .picture {
@@ -506,8 +509,8 @@
 :global([data-skin="harbor"]) .fixedButton {
   border-radius: 9999px;
 }
-/* Studio: a card inside a card takes the control radius. In the player the player sits in the
-   <main> card (PlayerShell), which carried .rounded-card. */
+/* Studio: the undocked player is padded inside the content card, so the control role
+   (decision 028). The same token as .undocked. */
 :global([data-direction="studio"] main) .undocked {
   border-radius: var(--sk-radius-control);
 }

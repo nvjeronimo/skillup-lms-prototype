@@ -95,13 +95,14 @@
   width: 320px;
 }
 /* 3 of 12 columns of the body on a 24px-gutter grid: (width − 11 gutters) / 4 + 2 gutters,
-   never under 280 and never over 400 (decision 037). */
+   never under 280 and never over 400 (decision 037). Radius/card, the same role as the
+   content container beside it (decision 028; the collapsed rail already uses it). */
 .panelDesktop {
   width: calc((100% - 264px) / 4 + 48px);
   min-width: 280px;
   max-width: 400px;
   flex-shrink: 0;
-  border-radius: var(--sk-radius-control);
+  border-radius: var(--sk-radius-card);
   border-width: 1px;
   border-color: var(--color-border-subtle);
 }
@@ -185,7 +186,7 @@
 :global([data-skin="harbor"]) .close {
   border-radius: 9999px;
 }
-/* Studio: a large container that borrows the control radius takes the card radius. */
+/* Studio: the expanded rail is a card, the same role as the content container. */
 :global([data-direction="studio"]) .panelDesktop {
   border-radius: var(--sk-radius-card);
 }
