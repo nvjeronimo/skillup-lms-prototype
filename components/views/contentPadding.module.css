@@ -17,5 +17,5 @@
 .bleedDesktop { margin-left: -24px; margin-right: -24px; }
 .bleedTablet { margin-left: -20px; margin-right: -20px; }
 .bleedMobile { margin-left: -16px; margin-right: -16px; }
-/* The measure of a topic's content: 1200 of content plus the 24px padding on each side (border-box). */
-.measure { margin-left: auto; margin-right: auto; box-sizing: border-box; width: 100%; max-width: calc(1200px + 48px); }
+/* The measure of a topic's content: 1200, centred, padding outside it (content-box). */
+.measure { margin-left: auto; margin-right: auto; box-sizing: content-box; max-width: 1200px; }
