@@ -13,7 +13,18 @@
   color: var(--color-text-subtle);
 }
 .licenceLink {
+  position: relative;
   color: var(--color-text-primary);
+}
+/* The link stays on the line; the band is the phone target (at least 24 tall). */
+:global([data-large-targets]) .licenceLink::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 24px;
+  transform: translateY(-50%);
 }
 @media (hover: hover) and (pointer: fine) {
   .licenceLink:hover {

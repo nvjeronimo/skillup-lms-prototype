@@ -192,8 +192,8 @@ export function DemoControlsMenu({
           styles.trigger,
           // DS topbar Mobile: a bare 24px avatar. Desktop/Tablet: a 32px avatar + name. Every
           // learner avatar is a rounded square, never a circle (Nelson, 19 Oct 2026).
-          // Compact: the button stays the 24px avatar and draws a 44-tall hit band, 3 past each side
-          // (the bar's buttons sit 6 apart); a 44 square pushed the phone bar onto the logo
+          // Compact: the button stays the 24px avatar. The band is 44 tall and stops at the
+          // 6px gap (bookmark and close). A 44 square pushed the phone bar onto the logo
           // (Nelson, 28 Oct 2026).
           compact ? styles.triggerCompact : styles.triggerFull,
         )}

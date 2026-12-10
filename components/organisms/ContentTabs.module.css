@@ -144,6 +144,11 @@
     padding-inline: 2px;
   }
 }
+/* These tabs are links, so the global button min-size does not reach them.
+   The floor is the box itself: a hit band would not change getBoundingClientRect. */
+:global([data-large-targets]) .tab {
+  min-height: 44px;
+}
 .tabActive {
   color: var(--color-text-primary);
 }

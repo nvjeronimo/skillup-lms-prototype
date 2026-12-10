@@ -1227,7 +1227,9 @@ button {
 }
 
 /* Alvos de toque maiores — mín. 44×44 em controlos (WCAG 2.5.8). Não aplica a
-   <a> inline para não partir o fluxo de texto. */
+   <a> inline para não partir o fluxo de texto. Topic tabs are links, so this
+   floor does not reach them; ContentTabs sets min-height: 44px under the same
+   attribute. getComputedStyle reports the initial auto as 0px. */
 [data-large-targets] button,
 [data-large-targets] [role="button"],
 [data-large-targets] [role="radio"],
