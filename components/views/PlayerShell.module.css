@@ -69,6 +69,10 @@
 .videoScroll { display: flex; flex-direction: column; overflow: hidden; }
 .videoScroll .videoBand { flex-shrink: 0; }
 .videoStage { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; overflow: hidden; }
+/* The stage is a flex item with auto side margins (the 1200 measure), so it sized to its content:
+   a short tab (Notes, Downloads) made the whole column narrower than the Transcript. Fill the
+   scroll box instead; max-width still caps it at 1200 and the margins still centre it. */
+.videoStage { width: -moz-available; width: -webkit-fill-available; width: stretch; }
 .videoBodyFill { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
 .tabPanel { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
 /* The topic template wraps the tab in its own div (the page fade). That box has to pass the

@@ -101,7 +101,8 @@
   min-width: 280px;
   max-width: 400px;
   flex-shrink: 0;
-  border-radius: var(--sk-radius-control);
+  /* Radius/card, as the content card beside it (ICP Sidebar instance: Radius/card). */
+  border-radius: var(--sk-radius-card);
   border-width: 1px;
   border-color: var(--color-border-subtle);
 }
@@ -184,10 +185,6 @@
 :global([data-direction="studio"]) .close,
 :global([data-skin="harbor"]) .close {
   border-radius: 9999px;
-}
-/* Studio: a large container that borrows the control radius takes the card radius. */
-:global([data-direction="studio"]) .panelDesktop {
-  border-radius: var(--sk-radius-card);
 }
 /* …and what sits in its corner and had .rounded-inner (the collapse toggle, atoms/SidebarToggle)
    takes the control radius. The toggle's own class is another module's: named by its label. */
