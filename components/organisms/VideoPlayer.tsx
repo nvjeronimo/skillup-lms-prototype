@@ -423,8 +423,9 @@ export function VideoPlayer({
         // An explicit height drives the sticky full→docked shrink; otherwise
         // fall back to a capped 16:9 band (Storybook / non-sticky usage).
         heightPx ? "" : styles.band,
-        // Docked treatment: square top, rounded bottom (it's flush to the top).
-        // Radius as on the screens: 8 on a phone, 6 from tablet up (the DS component alone draws 12).
+        // Undocked: control, nested in the content card with padding (decision 028 — never
+        // below its own role). Docked: card on the top corners (flush with the content
+        // card) and square on the bottom (Figma sticky 4146:154134).
         docked ? styles.docked : styles.undocked,
         className,
       )}

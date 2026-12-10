@@ -56,7 +56,7 @@ export function TopicSkeleton({
     return (
       <>
         <div className={cn(CONTENT_PX[bp], CONTENT_PT[bp], styles.videoBand)}>
-          <Skeleton variant="block" height={videoHeight} radius="card" />
+          <Skeleton variant="block" height={videoHeight} radius="control" />
         </div>
         <div className={cn(CONTENT_PX[bp], CONTENT_PB[bp], CONTENT_MEASURE)}>
           <Skeleton variant="ghost" text="headline-small-semibold">{title}</Skeleton>
