@@ -134,6 +134,16 @@
   gap: 8px;
   padding: 0 4px 12px;
 }
+/* Phone (<768): a tighter row so Transcript / Notes (n) / Downloads (n) fit a 375 screen without
+   cutting the last count (decision 044). Narrower screens still scroll sideways. */
+@media (max-width: 767px) {
+  .tabs {
+    gap: 4px;
+  }
+  .tab {
+    padding-inline: 2px;
+  }
+}
 .tabActive {
   color: var(--color-text-primary);
 }

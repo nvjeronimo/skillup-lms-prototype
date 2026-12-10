@@ -99,7 +99,7 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   const learner = hydrated ? user : DEFAULT_USER;
   const pathname = usePathname();
   const bp = useBreakpoint();
-  // Open edX scope (decision 035): Next never asks, and the topic has no Notes or Downloads tab.
+  // Open edX scope (decision 035): Next never asks, and only a video has Notes and Downloads tabs (decision 044).
   const edx = useEdxScope();
 
   const topic = getTopic(topicId);
@@ -456,10 +456,14 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   // with one option left the tab bar is hidden. A quiz has no tab bar either (Figma A-1 and A-2
   // quiz screens; Nelson's SKO match review, 28 Oct 2026).
   // A YouTube embed has no Transcript, Notes or Downloads (row 9): no tab bar.
-  const tabs = edx || youtube
+  // A video keeps Transcript / Notes / Downloads with their counts in both scopes (decision 044:
+  // the Open edX learning app shows them under the video); other types stay as decision 035 has them.
+  const tabs = youtube
     ? [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
     : isVideo
     ? [{ ...transcriptTab, label: "Transcript" }, notesTab, downloadsTab]
+    : edx
+    ? [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
     : family === "reading" || family === "assessment" || scormActivity || partnerLab
       ? // Same rule for a partner lab: it has no files of ours, so no Downloads tab.
         [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
