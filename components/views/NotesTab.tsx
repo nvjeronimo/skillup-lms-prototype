@@ -55,7 +55,7 @@ export function NotesTab({ topicId, courseSlug }: { topicId: string; courseSlug:
         <EmptyState
           icon={StickyNote}
           title="No notes yet for this lesson"
-          description="Press the + button below as you watch to capture timestamped notes."
+          description="Use Add Note on the Transcript tab, or Note beside a line, to save a note at that moment of the video."
         />
       </div>
     );

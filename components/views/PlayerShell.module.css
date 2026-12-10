@@ -69,6 +69,10 @@
 .videoScroll { display: flex; flex-direction: column; overflow: hidden; }
 .videoScroll .videoBand { flex-shrink: 0; }
 .videoStage { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; overflow: hidden; }
+/* The stage is a flex item with auto side margins (the 1200 measure), so it sized to its content:
+   a short tab (Notes, Downloads) made the whole column narrower than the Transcript. Fill the
+   scroll box instead; max-width still caps it at 1200 and the margins still centre it. */
+.videoStage { width: -moz-available; width: -webkit-fill-available; width: stretch; }
 /* 16px between the pinned actions (like/dislike, notes hint, download all) and Previous/Next.
    Spacing/xl. Replaces the content-padding bottom (24/20/16) that made this gap ~24–32. */
 .videoActionsGap { padding-bottom: var(--sk-space-xl); }

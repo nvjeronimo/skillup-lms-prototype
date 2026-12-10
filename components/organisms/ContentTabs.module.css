@@ -116,6 +116,8 @@
 .tabsNav {
   overflow-x: auto;
   overflow-y: hidden;
+  /* 4px of room above the tabs for the focus ring, taken back so the row keeps its height. */
+  margin-top: -4px;
 }
 .tabs {
   position: relative;
@@ -132,7 +134,13 @@
   flex-shrink: 0;
   align-items: center;
   gap: 8px;
-  padding: 0 4px 12px;
+  padding: 4px 4px 12px;
+}
+/* The nav scrolls sideways, so it clips anything outside the tab: the global ring (2px outside)
+   lost its top and bottom and showed as two vertical bars. Draw it inside the tab instead. */
+.tab:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--sk-radius-control);
 }
 /* Phone (<768): a tighter row so Transcript / Notes (n) / Downloads (n) fit a 375 screen without
    cutting the last count (decision 044). Narrower screens still scroll sideways. */

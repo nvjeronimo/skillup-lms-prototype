@@ -88,7 +88,6 @@ export function TranscriptLine({
             // Dot fill = icon/primary through currentColor: the token lint keeps icon tokens out of bg utilities.
             <span
               className={styles.noteDot}
-              data-invented="notes: Open edX notes cannot anchor to a transcript line"
               aria-label="Has note"
               role="img"
             />
@@ -112,7 +111,6 @@ export function TranscriptLine({
           type="button"
           onClick={hasNote ? onEditNote : onAddNote}
           aria-label={`${hasNote ? "Edit" : "Add"} note at ${ts}`}
-          data-invented="notes: Open edX notes cannot anchor to a transcript line"
           className={`sk-text-body-small-semibold ${styles.notePill}`}
         >
           <Icon icon={hasNote ? Edit3 : Plus} size={14} />
