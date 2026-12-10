@@ -24,7 +24,9 @@
 .captionModule {
   color: var(--color-text-primary);
 }
-/* Mobile: the label may take two lines; the button grows instead of clipping it. */
+/* Mobile: the label may take two lines; the button grows instead of clipping it.
+   min-height 36 matches the sm button. [data-large-targets] (on by default under
+   768px) raises that floor to 44px (Nelson, 9 Dec 2026). */
 .buttonCompact {
   height: auto !important;
   min-height: 36px;
