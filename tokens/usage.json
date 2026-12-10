@@ -1077,7 +1077,7 @@
       "css": [
         "--sk-space-xl"
       ],
-      "files": 0,
+      "files": 1,
       "from": "name"
     },
     "2. Responsive 📐/Spacing/xs": {
@@ -1381,6 +1381,8 @@
     "--sk-ring-angle",
     "--sk-ring-empty",
     "--sk-stuck",
+    "--topic-header-hide",
+    "--topic-header-max",
     "--vab-top"
   ]
 }
