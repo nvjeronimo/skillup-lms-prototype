@@ -383,7 +383,7 @@ export function getBlockedInfo(topic: FlatTopic): BlockedInfo {
  * read + anchor notes to. Non-video topics return [] (no transcript tab body).
  */
 export function getTranscript(topic: FlatTopic): TranscriptLine[] {
-  if (topic.transcript && topic.transcript.length) return topic.transcript;
+  if (topic.transcript && topic.transcript.length) return extendTranscript(topic, topic.transcript);
   // A YouTube video has no transcript in the player (Vikas, 4 Nov 2026): none is invented for it.
   if (topicFamily(topic.type) !== "video" || topic.youtube) return [];
 
@@ -391,16 +391,73 @@ export function getTranscript(topic: FlatTopic): TranscriptLine[] {
   const mod = topic.moduleTitle;
   const lines = [
     `Welcome back. In this lesson we work through ${subject} and where it fits within ${mod}.`,
+    `By the end you should be able to explain it in your own words and apply it to a real piece of work.`,
     `Let's start with the why. Getting ${subject} right is what keeps the rest of the workflow from drifting.`,
+    `Teams that skip this step usually find out later, when a decision has to be undone and the cost is higher.`,
     `Here's the core idea: keep it concrete, measurable, and tied to what the customer actually cares about.`,
+    `Concrete means you could point to it. Measurable means you would know if it changed. Tied to the customer means someone outside the team would notice.`,
     `A common pitfall is jumping straight to a fix before the problem is properly defined, and we'll avoid that.`,
+    `So before any solution, write the problem down in one sentence, and check that everyone reads it the same way.`,
     `Notice how each step feeds the next: define the problem, measure the baseline, then act on what the data says.`,
+    `The baseline matters more than it looks. Without it, you can't tell an improvement from a good week.`,
     `Let's walk through a quick example so the concept sticks before you try it yourself in the activity.`,
+    `Imagine a team that sees fewer people finishing a sign-up form. The first instinct is to redesign the form.`,
+    `Instead, they first check where people stop, on which device, and since when. That narrows the problem a lot.`,
+    `It turns out most drop-offs happen on one step, on phones, after a recent change. Now the fix is small and obvious.`,
+    `That's the pattern to remember: look before you change, and change the smallest thing that explains the data.`,
+    `Let's pause on a question you might be asking: how much analysis is enough before acting?`,
+    `A good rule is to stop when the next piece of evidence would not change your decision.`,
+    `Before we wrap up, three things to keep: define the problem first, know your baseline, and change one thing at a time.`,
+    `In the activity that follows you'll apply this to a short case. Take your time with the first step.`,
     `That's the essence of ${subject}. In the next topic we build on it, so jot down anything you want to revisit.`,
   ];
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const spoken = ownContent(topic) ? plainTranscript(subject, mod) : lines;
-  return spoken.map((text, i) => ({ id: `${topic.id}-l${i + 1}`, ts: fmt(i * 18), text }));
+  // Spread the lines across the whole video, so the transcript follows playback to the end
+  // instead of stopping in the first minutes (at least 18 s per line on a short video).
+  const step = Math.max(18, Math.floor(getMediaSeconds(topic) / spoken.length));
+  return spoken.map((text, i) => ({ id: `${topic.id}-l${i + 1}`, ts: fmt(i * step), text }));
+}
+
+const tsToSeconds = (ts: string) => {
+  const [m, sec] = ts.split(":").map(Number);
+  return (m || 0) * 60 + (sec || 0);
+};
+const secondsToTs = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+/**
+ * Prototype only, for testing: a written transcript covers the first two minutes or so of a
+ * 6–25 min video, so the transcript stopped following playback early. The written lines stay as
+ * they are; continuation lines run from there to the end of the video, closing with a recap.
+ * They are filler, not course content: replace them when a full transcript is written.
+ */
+function extendTranscript(topic: FlatTopic, written: TranscriptLine[]): TranscriptLine[] {
+  const total = getMediaSeconds(topic);
+  const last = tsToSeconds(written[written.length - 1].ts);
+  if (topic.youtube || total - last < 60) return written;
+  const subject = topic.title.replace(/[.\s]+$/, "");
+  const more = [
+    `Let's take that one step further and look at how it plays out in real work.`,
+    `In practice, the hard part is rarely knowing the idea. It is applying it consistently when time is short.`,
+    `So here is a short routine you can follow each time, and adapt as you get more confident.`,
+    `First, write down what you are trying to achieve, in one sentence that someone else could check.`,
+    `Second, look at what you have today. Note it plainly, before you decide what to change.`,
+    `Third, make one change, and compare the result with what you noted. One change at a time keeps the cause clear.`,
+    `Let's run through that routine on the example from earlier, step by step.`,
+    `Notice where the first draft was vague. Naming the goal precisely already rules out several options.`,
+    `Now compare the before and after. The difference is small on the page, but it changes what the reader does.`,
+    `A question that comes up often here: what if the result is not clearly better? Then keep the simpler version.`,
+    `Another common question: how much of this can a tool do for you? It can draft and compare. The judgement stays with you.`,
+    `Before the activity, a quick check: could you explain the routine to a colleague in under a minute?`,
+    `If not, pause the video and replay the last part. It is the piece the activity relies on most.`,
+    `Let's recap ${subject}: be clear on the goal, look before you change, and change one thing at a time.`,
+    `That's it for this video. The next topic builds on it, so keep your notes from this one at hand.`,
+  ];
+  const step = Math.max(15, Math.floor((total - last) / (more.length + 1)));
+  return [
+    ...written,
+    ...more.map((text, i) => ({ id: `${topic.id}-more${i + 1}`, ts: secondsToTs(last + step * (i + 1)), text })),
+  ];
 }
 
 /**
@@ -410,7 +467,7 @@ export function getTranscript(topic: FlatTopic): TranscriptLine[] {
  * Transcript tab is not a caption); the sample courses caption every video.
  */
 export function getCaptions(topic: FlatTopic): TranscriptLine[] {
-  if (topic.transcript && topic.transcript.length) return topic.transcript;
+  if (topic.transcript && topic.transcript.length) return getTranscript(topic);
   return ownContent(topic) ? [] : getTranscript(topic);
 }
 
@@ -1429,9 +1486,19 @@ function plainTranscript(subject: string, mod: string): string[] {
     `Welcome back. In this lesson we work through ${subject} and where it fits within ${mod}.`,
     `Let's start with why it matters, and with what tends to go wrong when this step is skipped.`,
     `Here's the core idea in plain terms, before we look at how it works in practice.`,
+    `Put simply: decide what you want to change, check where things stand today, then act on what you find.`,
     `A common mistake is to rush to the result. We'll slow down and look at the decisions behind it.`,
+    `Each of those decisions has a reason. If you can say the reason out loud, you understand the step.`,
     `Let's walk through a short example, so you can see each step before you try it yourself.`,
+    `Start with the situation as it is. Write down what you see, before you write down what you think.`,
+    `Then pick the one part that matters most. Trying to fix everything at once usually fixes nothing.`,
+    `Now make one change, and look again. Did it move what you expected it to move?`,
+    `If it did, keep it and note why. If it didn't, that is useful too: you have ruled something out.`,
     `Pause here if you want to take a note. The next part builds on this example.`,
+    `A question that often comes up: how do you know when you have done enough?`,
+    `Stop when one more check would not change what you decide. Past that point, you are only collecting.`,
+    `Let's recap. Know what you want to change, look before you act, and change one thing at a time.`,
+    `The activity after this video gives you a short case to try it on. Take your time with the first step.`,
     `That's the essence of ${subject}. The next topic builds on it, so note anything you want to revisit.`,
   ];
 }
