@@ -30,6 +30,22 @@
   overflow-y: auto;
   background-color: var(--color-bg-page);
 }
+/* Inside the fullscreen element: the enter control is a sibling of the frame, so it is not on
+   screen while the package is fullscreen. This bar is. Esc still leaves, via the browser. */
+.exitBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-shrink: 0;
+  align-self: stretch;
+  align-items: center;
+  justify-content: flex-end;
+  border-bottom-width: 1px;
+  border-color: var(--color-border-subtle);
+  background-color: var(--color-bg-page);
+  padding: 8px 12px;
+}
 .clip {
   overflow: hidden;
 }

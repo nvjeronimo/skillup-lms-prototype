@@ -28,19 +28,21 @@ export function DownloadsTab({ topicId }: { topicId: string }) {
 
   return (
     <div className={styles.list}>
-      {files.map((f) => (
-        <FileItem
-          key={f.id}
-          type={f.type}
-          name={f.name}
-          size={f.size}
-          addedLabel="Added 2 weeks ago"
-          onDownload={() => {
-            track("download_file", { fileId: f.id, type: f.type });
-            showToast(`Downloading ${f.name}…`);
-          }}
-        />
-      ))}
+      <div className={`sk-scroll ${styles.files}`}>
+        {files.map((f) => (
+          <FileItem
+            key={f.id}
+            type={f.type}
+            name={f.name}
+            size={f.size}
+            addedLabel="Added 2 weeks ago"
+            onDownload={() => {
+              track("download_file", { fileId: f.id, type: f.type });
+              showToast(`Downloading ${f.name}…`);
+            }}
+          />
+        ))}
+      </div>
 
       {/* Download all (ICP Phase 1). */}
       <div className={styles.footer}>

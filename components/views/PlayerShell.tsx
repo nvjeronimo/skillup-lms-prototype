@@ -85,7 +85,6 @@ import { courseArrivalPath, topicArrivalPath } from "@/lib/arrival/visits";
 import { TopicSkeleton } from "./TopicSkeleton";
 import styles from "./PlayerShell.module.css";
 
-
 export interface PlayerShellProps {
   courseSlug: string;
   topicId: string;
@@ -173,31 +172,86 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   /** The question Next asks on a topic the platform cannot measure (the rule since 12 Oct 2026). */
   const [askOpen, setAskOpen] = React.useState(false);
   const [packageAskOpen, setPackageAskOpen] = React.useState(false);
-  // Sticky video: docks (shrinks) once the content scrolls past the top.
+  // Sticky video: docks (shrinks) once the learner scrolls the transcript text (or the Notes /
+  // Downloads list). The like/dislike row is not in that scroller (Nelson, 10 Dec 2026).
   const [videoDocked, setVideoDocked] = React.useState(false);
-  // Docking shrinks the band by up to ~210 px. Without help the browser's scroll anchoring pulled
-  // scrollTop back to 0 as it shrank, the band undocked and grew, and the page jumped back up
-  // (Nelson, 23 Oct 2026). So: no scroll anchoring on the body, undock only at the very top, and
-  // while docked a spacer at the end gives back the height the band lost, so the scroll range
-  // does not shrink under the finger.
-  const bandRef = React.useRef<HTMLDivElement>(null);
-  const dockedRef = React.useRef(false);
-  const fullBandHeight = React.useRef(0);
-  const [dockGap, setDockGap] = React.useState(0);
+  const innerVideoScroll = Boolean(topic && topicFamily(topic.type) === "video" && !topic.locked);
   React.useEffect(() => {
-    dockedRef.current = videoDocked;
-  }, [videoDocked]);
+    setVideoDocked(false);
+  }, [topicId]);
   React.useEffect(() => {
-    const band = bandRef.current;
-    if (!band || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => {
-      const h = band.getBoundingClientRect().height;
-      if (!dockedRef.current) fullBandHeight.current = h;
-      setDockGap(dockedRef.current ? Math.max(0, Math.round(fullBandHeight.current - h)) : 0);
-    });
-    ro.observe(band);
-    return () => ro.disconnect();
-  });
+    const root = bodyRef.current;
+    if (!root || !innerVideoScroll) return;
+    // The text scroller under the pointer, if it can move. Used so a scroll back to the top
+    // undocks, and a flick while the text is already at the top undocks too.
+    const scrollerOf = (node: EventTarget | null): HTMLElement | null => {
+      const start = node instanceof HTMLElement ? node : null;
+      for (let el: HTMLElement | null = start; el && el !== root; el = el.parentElement) {
+        const { overflowY } = window.getComputedStyle(el);
+        if (overflowY === "auto" || overflowY === "scroll") return el;
+      }
+      return null;
+    };
+    const atTop = (node: EventTarget | null) => {
+      const scroller = scrollerOf(node);
+      return !scroller || scroller.scrollTop <= 0;
+    };
+    // Growing the text box (the player just shrank) can clamp scrollTop to 0. That is not the
+    // learner scrolling back to the top, so it must not undock and grow the player again.
+    const seen = new WeakMap<HTMLElement, { top: number; client: number }>();
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target === root) return;
+      const top = target.scrollTop;
+      const prev = seen.get(target);
+      const grew = prev != null && target.clientHeight > prev.client + 1;
+      if (top > 8) setVideoDocked(true);
+      else if (top <= 0 && prev && prev.top > 0 && !grew) setVideoDocked(false);
+      seen.set(target, { top, client: target.clientHeight });
+    };
+    // A full-height player can leave the text no room to overflow yet. Wheel, touch and keys
+    // still dock it, which is what gives the text its scroll.
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY > 0) setVideoDocked(true);
+      else if (event.deltaY < 0 && atTop(event.target)) setVideoDocked(false);
+    };
+    let touchY: number | null = null;
+    const onTouchStart = (event: TouchEvent) => {
+      touchY = event.touches[0]?.clientY ?? null;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const y = event.touches[0]?.clientY;
+      if (y == null || touchY == null) return;
+      const dy = touchY - y;
+      if (dy > 8) setVideoDocked(true);
+      else if (dy < -8 && atTop(event.target)) setVideoDocked(false);
+      touchY = y;
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.closest("input, textarea, select")) return;
+      const down =
+        event.key === "ArrowDown" ||
+        event.key === "PageDown" ||
+        event.key === "End" ||
+        (event.key === " " && !target.closest("button, a"));
+      const up = event.key === "ArrowUp" || event.key === "PageUp" || event.key === "Home";
+      if (down) setVideoDocked(true);
+      else if (up && atTop(target)) setVideoDocked(false);
+    };
+    root.addEventListener("scroll", onScroll, true);
+    root.addEventListener("wheel", onWheel, { capture: true, passive: true });
+    root.addEventListener("touchstart", onTouchStart, { capture: true, passive: true });
+    root.addEventListener("touchmove", onTouchMove, { capture: true, passive: true });
+    root.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      root.removeEventListener("scroll", onScroll, true);
+      root.removeEventListener("wheel", onWheel, true);
+      root.removeEventListener("touchstart", onTouchStart, true);
+      root.removeEventListener("touchmove", onTouchMove, true);
+      root.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [innerVideoScroll]);
 
   // Keep currentTopicId in sync with the route + emit topic_enter.
   React.useEffect(() => {
@@ -224,15 +278,14 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
     // A topic id the course does not have (an old link, a typo): say so, and give the two ways
     // back, as the app's own 404 does (app/not-found.tsx).
     return (
-      <main
-        id="main"
-        tabIndex={-1}
-        className={styles.notFound}
-      >
+      <main id="main" tabIndex={-1} className={styles.notFound}>
         <div className={styles.notFoundText}>
-          <h1 className={`sk-text-headline-small-semibold ${styles.notFoundTitle}`}>This topic is not in the course</h1>
+          <h1 className={`sk-text-headline-small-semibold ${styles.notFoundTitle}`}>
+            This topic is not in the course
+          </h1>
           <p className={`sk-text-body-large-regular ${styles.notFoundBody}`}>
-            The link may be old or mistyped. The course page lists every topic and where you left off.
+            The link may be old or mistyped. The course page lists every topic and where you left
+            off.
           </p>
         </div>
         <div className={styles.notFoundActions}>
@@ -260,13 +313,16 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   // our player, was withdrawn (ADR 041): the embed is the only path.
   const youtube = isVideo && topic.youtube?.embed ? topic.youtube : undefined;
 
-
   // Sticky video heights per viewport (DS Phase-1 §0): full hero → docked band. From tablet up the
   // player opens at half the viewport and docks only once the learner scrolls to the transcript
   // (Nelson, 22 Oct 2026), never taller than the 16:9 picture at its width (56.25cqi of the band,
   // which is a size container): a portrait tablet would otherwise show a player taller than wide.
   // On a phone it stays 16:9.
-  const VIDEO_FULL = { mobile: 211, tablet: "min(50dvh, 56.25cqi)", desktop: "min(50dvh, 56.25cqi)" } as const;
+  const VIDEO_FULL = {
+    mobile: 211,
+    tablet: "min(50dvh, 56.25cqi)",
+    desktop: "min(50dvh, 56.25cqi)",
+  } as const;
   const VIDEO_DOCK = { mobile: 160, tablet: 180, desktop: 240 } as const;
   const videoHeight = videoDocked ? VIDEO_DOCK[bp] : VIDEO_FULL[bp];
 
@@ -299,7 +355,11 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   const reportingPackage = (t: (typeof playedTopics)[number]) => {
     if (topicFamily(t.type) !== "activity") return false;
     const activity = getActivity(t);
-    return activity.kind === "scorm" && Boolean(activity.packageUrl) && activity.reportsCompletion !== false;
+    return (
+      activity.kind === "scorm" &&
+      Boolean(activity.packageUrl) &&
+      activity.reportsCompletion !== false
+    );
   };
   // Several packages in one course: Next asks before leaving one that has not reported completion
   // yet (stay on the activity, or continue anyway). One package has no Next.
@@ -340,9 +400,9 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   // topic the platform cannot measure, Mark as Complete stays at the end of the content, and Next
   // asks whether the learner has completed it when they move on without the button. The demo
   // menu can switch the question off, which leaves the button alone as it was before.
-  const asksOnNext = completionFlow === "ask-on-next" && completesByHand(topic) && !isLocked && !edx;
-  const showAction =
-    !isLocked && !hasInFrameAction && !isVilt && !isBlocked;
+  const asksOnNext =
+    completionFlow === "ask-on-next" && completesByHand(topic) && !isLocked && !edx;
+  const showAction = !isLocked && !hasInFrameAction && !isVilt && !isBlocked;
   // DS shared-shell rule (§5): the manual "Mark as complete" ACTION renders only
   // in the footer, never in the header — a header CTA invites premature
   // completion. The header's top-right slot carries the ✓ "Marked as completed"
@@ -369,7 +429,9 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
         <div className={styles.discussInfo}>
           <Icon icon={MessagesSquare} size={18} className={styles.discussIcon} />
           <div className={styles.discussText}>
-            <span className={`sk-text-body-medium-semibold ${styles.discussTitle}`}>Discuss this topic</span>
+            <span className={`sk-text-body-medium-semibold ${styles.discussTitle}`}>
+              Discuss this topic
+            </span>
             <span className={`sk-text-body-small-regular ${styles.discussHint}`}>
               Join the conversation with your cohort.
             </span>
@@ -388,7 +450,9 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
     !isLocked && !isBlocked && family !== "video" && activeTab === "transcript" ? (
       <TopicFooterMeta
         // No author on a partner lab (Lab screens, 19 Oct 2026).
-        byline={FOOTER_AUTHOR_FAMILIES.includes(family) && !partnerLab ? getByline(topic) : undefined}
+        byline={
+          FOOTER_AUTHOR_FAMILIES.includes(family) && !partnerLab ? getByline(topic) : undefined
+        }
         onReport={() => showToast("Thanks, we'll take a look.")}
         action={endAction ?? undefined}
       />
@@ -430,7 +494,12 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
 
   const base = `/course/${courseSlug}/topic/${topicId}`;
   const transcriptTab = { slug: "transcript" as TabSlug, href: base };
-  const notesTab = { slug: "notes" as TabSlug, label: "Notes", count: notesCount, href: `${base}/notes` };
+  const notesTab = {
+    slug: "notes" as TabSlug,
+    label: "Notes",
+    count: notesCount,
+    href: `${base}/notes`,
+  };
   const downloadsTab = {
     slug: "downloads" as TabSlug,
     label: "Downloads",
@@ -461,13 +530,13 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   const tabs = youtube
     ? [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
     : isVideo
-    ? [{ ...transcriptTab, label: "Transcript" }, notesTab, downloadsTab]
-    : edx
-    ? [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
-    : family === "reading" || family === "assessment" || scormActivity || partnerLab
-      ? // Same rule for a partner lab: it has no files of ours, so no Downloads tab.
-        [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
-      : [{ ...transcriptTab, label: PRIMARY_LABEL[family] }, downloadsTab];
+      ? [{ ...transcriptTab, label: "Transcript" }, notesTab, downloadsTab]
+      : edx
+        ? [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
+        : family === "reading" || family === "assessment" || scormActivity || partnerLab
+          ? // Same rule for a partner lab: it has no files of ours, so no Downloads tab.
+            [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
+          : [{ ...transcriptTab, label: PRIMARY_LABEL[family] }, downloadsTab];
   const showTabs = tabs.length > 1;
 
   function navigateTopic(id: string) {
@@ -489,43 +558,45 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   return (
     <div className={styles.shell}>
       <ArrivalContext.Provider value={courseArrival}>
-      <CoursePlayerTopbar
-        // Chrome that holds still through a page transition (globals.css). Its view-transition-name
-        // makes it a stacking context, so without a z-index the body painted over the profile menu
-        // (Nelson, 25 Oct 2026); z-30 as the platform top bar, under the drawer (40) and modals.
-        className={`sk-vt-player-topbar ${styles.topbar}`}
-        size={topbarSize}
-        showNotifications
-        notificationsCount={notifications.filter((n) => n.unread && !notificationsRead.has(n.id)).length}
-        onMenu={
-          chrome.showSidebar
-            ? () => {
-                track("mobile_drawer_open");
-                setMobileDrawerOpen(true);
-              }
-            : undefined
-        }
-        menuExpanded={bp === "mobile" && mobileDrawerOpen}
-        progressPct={packageAlone ? undefined : courseProgressPct(activeCourse, completedTopics)}
-        searchScope={courseSearchScope}
-        menuControls={COURSE_DRAWER_ID}
-        onBookmark={() => openOverlayPanel("saved")}
-        onNotifications={() => openOverlayPanel("notifications")}
-        showDiscussions={discussionsPreview}
-        onDiscussions={() => openOverlayPanel("discussions")}
-        showTheme
-        theme={theme === "dark" ? "Dark" : "Light"}
-        onTheme={toggleTheme}
-        // Leaving the player goes back to the page of the course it was opened for.
-        onClose={() => router.push(courseHomeHref(courseSlug))}
-        accountMenu={
-          <DemoControlsMenu
-            userName={learner.name}
-            userAvatarUrl={learner.avatarUrl}
-            compact={topbarSize === "Mobile"}
-          />
-        }
-      />
+        <CoursePlayerTopbar
+          // Chrome that holds still through a page transition (globals.css). Its view-transition-name
+          // makes it a stacking context, so without a z-index the body painted over the profile menu
+          // (Nelson, 25 Oct 2026); z-30 as the platform top bar, under the drawer (40) and modals.
+          className={`sk-vt-player-topbar ${styles.topbar}`}
+          size={topbarSize}
+          showNotifications
+          notificationsCount={
+            notifications.filter((n) => n.unread && !notificationsRead.has(n.id)).length
+          }
+          onMenu={
+            chrome.showSidebar
+              ? () => {
+                  track("mobile_drawer_open");
+                  setMobileDrawerOpen(true);
+                }
+              : undefined
+          }
+          menuExpanded={bp === "mobile" && mobileDrawerOpen}
+          progressPct={packageAlone ? undefined : courseProgressPct(activeCourse, completedTopics)}
+          searchScope={courseSearchScope}
+          menuControls={COURSE_DRAWER_ID}
+          onBookmark={() => openOverlayPanel("saved")}
+          onNotifications={() => openOverlayPanel("notifications")}
+          showDiscussions={discussionsPreview}
+          onDiscussions={() => openOverlayPanel("discussions")}
+          showTheme
+          theme={theme === "dark" ? "Dark" : "Light"}
+          onTheme={toggleTheme}
+          // Leaving the player goes back to the page of the course it was opened for.
+          onClose={() => router.push(courseHomeHref(courseSlug))}
+          accountMenu={
+            <DemoControlsMenu
+              userName={learner.name}
+              userAvatarUrl={learner.avatarUrl}
+              compact={topbarSize === "Mobile"}
+            />
+          }
+        />
       </ArrivalContext.Provider>
 
       {/* Body — floating white card(s) on a secondary-tint surface. Desktop/tablet
@@ -535,259 +606,294 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
       <div className={cn(styles.body, inlineSidebar ? styles.bodyWithSidebar : styles.bodyAlone)}>
         {inlineSidebar ? (
           <ArrivalContext.Provider value={courseArrival}>
-          <Sidebar
-            className="sk-vt-player-sidebar"
-            course={activeCourse}
-            currentTopicId={topicId}
-            variant={sidebarVariant}
-            bookmarks={bookmarks}
-            completed={completedTopics}
-            lastCompleted={lastCompleted}
-            onToggleSidebar={toggleSidebar}
-            onSelectTopic={navigateTopic}
-            onToggleBookmark={toggleBookmark}
-          />
+            <Sidebar
+              className="sk-vt-player-sidebar"
+              course={activeCourse}
+              currentTopicId={topicId}
+              variant={sidebarVariant}
+              bookmarks={bookmarks}
+              completed={completedTopics}
+              lastCompleted={lastCompleted}
+              onToggleSidebar={toggleSidebar}
+              onSelectTopic={navigateTopic}
+              onToggleBookmark={toggleBookmark}
+            />
           </ArrivalContext.Provider>
         ) : null}
 
         {/* The body's arrival (its skeleton, its cascade; the template reads it). */}
         <ArrivalContext.Provider value={arrival}>
-        <main
-          id="main"
-          tabIndex={-1}
-          className={styles.content}
-          // A hook for the skins: Studio gives a card inside this content card the control radius
-          // (tokens/direction-studio.css, "a card inside a card"), now that it has no utility class.
-          data-player-content=""
-        >
-          <div
-            ref={bodyRef}
-            className={`sk-scroll sk-scroll-instant ${styles.contentScroll}`}
-            onScroll={(e) => {
-              const top = e.currentTarget.scrollTop;
-              // Dock past 8 px, undock only back at the top (hysteresis).
-              setVideoDocked((prev) => (prev ? top > 0 : top > 8));
-            }}
+          <main
+            id="main"
+            tabIndex={-1}
+            className={styles.content}
+            // A hook for the skins: Studio gives a card inside this content card the control radius
+            // (tokens/direction-studio.css, "a card inside a card"), now that it has no utility class.
+            data-player-content=""
           >
-            {/* Only under data-arrival="pending" (lib/arrival): the topic-shaped skeleton. */}
-            {!arrival.decided || !arrival.released ? (
-              <div {...inertProps(true)} className="sk-arrival-skeleton">
-                <TopicSkeleton
-                  bp={bp}
-                  video={isVideo && !isLocked}
-                  videoHeight={videoHeight}
-                  tabs={showTabs && !isLocked}
-                  title={topic.title}
-                  completed={Boolean(headerStatus)}
-                  description={!isLocked && !edx && family !== "assessment" ? topicDescription(topic) : undefined}
-                />
-              </div>
-            ) : null}
-            <div data-arrival-content="">
-            {isLocked ? (
-              <div data-arrive={0} className={cn(CONTENT_PAD[bp], CONTENT_MEASURE)}>{children}</div>
-            ) : coursePackage ? (
-              // A course package takes the whole content area: no header, no padding, the package's
-              // own menu and title are the page (Nelson, 11 Nov 2026).
-              <div data-arrive={0}>{children}</div>
-            ) : isVideo ? (
-              <>
-                {/* Sticky player band — the video stays visible at the top and
-                    docks (shrinks) once the content scrolls past the top. */}
-                <div
-                  ref={bandRef}
-                  data-arrive={0}
-                  data-video-band=""
-                  className={cn(
-                    styles.videoBand,
-                    videoDocked ? styles.videoBandDocked : cn(CONTENT_PX[bp], CONTENT_PT[bp], styles.videoBandFull),
-                  )}
-                >
-                  {youtube ? (
-                    <YouTubeEmbed
-                      key={topicId}
-                      videoId={youtube.id}
-                      title={topic.title}
-                      heightPx={videoHeight}
-                      docked={videoDocked}
-                    />
-                  ) : (
-                  <VideoPlayer
-                    key={topicId}
-                    // The course picture as the poster (Figma Video Cards 1–3 and 7); Six Sigma's own.
-                    poster={getCatalogCourse(courseSlug)?.imageSrc ?? "/platform/course-six-sigma.jpg"}
-                    // Every Video topic plays the same SkillUp lesson (5 Nov 2026).
-                    src={SAMPLE_VIDEO_SRC}
-                    durationSeconds={durationSeconds}
-                    captions={getCaptions(topic)}
-                    currentTime={currentVideoTimestamp}
-                    seekKey={seekSeq}
-                    heightPx={videoHeight}
-                    docked={videoDocked}
-                    onSeek={(s) => {
-                      seekVideoTo(s);
-                      saveResumePosition(topicId, s);
-                      track("video_seek", { to: s });
-                    }}
-                    // Played time: no seek event. The player shows the running time itself; the
-                    // store gets the coverage and resume position every few seconds, and the
-                    // transcript line only when it changes.
-                    onPlaybackAdvance={(from, to) => {
-                      playback.advance(from, to);
-                      const line = lineAt(getTranscript(topic), to);
-                      if (line && line !== useLmsStore.getState().activeLineId) setActiveLine(line);
-                    }}
-                    onPlay={(at) => {
-                      // Pressing Play answers the resume banner: it must not reappear as the position saves.
-                      setResumeHandled(true);
-                      track("video_play", { topicId, topicType: family, at });
-                    }}
-                    onPause={(at, reason) => {
-                      playback.flush();
-                      syncPlayhead(at);
-                      // At the end there is nothing to resume: the next visit starts at 00:00.
-                      if (reason === "end") clearResumePosition(topicId);
-                      else saveResumePosition(topicId, at);
-                      track(reason === "end" ? "video_complete" : "video_pause", { topicId, topicType: family, at });
-                    }}
-                    onRestart={() => {
-                      syncPlayhead(0);
-                      track("video_restart", { topicId, from: durationSeconds });
-                    }}
+            <div
+              ref={bodyRef}
+              className={cn(
+                "sk-scroll sk-scroll-instant",
+                styles.contentScroll,
+                // A video topic fills the card. Its text scrolls inside the panel; this box does not,
+                // or the like/dislike row would leave with it.
+                innerVideoScroll && styles.videoScroll,
+              )}
+              onScroll={(e) => {
+                if (innerVideoScroll) return;
+                const top = e.currentTarget.scrollTop;
+                // Dock past 8 px, undock only back at the top (hysteresis).
+                setVideoDocked((prev) => (prev ? top > 0 : top > 8));
+              }}
+            >
+              {/* Only under data-arrival="pending" (lib/arrival): the topic-shaped skeleton. */}
+              {!arrival.decided || !arrival.released ? (
+                <div {...inertProps(true)} className="sk-arrival-skeleton">
+                  <TopicSkeleton
+                    bp={bp}
+                    video={isVideo && !isLocked}
+                    videoHeight={videoHeight}
+                    tabs={showTabs && !isLocked}
+                    title={topic.title}
+                    completed={Boolean(headerStatus)}
+                    description={
+                      !isLocked && !edx && family !== "assessment"
+                        ? topicDescription(topic)
+                        : undefined
+                    }
                   />
-                  )}
                 </div>
-                {showResume ? (
-                  <div className={cn(CONTENT_PX[bp], CONTENT_MEASURE, styles.resume)}>
-                    <ResumeBanner
-                      seconds={storedResume}
-                      onResume={() => {
-                        seekVideoTo(storedResume);
-                        track("video_resume", { topicId, from: storedResume });
-                        setResumeHandled(true);
-                      }}
-                      onStartOver={() => {
-                        seekVideoTo(0);
-                        clearResumePosition(topicId);
-                        track("video_restart", { topicId });
-                        setResumeHandled(true);
-                      }}
-                    />
+              ) : null}
+              <div data-arrival-content="">
+                {isLocked ? (
+                  <div data-arrive={0} className={cn(CONTENT_PAD[bp], CONTENT_MEASURE)}>
+                    {children}
                   </div>
-                ) : null}
-                <div className={cn(CONTENT_PX[bp], CONTENT_PB[bp], CONTENT_MEASURE)}>
-                  {/* Topic header below the player: the type · duration meta row with the completed
+                ) : coursePackage ? (
+                  // A course package takes the whole content area: no header, no padding, the package's
+                  // own menu and title are the page (Nelson, 11 Nov 2026).
+                  <div data-arrive={0}>{children}</div>
+                ) : isVideo ? (
+                  <>
+                    {/* Sticky player band — the video stays visible at the top and
+                    docks (shrinks) once the content scrolls past the top. */}
+                    <div
+                      data-arrive={0}
+                      data-video-band=""
+                      className={cn(
+                        styles.videoBand,
+                        videoDocked
+                          ? styles.videoBandDocked
+                          : cn(CONTENT_PX[bp], CONTENT_PT[bp], styles.videoBandFull),
+                      )}
+                    >
+                      {youtube ? (
+                        <YouTubeEmbed
+                          key={topicId}
+                          videoId={youtube.id}
+                          title={topic.title}
+                          heightPx={videoHeight}
+                          docked={videoDocked}
+                        />
+                      ) : (
+                        <VideoPlayer
+                          key={topicId}
+                          // The course picture as the poster (Figma Video Cards 1–3 and 7); Six Sigma's own.
+                          poster={
+                            getCatalogCourse(courseSlug)?.imageSrc ??
+                            "/platform/course-six-sigma.jpg"
+                          }
+                          // Every Video topic plays the same SkillUp lesson (5 Nov 2026).
+                          src={SAMPLE_VIDEO_SRC}
+                          durationSeconds={durationSeconds}
+                          captions={getCaptions(topic)}
+                          currentTime={currentVideoTimestamp}
+                          seekKey={seekSeq}
+                          heightPx={videoHeight}
+                          docked={videoDocked}
+                          onSeek={(s) => {
+                            seekVideoTo(s);
+                            saveResumePosition(topicId, s);
+                            track("video_seek", { to: s });
+                          }}
+                          // Played time: no seek event. The player shows the running time itself; the
+                          // store gets the coverage and resume position every few seconds, and the
+                          // transcript line only when it changes.
+                          onPlaybackAdvance={(from, to) => {
+                            playback.advance(from, to);
+                            const line = lineAt(getTranscript(topic), to);
+                            if (line && line !== useLmsStore.getState().activeLineId)
+                              setActiveLine(line);
+                          }}
+                          onPlay={(at) => {
+                            // Pressing Play answers the resume banner: it must not reappear as the position saves.
+                            setResumeHandled(true);
+                            track("video_play", { topicId, topicType: family, at });
+                          }}
+                          onPause={(at, reason) => {
+                            playback.flush();
+                            syncPlayhead(at);
+                            // At the end there is nothing to resume: the next visit starts at 00:00.
+                            if (reason === "end") clearResumePosition(topicId);
+                            else saveResumePosition(topicId, at);
+                            track(reason === "end" ? "video_complete" : "video_pause", {
+                              topicId,
+                              topicType: family,
+                              at,
+                            });
+                          }}
+                          onRestart={() => {
+                            syncPlayhead(0);
+                            track("video_restart", { topicId, from: durationSeconds });
+                          }}
+                        />
+                      )}
+                    </div>
+                    {showResume ? (
+                      <div className={cn(CONTENT_PX[bp], CONTENT_MEASURE, styles.resume)}>
+                        <ResumeBanner
+                          seconds={storedResume}
+                          onResume={() => {
+                            seekVideoTo(storedResume);
+                            track("video_resume", { topicId, from: storedResume });
+                            setResumeHandled(true);
+                          }}
+                          onStartOver={() => {
+                            seekVideoTo(0);
+                            clearResumePosition(topicId);
+                            track("video_restart", { topicId });
+                            setResumeHandled(true);
+                          }}
+                        />
+                      </div>
+                    ) : null}
+                    <div
+                      className={cn(
+                        CONTENT_PX[bp],
+                        CONTENT_PB[bp],
+                        CONTENT_MEASURE,
+                        styles.videoStage,
+                      )}
+                    >
+                      {/* Topic header below the player: the type · duration meta row with the completed
                       status on the right, then the title, on every breakpoint (Nelson, 30 Oct 2026;
                       ICP Video Topic-Header with the meta row on). No description, as in the ICP. */}
-                  <div data-arrive={1}>
-                    <TopicHeader
-                      type={topic.type}
-                      title={topic.title}
-                      duration={topic.duration}
-                      durationInvented={
-                        NO_EFFORT_FAMILIES.includes(family) ? "duration: no time estimate for this type in Open edX" : undefined
-                      }
-                      showDescription={false}
-                      rightSlot={headerStatus ?? undefined}
-                    />
-                  </div>
-                  <div data-arrive={2} className={styles.videoBody}>
-                    {showTabs ? (
-                      <ContentTabs
-                        tabs={tabs}
-                        active={activeTab}
-                        // Tabs on every breakpoint, as on desktop (Nelson, 22 Oct 2026: no dropdown on phones).
-                        variant="tabs"
-                      />
-                    ) : null}
-                    {/* The transcript tab owns the feedback row, so it receives the action. */}
-                    <TopicEndActionContext.Provider value={endAction}>
-                      {children}
-                    </TopicEndActionContext.Provider>
-                  </div>
-                  {discussFooter ? <div data-arrive={3}>{discussFooter}</div> : null}
-                </div>
-                <div aria-hidden="true" style={{ height: dockGap }} />
-              </>
-            ) : (
-              <div className={cn(CONTENT_PAD[bp], CONTENT_MEASURE)}>
-                {/* Completion action lives on the meta row (right-aligned), so the
+                      <div data-arrive={1}>
+                        <TopicHeader
+                          type={topic.type}
+                          title={topic.title}
+                          duration={topic.duration}
+                          durationInvented={
+                            NO_EFFORT_FAMILIES.includes(family)
+                              ? "duration: no time estimate for this type in Open edX"
+                              : undefined
+                          }
+                          showDescription={false}
+                          rightSlot={headerStatus ?? undefined}
+                        />
+                      </div>
+                      <div data-arrive={2} className={cn(styles.videoBody, styles.videoBodyFill)}>
+                        {showTabs ? (
+                          <ContentTabs
+                            tabs={tabs}
+                            active={activeTab}
+                            // Tabs on every breakpoint, as on desktop (Nelson, 22 Oct 2026: no dropdown on phones).
+                            variant="tabs"
+                          />
+                        ) : null}
+                        {/* The tab fills what is left under the player. Its own text scrolls; a footer
+                        in the tab (like/dislike, download all, the notes hint) stays at the bottom. */}
+                        <div className={styles.tabPanel}>
+                          <TopicEndActionContext.Provider value={endAction}>
+                            {children}
+                          </TopicEndActionContext.Provider>
+                        </div>
+                      </div>
+                      {discussFooter ? <div data-arrive={3}>{discussFooter}</div> : null}
+                    </div>
+                  </>
+                ) : (
+                  <div className={cn(CONTENT_PAD[bp], CONTENT_MEASURE)}>
+                    {/* Completion action lives on the meta row (right-aligned), so the
                     title keeps the full content width. */}
-                {/* Phase 1 quiz handoff §7: on a quiz the header carries title,
+                    {/* Phase 1 quiz handoff §7: on a quiz the header carries title,
                     type and duration only. The description is off, and the
                     author row is off because assessment types have no single
                     author — a shared-shell rule, not a preference. The status
                     badge turns on by completion state. */}
-                <div data-arrive={0}>
-                  <TopicHeader
-                    type={topic.type}
-                    // A quiz names its assignment type, or "Practice" (QZ3, 28 Oct 2026).
-                    typeLabel={family === "assessment" ? quizBadgeLabel(topic) : undefined}
-                    title={topic.title}
-                    duration={topic.duration}
-                    // The effort estimate counts text and video only: no time on these types in Open edX.
-                    durationInvented={
-                      NO_EFFORT_FAMILIES.includes(family) ? "duration: no time estimate for this type in Open edX" : undefined
-                    }
-                    showDescription={family !== "assessment"}
-                    description={topicDescription(topic)}
-                    rightSlot={headerStatus ?? undefined}
-                  />
-                </div>
-                {/* A partner lab opens with the divider Reading uses, 12 under the header. A Reading
+                    <div data-arrive={0}>
+                      <TopicHeader
+                        type={topic.type}
+                        // A quiz names its assignment type, or "Practice" (QZ3, 28 Oct 2026).
+                        typeLabel={family === "assessment" ? quizBadgeLabel(topic) : undefined}
+                        title={topic.title}
+                        duration={topic.duration}
+                        // The effort estimate counts text and video only: no time on these types in Open edX.
+                        durationInvented={
+                          NO_EFFORT_FAMILIES.includes(family)
+                            ? "duration: no time estimate for this type in Open edX"
+                            : undefined
+                        }
+                        showDescription={family !== "assessment"}
+                        description={topicDescription(topic)}
+                        rightSlot={headerStatus ?? undefined}
+                      />
+                    </div>
+                    {/* A partner lab opens with the divider Reading uses, 12 under the header. A Reading
                     has a 1px rule 32 under the header and 32 above the text (Figma 5685:170897, r4
                     12 Oct; Nelson's SKO match review, 28 Oct 2026): the article's own 24 plus 8. */}
-                <div
-                  data-arrive={1}
-                  className={
-                    partnerLab
-                      ? styles.bodyPartnerLab
-                      : family === "reading" || scormActivity
-                        ? styles.bodyRuled
-                        : styles.bodyDefault
-                  }
-                >
-                  {showTabs ? (
-                    <ContentTabs
-                      tabs={tabs}
-                      active={activeTab}
-                      // Tabs on every breakpoint, as on desktop (Nelson, 22 Oct 2026: no dropdown on phones).
-                      variant="tabs"
-                    />
-                  ) : null}
-                  {children}
-                </div>
-                {footerMeta ? <div data-arrive={2}>{footerMeta}</div> : null}
-                {discussFooter ? <div data-arrive={3}>{discussFooter}</div> : null}
+                    <div
+                      data-arrive={1}
+                      className={
+                        partnerLab
+                          ? styles.bodyPartnerLab
+                          : family === "reading" || scormActivity
+                            ? styles.bodyRuled
+                            : styles.bodyDefault
+                      }
+                    >
+                      {showTabs ? (
+                        <ContentTabs
+                          tabs={tabs}
+                          active={activeTab}
+                          // Tabs on every breakpoint, as on desktop (Nelson, 22 Oct 2026: no dropdown on phones).
+                          variant="tabs"
+                        />
+                      ) : null}
+                      {children}
+                    </div>
+                    {footerMeta ? <div data-arrive={2}>{footerMeta}</div> : null}
+                    {discussFooter ? <div data-arrive={3}>{discussFooter}</div> : null}
+                  </div>
+                )}
               </div>
-            )}
             </div>
-          </div>
 
-          {packageAlone ? null : (
-          <TopicFooterNav
-            className="sk-vt-player-footer"
-            courseSlug={courseSlug}
-            position={position}
-            total={total}
-            title={topic.title}
-            milestone={milestone}
-            previousDisabled={!previous}
-            // On the last topic, Next opens the course-complete dialog: only once the course is done.
-            // A topic that asks keeps Next enabled on the last topic too: the answer may finish the course.
-            nextDisabled={!next && !courseDone && !asksNow}
-            topicComplete={isCompleted}
-            compact={bp === "mobile"}
-            onPrevious={() => previous && navigateTopic(previous.id)}
-            onNext={() => {
-              if (asksNow) setAskOpen(true);
-              else if (packageAsks && !isCompleted && next) setPackageAskOpen(true);
-              else if (next) navigateTopic(next.id);
-              else if (courseDone) setCompleteOpen(true);
-            }}
-          />
-          )}
-        </main>
+            {packageAlone ? null : (
+              <TopicFooterNav
+                className="sk-vt-player-footer"
+                courseSlug={courseSlug}
+                position={position}
+                total={total}
+                title={topic.title}
+                milestone={milestone}
+                previousDisabled={!previous}
+                // On the last topic, Next opens the course-complete dialog: only once the course is done.
+                // A topic that asks keeps Next enabled on the last topic too: the answer may finish the course.
+                nextDisabled={!next && !courseDone && !asksNow}
+                topicComplete={isCompleted}
+                compact={bp === "mobile"}
+                onPrevious={() => previous && navigateTopic(previous.id)}
+                onNext={() => {
+                  if (asksNow) setAskOpen(true);
+                  else if (packageAsks && !isCompleted && next) setPackageAskOpen(true);
+                  else if (next) navigateTopic(next.id);
+                  else if (courseDone) setCompleteOpen(true);
+                }}
+              />
+            )}
+          </main>
         </ArrivalContext.Provider>
       </div>
 
@@ -800,18 +906,18 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
       >
         {(titleId) => (
           <ArrivalContext.Provider value={courseArrival}>
-          <Sidebar
-            course={activeCourse}
-            currentTopicId={topicId}
-            variant="Mobile"
-            bookmarks={bookmarks}
-            completed={completedTopics}
-            lastCompleted={lastCompleted}
-            onSelectTopic={navigateTopic}
-            onToggleBookmark={toggleBookmark}
-            onCloseMobile={() => setMobileDrawerOpen(false)}
-            mobileTitleId={titleId}
-          />
+            <Sidebar
+              course={activeCourse}
+              currentTopicId={topicId}
+              variant="Mobile"
+              bookmarks={bookmarks}
+              completed={completedTopics}
+              lastCompleted={lastCompleted}
+              onSelectTopic={navigateTopic}
+              onToggleBookmark={toggleBookmark}
+              onCloseMobile={() => setMobileDrawerOpen(false)}
+              mobileTitleId={titleId}
+            />
           </ArrivalContext.Provider>
         )}
       </MobileCourseDrawer>
@@ -942,7 +1048,14 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
 const COURSE_DRAWER_ID = "course-drawer";
 
 /** Types the Open edX effort estimate gives no time (problems, LTI, SCORM, ORA, live sessions). */
-const NO_EFFORT_FAMILIES: TopicFamily[] = ["assessment", "graded", "activity", "lab", "ora", "vilt"];
+const NO_EFFORT_FAMILIES: TopicFamily[] = [
+  "assessment",
+  "graded",
+  "activity",
+  "lab",
+  "ora",
+  "vilt",
+];
 
 /** The mobile course drawer as a modal dialog (see useDialog). It slides back out to the left on close. */
 function MobileCourseDrawer({
@@ -960,7 +1073,14 @@ function MobileCourseDrawer({
   // Swipe the drawer back to the left to close it (Apple, 22 Oct 2026); its list still scrolls.
   const panelRef = React.useRef<HTMLDivElement>(null);
   const backdropRef = React.useRef<HTMLDivElement>(null);
-  const drag = useSheetDrag({ panelRef, backdropRef, axis: "x", dir: -1, onDismiss: onClose, enabled: open });
+  const drag = useSheetDrag({
+    panelRef,
+    backdropRef,
+    axis: "x",
+    dir: -1,
+    onDismiss: onClose,
+    enabled: open,
+  });
   if (!mounted) return null;
   const closed = state === "closed";
   return (
@@ -971,7 +1091,12 @@ function MobileCourseDrawer({
       {...inertProps(closed)}
       className={cn(styles.drawer, closed && styles.drawerClosed)}
     >
-      <div ref={backdropRef} className={`sk-backdrop sk-animate-fade sk-backdrop-panel ${styles.drawerBackdrop}`} onClick={onClose} aria-hidden />
+      <div
+        ref={backdropRef}
+        className={`sk-backdrop sk-animate-fade sk-backdrop-panel ${styles.drawerBackdrop}`}
+        onClick={onClose}
+        aria-hidden
+      />
       <div
         ref={panelRef}
         onPointerDown={drag.onPointerDown}

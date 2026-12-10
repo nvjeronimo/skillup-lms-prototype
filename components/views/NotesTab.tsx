@@ -90,10 +90,17 @@ export function NotesTab({ topicId, courseSlug }: { topicId: string; courseSlug:
       ) : null}
 
       {/* A new tag cross-fades the list; the notes rise one after the other. */}
-      <div key={activeTag ?? ""} className={`sk-animate-fade sk-enter-only ${styles.list}`}>
+      <div
+        key={activeTag ?? ""}
+        className={`sk-scroll sk-animate-fade sk-enter-only ${styles.list}`}
+      >
         {filtered.length ? (
           filtered.map((note, i) => (
-            <div key={note.id} className="sk-animate-rise sk-rise-nudge sk-enter-only" style={staggerStyle(i, filtered.length)}>
+            <div
+              key={note.id}
+              className="sk-animate-rise sk-rise-nudge sk-enter-only"
+              style={staggerStyle(i, filtered.length)}
+            >
               <NoteItem
                 ts={note.ts}
                 anchorQuote={note.anchorQuote}
@@ -123,7 +130,8 @@ export function NotesTab({ topicId, courseSlug }: { topicId: string; courseSlug:
       <div className={styles.hint}>
         <Icon icon={Info} size={16} className={styles.hintIcon} />
         <p className={`sk-text-body-medium-regular ${styles.hintText}`}>
-          Create notes from the Transcript tab: click <span className="sk-text-body-medium-semibold">+ Note</span> on any line.
+          Create notes from the Transcript tab: click{" "}
+          <span className="sk-text-body-medium-semibold">+ Note</span> on any line.
         </p>
       </div>
     </div>
