@@ -34,7 +34,16 @@ import { useLmsStore, type TabSlug } from "@/lib/store";
 import { useBreakpoint } from "@/lib/useBreakpoint";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-import { CONTENT_MEASURE, CONTENT_PAD, CONTENT_PB, CONTENT_PT, CONTENT_PX } from "./contentPadding";
+import { CONTENT_MEASURE, CONTENT_PAD, CONTENT_PT, CONTENT_PX } from "./contentPadding";
+import {
+  dockAfterKey,
+  dockAfterScroll,
+  dockAfterTouch,
+  dockAfterWheel,
+  headerKeyDelta,
+  nextTopicHeaderHide,
+  VIDEO_DOCK_AFTER_PX,
+} from "@/lib/playerVideoDock";
 import { useDialog } from "@/lib/useDialog";
 import { useExitTransition } from "@/lib/useExitTransition";
 import { useSheetDrag } from "@/lib/useSheetDrag";
@@ -172,13 +181,44 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   /** The question Next asks on a topic the platform cannot measure (the rule since 12 Oct 2026). */
   const [askOpen, setAskOpen] = React.useState(false);
   const [packageAskOpen, setPackageAskOpen] = React.useState(false);
-  // Sticky video: docks (shrinks) once the learner scrolls the transcript text (or the Notes /
-  // Downloads list). The like/dislike row is not in that scroller (Nelson, 10 Dec 2026).
+  // Sticky video: docks (shrinks) only when the learner scrolls the panel under the player
+  // (wheel, touch, keyboard). Page entry, a tab change and programmatic scroll (transcript
+  // auto-follow resetting scrollTop to 0 included) do not dock or undock (Nelson, 10 Dec 2026).
+  // The same gesture scrolls the topic header away; the tabs stay pinned above the list.
   const [videoDocked, setVideoDocked] = React.useState(false);
+  const dockedRef = React.useRef(false);
+  const headerClipRef = React.useRef<HTMLDivElement>(null);
+  const headerInnerRef = React.useRef<HTMLDivElement>(null);
+  const headerFullRef = React.useRef(0);
+  const hideRef = React.useRef(0);
   const innerVideoScroll = Boolean(topic && topicFamily(topic.type) === "video" && !topic.locked);
+  const applyHeaderHide = React.useCallback((hide: number) => {
+    const full = headerFullRef.current;
+    const next = full > 0 ? Math.max(0, Math.min(full, hide)) : Math.max(0, hide);
+    hideRef.current = next;
+    const clip = headerClipRef.current;
+    if (!clip) return;
+    clip.style.setProperty("--topic-header-hide", `${next}px`);
+    if (full > 0) clip.style.setProperty("--topic-header-max", `${Math.max(0, full - next)}px`);
+  }, []);
   React.useEffect(() => {
+    dockedRef.current = false;
     setVideoDocked(false);
-  }, [topicId]);
+    headerFullRef.current = 0;
+    applyHeaderHide(0);
+  }, [topicId, applyHeaderHide]);
+  React.useEffect(() => {
+    const inner = headerInnerRef.current;
+    if (!inner || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      headerFullRef.current = inner.offsetHeight;
+      applyHeaderHide(hideRef.current);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(inner);
+    return () => ro.disconnect();
+  }, [topicId, applyHeaderHide]);
   React.useEffect(() => {
     const root = bodyRef.current;
     if (!root || !innerVideoScroll) return;
@@ -196,62 +236,126 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
       const scroller = scrollerOf(node);
       return !scroller || scroller.scrollTop <= 0;
     };
+    const inPanel = (node: EventTarget | null) =>
+      node instanceof Element && Boolean(node.closest("[data-topic-panel]"));
+    const ensureHeaderFull = () => {
+      if (headerFullRef.current <= 0 && headerInnerRef.current) {
+        headerFullRef.current = headerInnerRef.current.offsetHeight;
+      }
+      return headerFullRef.current;
+    };
+    const commitDock = (next: boolean) => {
+      if (dockedRef.current === next) return;
+      dockedRef.current = next;
+      setVideoDocked(next);
+    };
+    // Wheel, touch and keys arm this. A scroll event with it false is programmatic
+    // (auto-follow, a tab mount) and must not move the player. Auto-follow can still
+    // set the transcript scrollTop back to 0; that no longer grows the video again.
+    let gesture = false;
+    let gestureTimer = 0;
+    const arm = () => {
+      gesture = true;
+      window.clearTimeout(gestureTimer);
+      gestureTimer = window.setTimeout(() => {
+        gesture = false;
+      }, 200);
+    };
+    const moveHeader = (deltaY: number, atTopNow: boolean) => {
+      const result = nextTopicHeaderHide({
+        hide: hideRef.current,
+        full: ensureHeaderFull(),
+        deltaY,
+        atTop: atTopNow,
+      });
+      if (result.hide !== hideRef.current) applyHeaderHide(result.hide);
+      return result.consumed;
+    };
     // Growing the text box (the player just shrank) can clamp scrollTop to 0. That is not the
     // learner scrolling back to the top, so it must not undock and grow the player again.
     const seen = new WeakMap<HTMLElement, { top: number; client: number }>();
     const onScroll = (event: Event) => {
       const target = event.target;
-      if (!(target instanceof HTMLElement) || target === root) return;
+      if (!(target instanceof HTMLElement) || target === root || !inPanel(target)) return;
       const top = target.scrollTop;
       const prev = seen.get(target);
       const grew = prev != null && target.clientHeight > prev.client + 1;
-      if (top > 8) setVideoDocked(true);
-      else if (top <= 0 && prev && prev.top > 0 && !grew) setVideoDocked(false);
+      const next = dockAfterScroll({
+        userGesture: gesture,
+        scrollTop: top,
+        prevScrollTop: prev?.top ?? null,
+        clientGrew: grew,
+        docked: dockedRef.current,
+      });
+      commitDock(next);
+      // The header comes back with the player when the learner, not auto-follow, hits the top.
+      if (gesture && top <= 0 && prev && prev.top > 0 && !grew) applyHeaderHide(0);
+      if (gesture) arm();
       seen.set(target, { top, client: target.clientHeight });
     };
-    // A full-height player can leave the text no room to overflow yet. Wheel, touch and keys
-    // still dock it, which is what gives the text its scroll.
+    // A full-height player can leave the text no room to overflow yet. A downward wheel, touch
+    // or key in the panel still docks it, which is what gives the text its height. The first
+    // part of that gesture scrolls the topic header away before the list moves.
     const onWheel = (event: WheelEvent) => {
-      if (event.deltaY > 0) setVideoDocked(true);
-      else if (event.deltaY < 0 && atTop(event.target)) setVideoDocked(false);
+      if (!inPanel(event.target)) return;
+      arm();
+      const atTopNow = atTop(event.target);
+      commitDock(dockAfterWheel({ deltaY: event.deltaY, atTop: atTopNow, docked: dockedRef.current }));
+      if (moveHeader(event.deltaY, atTopNow) && event.cancelable) event.preventDefault();
     };
     let touchY: number | null = null;
     const onTouchStart = (event: TouchEvent) => {
       touchY = event.touches[0]?.clientY ?? null;
     };
     const onTouchMove = (event: TouchEvent) => {
+      if (!inPanel(event.target)) return;
       const y = event.touches[0]?.clientY;
       if (y == null || touchY == null) return;
       const dy = touchY - y;
-      if (dy > 8) setVideoDocked(true);
-      else if (dy < -8 && atTop(event.target)) setVideoDocked(false);
       touchY = y;
+      // A tap jitters a few px. Only a real drag docks, hides the header, or steals the touch.
+      if (Math.abs(dy) <= VIDEO_DOCK_AFTER_PX) return;
+      arm();
+      const atTopNow = atTop(event.target);
+      commitDock(dockAfterTouch({ deltaY: dy, atTop: atTopNow, docked: dockedRef.current }));
+      if (moveHeader(dy, atTopNow) && event.cancelable) event.preventDefault();
     };
     const onKeyDown = (event: KeyboardEvent) => {
+      if (!inPanel(event.target)) return;
       const target = event.target;
-      if (!(target instanceof HTMLElement) || target.closest("input, textarea, select")) return;
-      const down =
-        event.key === "ArrowDown" ||
-        event.key === "PageDown" ||
-        event.key === "End" ||
-        (event.key === " " && !target.closest("button, a"));
-      const up = event.key === "ArrowUp" || event.key === "PageUp" || event.key === "Home";
-      if (down) setVideoDocked(true);
-      else if (up && atTop(target)) setVideoDocked(false);
+      if (!(target instanceof HTMLElement)) return;
+      const inField = Boolean(target.closest("input, textarea, select"));
+      const onControl = Boolean(target.closest("button, a"));
+      if (inField || (event.key === " " && onControl)) return;
+      if (headerKeyDelta(event.key) == null) return;
+      arm();
+      const atTopNow = atTop(target);
+      commitDock(
+        dockAfterKey({
+          key: event.key,
+          atTop: atTopNow,
+          docked: dockedRef.current,
+          inField: false,
+          onControl,
+        }),
+      );
+      const delta = headerKeyDelta(event.key);
+      if (delta != null && moveHeader(delta, atTopNow)) event.preventDefault();
     };
     root.addEventListener("scroll", onScroll, true);
-    root.addEventListener("wheel", onWheel, { capture: true, passive: true });
+    root.addEventListener("wheel", onWheel, { capture: true, passive: false });
     root.addEventListener("touchstart", onTouchStart, { capture: true, passive: true });
-    root.addEventListener("touchmove", onTouchMove, { capture: true, passive: true });
+    root.addEventListener("touchmove", onTouchMove, { capture: true, passive: false });
     root.addEventListener("keydown", onKeyDown, true);
     return () => {
+      window.clearTimeout(gestureTimer);
       root.removeEventListener("scroll", onScroll, true);
       root.removeEventListener("wheel", onWheel, true);
       root.removeEventListener("touchstart", onTouchStart, true);
       root.removeEventListener("touchmove", onTouchMove, true);
       root.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [innerVideoScroll]);
+  }, [innerVideoScroll, applyHeaderHide]);
 
   // Keep currentTopicId in sync with the route + emit topic_enter.
   React.useEffect(() => {
@@ -769,38 +873,44 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
                       </div>
                     ) : null}
                     <div
+                      data-topic-panel=""
                       className={cn(
                         CONTENT_PX[bp],
-                        CONTENT_PB[bp],
                         CONTENT_MEASURE,
                         styles.videoStage,
+                        styles.videoActionsGap,
                       )}
                     >
                       {/* Topic header below the player: the type · duration meta row with the completed
                       status on the right, then the title, on every breakpoint (Nelson, 30 Oct 2026;
-                      ICP Video Topic-Header with the meta row on). No description, as in the ICP. */}
-                      <div data-arrive={1}>
-                        <TopicHeader
-                          type={topic.type}
-                          title={topic.title}
-                          duration={topic.duration}
-                          durationInvented={
-                            NO_EFFORT_FAMILIES.includes(family)
-                              ? "duration: no time estimate for this type in Open edX"
-                              : undefined
-                          }
-                          showDescription={false}
-                          rightSlot={headerStatus ?? undefined}
-                        />
+                      ICP Video Topic-Header with the meta row on). No description, as in the ICP.
+                      The block scrolls away as the learner scrolls the panel; the tabs stay. */}
+                      <div ref={headerClipRef} data-topic-header="" className={styles.topicHeaderClip}>
+                        <div ref={headerInnerRef} data-arrive={1} className={styles.topicHeaderInner}>
+                          <TopicHeader
+                            type={topic.type}
+                            title={topic.title}
+                            duration={topic.duration}
+                            durationInvented={
+                              NO_EFFORT_FAMILIES.includes(family)
+                                ? "duration: no time estimate for this type in Open edX"
+                                : undefined
+                            }
+                            showDescription={false}
+                            rightSlot={headerStatus ?? undefined}
+                          />
+                        </div>
                       </div>
                       <div data-arrive={2} className={cn(styles.videoBody, styles.videoBodyFill)}>
                         {showTabs ? (
-                          <ContentTabs
-                            tabs={tabs}
-                            active={activeTab}
-                            // Tabs on every breakpoint, as on desktop (Nelson, 22 Oct 2026: no dropdown on phones).
-                            variant="tabs"
-                          />
+                          <div className={styles.stickyTabs} data-panel-tabs="">
+                            <ContentTabs
+                              tabs={tabs}
+                              active={activeTab}
+                              // Tabs on every breakpoint, as on desktop (Nelson, 22 Oct 2026: no dropdown on phones).
+                              variant="tabs"
+                            />
+                          </div>
                         ) : null}
                         {/* The tab fills what is left under the player. Its own text scrolls; a footer
                         in the tab (like/dislike, download all, the notes hint) stays at the bottom. */}
