@@ -127,7 +127,7 @@ export const outline: Course = {
             {
               id: "sec5-m1-t4",
               type: "Practice Assignment",
-              title: "Practice Quiz: Reading the brief",
+              title: "Reading the brief",
               duration: "8 min approx.",
               completed: false,
             },
@@ -373,7 +373,7 @@ export const outline: Course = {
             {
               id: "sec5-m3-t6",
               type: "Quiz",
-              title: "Graded Quiz: Capstone checkpoint",
+              title: "Capstone checkpoint",
               duration: "15 min approx.",
               completed: false,
             },
@@ -454,7 +454,7 @@ export const outline: Course = {
             {
               id: "sec5-m4-t3",
               type: "Project",
-              title: "Final Project: Security plan for Tidewater Veterinary Group",
+              title: "Security plan for Tidewater Veterinary Group",
               duration: "120 min approx.",
               completed: false,
               locked: true,

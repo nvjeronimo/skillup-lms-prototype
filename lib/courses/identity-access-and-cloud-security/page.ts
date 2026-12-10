@@ -100,7 +100,7 @@ export const page: CourseDetail = {
         iso: "2026-12-22",
         day: "22",
         month: "DEC",
-        title: "Graded Quiz: Identity and authentication",
+        title: "Identity and authentication",
         detail: "Assignment due · 11:59 PM · your time",
         relative: relativeLabel("2026-12-22"),
         relativeColor: relativeColor("2026-12-22"),
@@ -133,24 +133,24 @@ export const page: CourseDetail = {
       sections: [
         {
           title: "Module 1 · Identity and Authentication",
-          items: [{ title: "Graded Quiz: Identity and authentication", score: "0/10 · 0%" }],
+          items: [{ title: "Identity and authentication", score: "0/10 · 0%" }],
         },
         {
           title: "Module 2 · Access Control",
           items: [
             { title: "Assignment 01 · Access model for a 30-person company", score: "0/20 · 0%" },
-            { title: "Graded Quiz: Access control", score: "0/10 · 0%" },
+            { title: "Access control", score: "0/10 · 0%" },
           ],
         },
         {
           title: "Module 3 · Cloud Security Fundamentals",
-          items: [{ title: "Graded Quiz: Cloud security fundamentals", score: "0/10 · 0%" }],
+          items: [{ title: "Cloud security fundamentals", score: "0/10 · 0%" }],
         },
         {
           title: "Module 4 · Protecting Data",
           items: [
             { title: "Cloud account security review", score: "0/20 · 0%" },
-            { title: "Graded Quiz: Protecting data", score: "0/10 · 0%" },
+            { title: "Protecting data", score: "0/10 · 0%" },
           ],
         },
       ],

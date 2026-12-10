@@ -100,7 +100,7 @@ export const page: CourseDetail = {
         iso: "2026-11-10",
         day: "10",
         month: "NOV",
-        title: "Graded Quiz: Principles and risk",
+        title: "Principles and risk",
         detail: "Assignment due · 11:59 PM · your time",
         relative: relativeLabel("2026-11-10"),
         relativeColor: relativeColor("2026-11-10"),
@@ -133,21 +133,21 @@ export const page: CourseDetail = {
       sections: [
         {
           title: "Module 1 · Security Principles and Risk",
-          items: [{ title: "Graded Quiz: Principles and risk", score: "0/10 · 0%" }],
+          items: [{ title: "Principles and risk", score: "0/10 · 0%" }],
         },
         {
           title: "Module 2 · The Threat Landscape",
           items: [
             { title: "Assignment 01 · Risk register for a small business", score: "0/20 · 0%" },
-            { title: "Graded Quiz: The threat landscape", score: "0/10 · 0%" },
+            { title: "The threat landscape", score: "0/10 · 0%" },
           ],
         },
-        { title: "Module 3 · The Human Factor", items: [{ title: "Graded Quiz: The human factor", score: "0/10 · 0%" }] },
+        { title: "Module 3 · The Human Factor", items: [{ title: "The human factor", score: "0/10 · 0%" }] },
         {
           title: "Module 4 · Frameworks, Law and Ethics",
           items: [
             { title: "Acceptable use policy draft", score: "0/20 · 0%" },
-            { title: "Graded Quiz: Frameworks, law and ethics", score: "0/10 · 0%" },
+            { title: "Frameworks, law and ethics", score: "0/10 · 0%" },
           ],
         },
       ],

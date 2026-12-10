@@ -141,7 +141,7 @@ export const page: CourseDetail = {
       sections: [
         {
           title: "Module 1 · What Product Analytics Is For",
-          items: [{ title: "Graded Quiz: Analytics foundations", score: "3/3 · 100%" }],
+          items: [{ title: "Analytics foundations", score: "3/3 · 100%" }],
         },
         {
           title: "Module 2 · Acquisition, Activation and Funnels",
@@ -149,11 +149,11 @@ export const page: CourseDetail = {
         },
         {
           title: "Module 3 · Retention and Engagement",
-          items: [{ title: "Graded Quiz: Retention and engagement", score: "2/3 · 67%" }],
+          items: [{ title: "Retention and engagement", score: "2/3 · 67%" }],
         },
         {
           title: "Module 4 · Experiments and Telling the Story",
-          items: [{ title: "Final Project: Product health report", score: "18/20 · 90%" }],
+          items: [{ title: "Product health report", score: "18/20 · 90%" }],
         },
       ],
     },

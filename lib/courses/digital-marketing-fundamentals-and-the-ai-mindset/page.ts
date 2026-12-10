@@ -153,7 +153,7 @@ export const page: CourseDetail = {
           title: "Module 1 · The Digital Marketing Landscape",
           items: [
             { title: "Assignment 01 · Customer journey map", score: "88/100 · 88%" },
-            { title: "Graded Quiz: The digital marketing landscape", score: "3/3 · 100%" },
+            { title: "The digital marketing landscape", score: "3/3 · 100%" },
           ],
         },
         {
@@ -162,12 +162,12 @@ export const page: CourseDetail = {
         },
         {
           title: "Module 3 · The AI Mindset for Marketers",
-          items: [{ title: "Graded Quiz: The AI mindset", score: "3/3 · 100%" }],
+          items: [{ title: "The AI mindset", score: "3/3 · 100%" }],
         },
         {
           title: "Module 4 · Final Project, Assessment, and Wrap-Up",
           items: [
-            { title: "Final Project: One-page marketing plan", score: "16/20 · 80%" },
+            { title: "One-page marketing plan", score: "16/20 · 80%" },
             { title: "Final Assessment", score: "3/3 · 100%" },
           ],
         },

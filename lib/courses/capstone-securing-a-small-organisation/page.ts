@@ -145,13 +145,13 @@ export const page: CourseDetail = {
           title: "Module 3 · Detect, Respond, Recover",
           items: [
             { title: "Milestone 3 · Monitoring and incident response plan", score: "0/30 · 0%" },
-            { title: "Graded Quiz: Capstone checkpoint", score: "0/10 · 0%" },
+            { title: "Capstone checkpoint", score: "0/10 · 0%" },
           ],
         },
         {
           title: "Module 4 · Final Submission and Review",
           items: [
-            { title: "Final Project: Security plan for Tidewater Veterinary Group", score: "0/40 · 0%" },
+            { title: "Security plan for Tidewater Veterinary Group", score: "0/40 · 0%" },
           ],
         },
       ],

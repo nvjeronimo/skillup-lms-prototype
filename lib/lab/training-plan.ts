@@ -105,10 +105,10 @@ const WEEKS: Record<PersonaId, Week> = {
     sun: [],
   },
   priya: {
-    mon: [S("p1", "Practice Quiz: Analyze", SIX, "Quiz", 15, "done"), S("p2", "Regions and zones", "Cloud Essentials", "Video", 12, "done")],
+    mon: [S("p1", "Analyze", SIX, "Quiz", 15, "done"), S("p2", "Regions and zones", "Cloud Essentials", "Video", 12, "done")],
     tue: [
       S("p3", "Certification prep", SIX, "Live session", 60, "live", "#", "Live now"),
-      S("p4", "Practice Quiz: Analyze — review", SIX, "Quiz", 10, "today", "#"),
+      S("p4", "Analyze — review", SIX, "Quiz", 10, "today", "#"),
     ],
     wed: [S("p5", "Designing the prototype", SIX, "Live session", 30, "planned")],
     thu: [S("p6", "Availability sets", "Cloud Essentials", "Video", 14, "planned")],

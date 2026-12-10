@@ -9,7 +9,7 @@ function config(topicId: string, mode?: "A" | "B") {
 }
 
 describe("practice quizzes use A-2", () => {
-  it("renders Practice Quiz: Define and measure (m3-t4) as one Knowledge check", () => {
+  it("renders Define and measure (m3-t4) as one Knowledge check", () => {
     const quiz = config("m3-t4");
     expect(quiz.variant).toBe("practice");
     expect(quiz.bucket).toBe(true);
