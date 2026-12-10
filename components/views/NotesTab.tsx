@@ -1,9 +1,7 @@
-import * as React from "react";
 import { useRouter } from "@/lib/router";
-import { Info, Search, StickyNote } from "lucide-react";
+import { Info, StickyNote } from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { NoteItem } from "@/components/molecules/NoteItem";
-import { FilterChip } from "@/components/atoms/FilterChip";
 import { EmptyState } from "@/components/atoms/EmptyState";
 import { useLmsStore } from "@/lib/store";
 import { tsToSeconds } from "@/lib/utils";
@@ -17,30 +15,6 @@ export function NotesTab({ topicId, courseSlug }: { topicId: string; courseSlug:
   const setCurrentTab = useLmsStore((s) => s.setCurrentTab);
   const openNoteEditor = useLmsStore((s) => s.openNoteEditor);
   const deleteNote = useLmsStore((s) => s.deleteNote);
-
-  const [query, setQuery] = React.useState("");
-  const [activeTag, setActiveTag] = React.useState<string | null>(null);
-  const chipsRef = React.useRef<HTMLDivElement>(null);
-  // A #tag clicked inside a note remounts the list (it is keyed on the tag) and with it the
-  // focused button: focus moves to the tag's chip, which now shows the filter.
-  const focusChip = React.useRef(false);
-
-  React.useEffect(() => {
-    if (!focusChip.current) return;
-    focusChip.current = false;
-    chipsRef.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus();
-  }, [activeTag]);
-
-  const allTags = Array.from(new Set(notes.flatMap((n) => n.tags)));
-
-  const filtered = notes.filter((n) => {
-    const matchesQuery =
-      !query ||
-      n.text.toLowerCase().includes(query.toLowerCase()) ||
-      n.tags.some((t) => t.toLowerCase().includes(query.toLowerCase()));
-    const matchesTag = !activeTag || n.tags.includes(activeTag);
-    return matchesQuery && matchesTag;
-  });
 
   function goToLine(ts: string, lineId: string) {
     seekVideoTo(tsToSeconds(ts), lineId);
@@ -63,74 +37,35 @@ export function NotesTab({ topicId, courseSlug }: { topicId: string; courseSlug:
 
   return (
     <div className={styles.root}>
-      {/* DS Input field Size=sm, Type=Search (Focused: 2px border/primary). */}
-      <div className={styles.search}>
-        <Icon icon={Search} size={20} className={styles.searchIcon} />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search notes…"
-          className={`sk-text-body-large-regular ${styles.searchInput}`}
-          aria-label="Search notes"
-        />
-      </div>
-
-      {allTags.length ? (
-        <div ref={chipsRef} className={styles.tags}>
-          <FilterChip label="All" active={!activeTag} onClick={() => setActiveTag(null)} />
-          {allTags.map((tag) => (
-            <FilterChip
-              key={tag}
-              label={`#${tag}`}
-              active={activeTag === tag}
-              onClick={() => setActiveTag(activeTag === tag ? null : tag)}
+      {/* ICP Notes (10 Dec 2026): the list, then the hint; no search field and no tag filter.
+          The notes rise one after the other. */}
+      <div className={`sk-scroll ${styles.list}`}>
+        {notes.map((note, i) => (
+          <div
+            key={note.id}
+            className="sk-animate-rise sk-rise-nudge sk-enter-only"
+            style={staggerStyle(i, notes.length)}
+          >
+            <NoteItem
+              ts={note.ts}
+              anchorQuote={note.anchorQuote}
+              text={note.text}
+              tags={note.tags}
+              editedLabel="Edited recently"
+              onClick={() => goToLine(note.ts, note.transcriptLineId)}
+              onEdit={() => openNoteEditor({ noteId: note.id })}
+              onDelete={() => {
+                if (window.confirm("Delete this note?")) deleteNote(note.id);
+              }}
             />
-          ))}
-        </div>
-      ) : null}
-
-      {/* A new tag cross-fades the list; the notes rise one after the other. */}
-      <div
-        key={activeTag ?? ""}
-        className={`sk-scroll sk-animate-fade sk-enter-only ${styles.list}`}
-      >
-        {filtered.length ? (
-          filtered.map((note, i) => (
-            <div
-              key={note.id}
-              className="sk-animate-rise sk-rise-nudge sk-enter-only"
-              style={staggerStyle(i, filtered.length)}
-            >
-              <NoteItem
-                ts={note.ts}
-                anchorQuote={note.anchorQuote}
-                text={note.text}
-                tags={note.tags}
-                editedLabel="Edited recently"
-                onClick={() => goToLine(note.ts, note.transcriptLineId)}
-                onEdit={() => openNoteEditor({ noteId: note.id })}
-                onDelete={() => {
-                  if (window.confirm("Delete this note?")) deleteNote(note.id);
-                }}
-                onTagClick={(t) => {
-                  if (t === activeTag) return;
-                  focusChip.current = true;
-                  setActiveTag(t);
-                }}
-              />
-            </div>
-          ))
-        ) : (
-          <p className={`sk-text-body-medium-regular ${styles.noMatch}`}>
-            No notes match your filter.
-          </p>
-        )}
+          </div>
+        ))}
       </div>
 
       <div className={styles.hint}>
         <Icon icon={Info} size={16} className={styles.hintIcon} />
         <p className={`sk-text-body-medium-regular ${styles.hintText}`}>
-          Create notes from the Transcript tab: click{" "}
+          Create notes from the Transcript tab — click{" "}
           <span className="sk-text-body-medium-semibold">+ Note</span> on any line.
         </p>
       </div>
