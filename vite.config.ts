@@ -17,17 +17,20 @@ export default defineConfig({
   server: { port: 3000 },
   preview: { port: 3000 },
   build: {
+    // The learner-data chunk is ~1.1 MB (336 kB gzip) and stays one file, see below.
+    chunkSizeWarningLimit: 1300,
     rolldownOptions: {
       output: {
         // Route chunks are split by the lazy imports in src/routes.tsx. The course corpus
-        // (lib/courses, lib/content, lib/data) is shared by several of those routes and landed
-        // in one ~1 MB chunk; cap that group so no file crosses Vite's 500 kB warning.
+        // (lib/courses, lib/content, lib/data) is shared by several of those routes and goes in
+        // one chunk. Do not cap it with maxSize: the split chunks import each other in a cycle,
+        // and a module that reads another at load time gets undefined. On 10 Dec 2026 that left
+        // every production page blank ("reading 'course'" in lib/courses/sample-page.ts).
         codeSplitting: {
           groups: [
             {
               name: "learner-data",
               test: /[\\/]lib[\\/](courses[\\/]|content\.ts|data\.ts|data-model\.json)/,
-              maxSize: 240 * 1024,
               priority: 10,
             },
           ],
