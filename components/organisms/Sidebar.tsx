@@ -491,7 +491,7 @@ export function Sidebar({
           <span className={`sk-text-label-small-semibold ${styles.subtle}`}>Overall progress</span>
           <span
             className={cn(
-              "sk-text-body-small-semibold",
+              "sk-text-body-small-medium",
               overallPct >= 100 ? styles.success : styles.ink,
             )}
           >

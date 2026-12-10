@@ -12,8 +12,8 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding-top: 12px;
-  padding-bottom: 12px;
+  padding-top: 0;
+  padding-bottom: 0;
   /* The active fill and its 3px bar ease in and out together (short3, standard). */
   transition-property: background-color, box-shadow;
   transition-timing-function: var(--motion-easing-standard);
@@ -26,6 +26,10 @@
 /* Mobile + Active: the Note/Edit pill stacks under the line. */
 .stacked {
   flex-direction: column;
+}
+.stacked .notePill {
+  margin-top: 0;
+  margin-bottom: 12px;
 }
 /* Active: bg/primary-soft and a 3px border/primary bar drawn inside the row. */
 .active {
@@ -42,7 +46,10 @@
   display: flex;
   min-width: 0;
   align-items: flex-start;
+  align-self: stretch;
   gap: 12px;
+  padding-top: 12px;
+  padding-bottom: 12px;
   text-align: left;
 }
 .seekFill {
@@ -89,6 +96,7 @@
   align-items: center;
   gap: 4px;
   align-self: flex-start;
+  margin-top: 12px;
   border-radius: var(--sk-radius-pill);
   background-color: var(--color-bg-primary-soft);
   padding: 4px 12px 4px 8px;
