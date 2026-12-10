@@ -1,13 +1,17 @@
-/* A YouTube video: no transcript, an Info alert and the feedback row. */
-.youtube { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
+/* A YouTube video: no transcript, an Info alert and the feedback row. The row stays at the
+   bottom of the panel; the alert is what scrolls. */
+.youtube { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; gap: 16px; padding-top: 8px; }
+.youtubeBody { min-height: 0; flex: 1 1 0%; overflow-y: auto; }
 .noTranscriptVideo { color: var(--color-text-subtle); }
-.feedbackYoutube { border-top-width: 1px; border-color: var(--color-border-subtle); }
+.feedbackYoutube { flex-shrink: 0; border-top-width: 1px; border-color: var(--color-border-subtle); background-color: var(--color-bg-page); }
 .noTranscript { padding: 32px 4px; text-align: center; color: var(--color-text-subtle); }
 
-.root { position: relative; }
+/* The tab fills the panel under the player. Only the lines scroll; the like/dislike row
+   stays at the bottom and does not move with them. */
+.root { position: relative; display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
 
 /* Controls row below the tabs: Language (left) · Add Note (right). */
-.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; padding-bottom: 8px; }
+.controls { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; padding-bottom: 8px; }
 .language { display: flex; align-items: center; gap: 6px; color: var(--color-text-muted); }
 .selectWrap { position: relative; }
 .select {
@@ -49,8 +53,9 @@
 .addNoteIcon { color: var(--color-icon-primary); }
 .addNoteLabel { padding-left: 2px; padding-right: 2px; }
 
-.lines { position: relative; display: flex; flex-direction: column; padding-top: 8px; padding-bottom: 8px; }
+.linesFrame { position: relative; display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
+.lines { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; overflow-y: auto; padding-top: 8px; padding-bottom: 8px; }
 .syncPill { position: absolute; left: 0; right: 0; bottom: 16px; z-index: 10; display: flex; justify-content: center; }
 .syncPillClosed { pointer-events: none; }
 
-.feedback { margin-top: 8px; border-top-width: 1px; border-color: var(--color-border-subtle); }
+.feedback { flex-shrink: 0; border-top-width: 1px; border-color: var(--color-border-subtle); background-color: var(--color-bg-page); }

@@ -64,6 +64,16 @@
 /* outline-none, but the global :focus-visible ring still wins on focus, as it did. */
 .content:not(:focus-visible) { outline: 2px solid transparent; outline-offset: 2px; }
 .contentScroll { flex: 1 1 0%; overflow-y: auto; overflow-anchor: none; }
+/* A video topic: the card itself does not scroll. The transcript text (and the Notes and
+   Downloads lists) scroll inside the panel, so the like/dislike row can stay at its bottom. */
+.videoScroll { display: flex; flex-direction: column; overflow: hidden; }
+.videoScroll .videoBand { flex-shrink: 0; }
+.videoStage { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; overflow: hidden; }
+.videoBodyFill { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
+.tabPanel { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
+/* The topic template wraps the tab in its own div (the page fade). That box has to pass the
+   panel's height through, or the tab sizes to its text and the footer drops out of the card. */
+.tabPanel > * { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
 
 /* Sticky player band: the video stays visible at the top and docks once the content scrolls. */
 .videoBand {

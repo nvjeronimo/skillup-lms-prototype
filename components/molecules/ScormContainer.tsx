@@ -1,7 +1,8 @@
 import * as React from "react";
-import { ExternalLink, Maximize2 } from "lucide-react";
+import { ExternalLink, Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { InlineAlert } from "@/components/atoms/InlineAlert";
+import { useBreakpoint } from "@/lib/useBreakpoint";
 import { cn } from "@/lib/utils";
 import styles from "./ScormContainer.module.css";
 
@@ -75,12 +76,24 @@ export function ScormContainer({
   className,
 }: ScormContainerProps) {
   const frameRef = React.useRef<HTMLDivElement>(null);
+  const enterRef = React.useRef<HTMLButtonElement>(null);
+  const exitRef = React.useRef<HTMLButtonElement>(null);
+  const wasFullscreen = React.useRef(false);
+  const bp = useBreakpoint();
   const [fullscreen, setFullscreen] = React.useState(false);
   React.useEffect(() => {
     const sync = () => setFullscreen(document.fullscreenElement === frameRef.current);
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
+  // The enter control sits outside the frame, so it leaves the screen with the fullscreen
+  // element. Focus moves to the exit control inside the frame, and back when the learner leaves
+  // (the button, or Esc, which the browser still handles).
+  React.useEffect(() => {
+    if (fullscreen) exitRef.current?.focus();
+    else if (wasFullscreen.current) enterRef.current?.focus();
+    wasFullscreen.current = fullscreen;
+  }, [fullscreen]);
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void frameRef.current?.requestFullscreen?.();
@@ -92,15 +105,29 @@ export function ScormContainer({
   const phoneHold = state !== "error" && !bare && (nativeApp || !openedAnyway);
 
   return (
-    <section className={cn(styles.scorm, className)} data-scorm-surface={nativeApp ? "native" : "web"}>
+    <section
+      className={cn(styles.scorm, className)}
+      data-scorm-surface={nativeApp ? "native" : "web"}
+    >
       {state !== "error" && !bare ? (
         <div className={cn(styles.controls, phoneHold && styles.phoneHidden)}>
           {inPage ? (
             <>
-              <Button variant="secondary" size="sm" rightIcon={ExternalLink} onClick={onLaunchWindow}>
+              <Button
+                variant="secondary"
+                size="sm"
+                rightIcon={ExternalLink}
+                onClick={onLaunchWindow}
+              >
                 Launch unit in new window
               </Button>
-              <Button variant="secondary" size="sm" leftIcon={Maximize2} onClick={toggleFullscreen}>
+              <Button
+                ref={enterRef}
+                variant="secondary"
+                size="sm"
+                leftIcon={Maximize2}
+                onClick={toggleFullscreen}
+              >
                 Fullscreen
               </Button>
             </>
@@ -121,14 +148,39 @@ export function ScormContainer({
           styles.frame,
           phoneHold && styles.phoneHidden,
           !bare && styles.framed,
-          fullscreen ? styles.fullscreen : state === "window" ? "" : frameHeight ? styles.clip : styles.ratio,
+          fullscreen
+            ? styles.fullscreen
+            : state === "window"
+              ? ""
+              : frameHeight
+                ? styles.clip
+                : styles.ratio,
           state === "error" ? styles.error : state === "running" ? styles.running : styles.message,
         )}
-        style={frameHeight && !fullscreen && state !== "window" ? { height: frameHeight } : undefined}
+        style={
+          frameHeight && !fullscreen && state !== "window" ? { height: frameHeight } : undefined
+        }
         role="group"
         aria-label={title}
         aria-busy={state === "loading" || undefined}
       >
+        {fullscreen ? (
+          <div className={styles.exitBar}>
+            <Button
+              ref={exitRef}
+              type="button"
+              variant="secondary"
+              size={bp === "mobile" ? "md" : "sm"}
+              leftIcon={Minimize2}
+              aria-label="Exit fullscreen"
+              onClick={() => {
+                if (document.fullscreenElement) void document.exitFullscreen();
+              }}
+            >
+              Exit fullscreen
+            </Button>
+          </div>
+        ) : null}
         {state === "loading" ? (
           <>
             <span className={`sk-text-body-large-semibold ${styles.muted}`}>Loading activity…</span>
@@ -161,7 +213,12 @@ export function ScormContainer({
               Opens in a new window{durationLabel ? ` · about ${durationLabel}` : ""}
             </span>
             <div className={styles.windowAction}>
-              <Button variant="secondary" size="md" rightIcon={ExternalLink} onClick={onLaunchWindow}>
+              <Button
+                variant="secondary"
+                size="md"
+                rightIcon={ExternalLink}
+                onClick={onLaunchWindow}
+              >
                 Open the activity window
               </Button>
             </div>

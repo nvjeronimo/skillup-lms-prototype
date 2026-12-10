@@ -24,7 +24,8 @@ import styles from "./TranscriptTab.module.css";
 function scrollParent(el: HTMLElement): HTMLElement | null {
   for (let p = el.parentElement; p; p = p.parentElement) {
     const { overflowY } = window.getComputedStyle(p);
-    if ((overflowY === "auto" || overflowY === "scroll") && p.scrollHeight > p.clientHeight) return p;
+    if ((overflowY === "auto" || overflowY === "scroll") && p.scrollHeight > p.clientHeight)
+      return p;
   }
   return null;
 }
@@ -175,23 +176,27 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
   if (topic?.youtube) {
     return (
       <div className={styles.youtube}>
-        {topic.youtube.embed ? (
-          askToMark ? (
-            <InlineAlert
-              tone="info"
-              title="Welcome back. Did you finish the video?"
-              description="Your progress on YouTube isn’t tracked. If you watched it to the end, select Mark as Complete below."
-            />
+        <div className={`sk-scroll ${styles.youtubeBody}`}>
+          {topic.youtube.embed ? (
+            askToMark ? (
+              <InlineAlert
+                tone="info"
+                title="Welcome back. Did you finish the video?"
+                description="Your progress on YouTube isn’t tracked. If you watched it to the end, select Mark as Complete below."
+              />
+            ) : (
+              <InlineAlert
+                tone="info"
+                title="Your progress on this video isn’t tracked"
+                description="When you have watched it, select Mark as Complete. If you watch it on YouTube, come back here to mark it complete."
+              />
+            )
           ) : (
-            <InlineAlert
-              tone="info"
-              title="Your progress on this video isn’t tracked"
-              description="When you have watched it, select Mark as Complete. If you watch it on YouTube, come back here to mark it complete."
-            />
-          )
-        ) : (
-          <p className={`sk-text-body-medium-regular ${styles.noTranscriptVideo}`}>No transcript available for this video.</p>
-        )}
+            <p className={`sk-text-body-medium-regular ${styles.noTranscriptVideo}`}>
+              No transcript available for this video.
+            </p>
+          )}
+        </div>
         <ContentFeedback
           className={styles.feedbackYoutube}
           action={endAction ?? undefined}
@@ -236,11 +241,7 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
               <option value="es">Español</option>
               <option value="fr">Français</option>
             </select>
-            <ChevronDown
-              size={14}
-              strokeWidth={1.5}
-              className={styles.selectChevron}
-            />
+            <ChevronDown size={14} strokeWidth={1.5} className={styles.selectChevron} />
           </span>
         </label>
         <button
@@ -248,7 +249,7 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
           onClick={() =>
             openNoteEditor({
               lineId: transcript.some((l) => l.id === activeLineId)
-                ? activeLineId ?? undefined
+                ? (activeLineId ?? undefined)
                 : transcript[0]?.id,
             })
           }
@@ -261,42 +262,48 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
         </button>
       </div>
 
-      <div className={cn(styles.lines, CONTENT_BLEED[bp])}>
-        {transcript.map((line) => {
-          const note = notes.find((n) => n.transcriptLineId === line.id && n.topicId === topicId);
-          const hasNote = Boolean(note);
-          return (
-            <div
-              key={line.id}
-              ref={(el) => {
-                lineRefs.current[line.id] = el;
-              }}
-            >
-              <TranscriptLine
-                ts={line.ts}
-                text={line.text}
-                active={line.id === activeLineId}
-                hasNote={hasNote}
-                device={lineDevice}
-                padX={CONTENT_PX[bp]}
-                onSeek={() => {
-                  seekVideoTo(tsToSeconds(line.ts), line.id);
-                  track("transcript_line_click", { lineId: line.id, newTs: line.ts });
-                  resumeFollow();
+      <div className={styles.linesFrame}>
+        <div className={cn("sk-scroll", styles.lines, CONTENT_BLEED[bp])}>
+          {transcript.map((line) => {
+            const note = notes.find((n) => n.transcriptLineId === line.id && n.topicId === topicId);
+            const hasNote = Boolean(note);
+            return (
+              <div
+                key={line.id}
+                ref={(el) => {
+                  lineRefs.current[line.id] = el;
                 }}
-                onAddNote={() => openNoteEditor({ lineId: line.id })}
-                onEditNote={() => note && openNoteEditor({ noteId: note.id })}
-              />
-            </div>
-          );
-        })}
+              >
+                <TranscriptLine
+                  ts={line.ts}
+                  text={line.text}
+                  active={line.id === activeLineId}
+                  hasNote={hasNote}
+                  device={lineDevice}
+                  padX={CONTENT_PX[bp]}
+                  onSeek={() => {
+                    seekVideoTo(tsToSeconds(line.ts), line.id);
+                    track("transcript_line_click", { lineId: line.id, newTs: line.ts });
+                    resumeFollow();
+                  }}
+                  onAddNote={() => openNoteEditor({ lineId: line.id })}
+                  onEditNote={() => note && openNoteEditor({ noteId: note.id })}
+                />
+              </div>
+            );
+          })}
+        </div>
 
         {pill.mounted ? (
           <div
             data-state={pill.state}
             onAnimationEnd={pill.onAnimationEnd}
             {...inertProps(pill.state === "closed")}
-            className={cn("sk-animate-rise", styles.syncPill, pill.state === "closed" && styles.syncPillClosed)}
+            className={cn(
+              "sk-animate-rise",
+              styles.syncPill,
+              pill.state === "closed" && styles.syncPillClosed,
+            )}
           >
             <Button
               variant="primary"
