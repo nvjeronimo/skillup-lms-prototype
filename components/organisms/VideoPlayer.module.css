@@ -249,7 +249,9 @@
   padding-inline: 24px;
 }
 
-/* Captions: centred with auto margins, just above the action bar. */
+/* Captions: one complete block, centred with auto margins, just above the action bar. The whole
+   line shows and wraps to as many lines as it needs (no ellipsis, no line limit). Maximum width:
+   the video width minus 16px on each side (Nelson, 11 Dec 2026). */
 .caption {
   pointer-events: none;
   position: absolute;
@@ -257,8 +259,7 @@
   z-index: 10;
   margin-inline: auto;
   width: fit-content;
-  max-width: 94%;
-  overflow: hidden;
+  max-width: calc(100% - 32px);
   border-radius: var(--sk-radius-control);
   background-color: var(--color-bg-overlay);
   text-align: center;
@@ -271,6 +272,7 @@
 }
 .captionText {
   display: block;
+  overflow-wrap: anywhere;
   padding: 4px 12px;
   color: var(--color-text-on-media);
 }

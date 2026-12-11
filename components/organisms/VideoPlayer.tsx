@@ -15,7 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { Icon } from "@/lib/icons";
-import { cn, secondsToTs, tsToSeconds } from "@/lib/utils";
+import { cn, secondsToTs } from "@/lib/utils";
+import { CAPTION_BLOCK_MAX_SMALL, captionAt } from "@/lib/captions";
 import styles from "./VideoPlayer.module.css";
 import { MOTION_MS } from "@/lib/motion/tokens";
 import { useExitTransition, useFrozenWhileClosed } from "@/lib/useExitTransition";
@@ -107,21 +108,6 @@ const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const SKIP_SECONDS = 10;
 /** DS timestamps are two-digit minutes ("00:00", "08:24"). */
 const clock = (seconds: number) => secondsToTs(seconds).padStart(5, "0");
-/** A caption is one short line: a longer transcript line is cut at a word and ends with "…". */
-const CAPTION_MAX = 72;
-
-/** The cue for the current time: the last line that has started, or the first one. */
-function captionAt(cues: Pick<TranscriptLine, "ts" | "text">[], seconds: number): string | null {
-  if (cues.length === 0) return null;
-  let line = cues[0];
-  for (const cue of cues) {
-    if (tsToSeconds(cue.ts) <= seconds) line = cue;
-  }
-  if (line.text.length <= CAPTION_MAX) return line.text;
-  const cut = line.text.lastIndexOf(" ", CAPTION_MAX);
-  return `${line.text.slice(0, cut > 0 ? cut : CAPTION_MAX).replace(/[,;:]$/, "")}…`;
-}
-
 /** Translucent surfaces are tokens that carry their own alpha (bg/overlay-soft, bg/on-media-soft, bg/overlay): no color-mix, no layer opacity. */
 
 /**
@@ -297,7 +283,23 @@ export function VideoPlayer({
     size === "lg" ? lg : size === "sm" ? sm : size === "md" ? cn(sm, mdUp) : cn(sm, mdUp, lgUp);
   const pct = durationSeconds > 0 ? Math.min(100, (currentTime / durationSeconds) * 100) : 0;
   const audible = muted ? 0 : volume;
-  const caption = cues ? captionAt(cues, currentTime) : null;
+  // Under 480px of player width a long cue is split into blocks shown one after the other, so the
+  // caption never grows past the top of a short player (Nelson, 11 Dec 2026). Wider players show
+  // each cue whole.
+  const [smallPlayer, setSmallPlayer] = React.useState(false);
+  React.useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([entry]) => setSmallPlayer(entry.contentRect.width < 480));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const caption = cues
+    ? captionAt(cues, currentTime, {
+        maxChars: smallPlayer ? CAPTION_BLOCK_MAX_SMALL : Infinity,
+        endSeconds: durationSeconds,
+      })
+    : null;
   // The caption overlay fades in when CC turns on (short3) and out when it turns off (short2),
   // keeping its last line while it goes. The line itself is content: a new line swaps in place.
   const captionShown = Boolean(captions && caption && state === "ready");
