@@ -1,0 +1,80 @@
+/* DS LMS / Staff Bar: bg/inverse, text/on-inverse, padding Spacing/lg × Layout/page-x. */
+.wrap {
+  position: relative;
+  z-index: 20;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 12px var(--sk-layout-page-x);
+  background-color: var(--color-bg-inverse);
+  color: var(--color-text-on-inverse);
+}
+.viewAs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.label {
+  color: var(--color-text-on-inverse);
+  white-space: nowrap;
+}
+.control {
+  width: 200px;
+}
+.input.control {
+  width: 280px;
+}
+.field {
+  min-height: 40px;
+  width: 100%;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--sk-radius-control);
+  padding: 8px 12px;
+  background-color: var(--color-bg-page);
+  color: var(--color-text-default);
+}
+.select {
+  padding-right: 42px;
+}
+.input::placeholder {
+  color: var(--color-text-placeholder);
+}
+.field:focus-visible {
+  border-color: var(--color-border-primary);
+}
+.alert {
+  padding: 12px var(--sk-layout-page-x);
+  background-color: var(--color-bg-page);
+}
+
+/* Phone (<768): one column, every control full width; Studio keeps its row. */
+@media (max-width: 767px) {
+  .bar,
+  .viewAs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .control,
+  .input.control {
+    width: 100%;
+  }
+  .studio {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
