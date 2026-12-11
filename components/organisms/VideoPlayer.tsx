@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { cn, secondsToTs } from "@/lib/utils";
-import { captionAt } from "@/lib/captions";
+import { CAPTION_BLOCK_MAX_SMALL, captionAt } from "@/lib/captions";
 import styles from "./VideoPlayer.module.css";
 import { MOTION_MS } from "@/lib/motion/tokens";
 import { useExitTransition, useFrozenWhileClosed } from "@/lib/useExitTransition";
@@ -283,7 +283,23 @@ export function VideoPlayer({
     size === "lg" ? lg : size === "sm" ? sm : size === "md" ? cn(sm, mdUp) : cn(sm, mdUp, lgUp);
   const pct = durationSeconds > 0 ? Math.min(100, (currentTime / durationSeconds) * 100) : 0;
   const audible = muted ? 0 : volume;
-  const caption = cues ? captionAt(cues, currentTime) : null;
+  // Under 480px of player width a long cue is split into blocks shown one after the other, so the
+  // caption never grows past the top of a short player (Nelson, 11 Dec 2026). Wider players show
+  // each cue whole.
+  const [smallPlayer, setSmallPlayer] = React.useState(false);
+  React.useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([entry]) => setSmallPlayer(entry.contentRect.width < 480));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const caption = cues
+    ? captionAt(cues, currentTime, {
+        maxChars: smallPlayer ? CAPTION_BLOCK_MAX_SMALL : Infinity,
+        endSeconds: durationSeconds,
+      })
+    : null;
   // The caption overlay fades in when CC turns on (short3) and out when it turns off (short2),
   // keeping its last line while it goes. The line itself is content: a new line swaps in place.
   const captionShown = Boolean(captions && caption && state === "ready");
