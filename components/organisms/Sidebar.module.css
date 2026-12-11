@@ -195,6 +195,11 @@
   border-color: transparent;
   box-shadow: var(--sk-shadow-studio);
 }
+/* Studio drops the card border on the expanded panel too (decision 030). The default skin keeps it. */
+:global([data-direction="studio"]) .panelDesktop {
+  border-color: transparent;
+  box-shadow: var(--sk-shadow-studio);
+}
 :global([data-skin="harbor"] [data-platform-page]) .rail,
 :global([data-skin="fluent"] [data-platform-page]) .rail {
   border-color: transparent;
