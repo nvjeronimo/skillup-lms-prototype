@@ -15,7 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { Icon } from "@/lib/icons";
-import { cn, secondsToTs, tsToSeconds } from "@/lib/utils";
+import { cn, secondsToTs } from "@/lib/utils";
+import { captionAt } from "@/lib/captions";
 import styles from "./VideoPlayer.module.css";
 import { MOTION_MS } from "@/lib/motion/tokens";
 import { useExitTransition, useFrozenWhileClosed } from "@/lib/useExitTransition";
@@ -107,21 +108,6 @@ const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const SKIP_SECONDS = 10;
 /** DS timestamps are two-digit minutes ("00:00", "08:24"). */
 const clock = (seconds: number) => secondsToTs(seconds).padStart(5, "0");
-/** A caption is one short line: a longer transcript line is cut at a word and ends with "…". */
-const CAPTION_MAX = 72;
-
-/** The cue for the current time: the last line that has started, or the first one. */
-function captionAt(cues: Pick<TranscriptLine, "ts" | "text">[], seconds: number): string | null {
-  if (cues.length === 0) return null;
-  let line = cues[0];
-  for (const cue of cues) {
-    if (tsToSeconds(cue.ts) <= seconds) line = cue;
-  }
-  if (line.text.length <= CAPTION_MAX) return line.text;
-  const cut = line.text.lastIndexOf(" ", CAPTION_MAX);
-  return `${line.text.slice(0, cut > 0 ? cut : CAPTION_MAX).replace(/[,;:]$/, "")}…`;
-}
-
 /** Translucent surfaces are tokens that carry their own alpha (bg/overlay-soft, bg/on-media-soft, bg/overlay): no color-mix, no layer opacity. */
 
 /**

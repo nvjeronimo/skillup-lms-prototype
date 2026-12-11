@@ -249,7 +249,8 @@
   padding-inline: 24px;
 }
 
-/* Captions: centred with auto margins, just above the action bar. */
+/* Captions: centred with auto margins, just above the action bar. The whole line shows and
+   wraps (no ellipsis, no line limit): 94% wide on a player under 480px, about 80% from 480px. */
 .caption {
   pointer-events: none;
   position: absolute;
@@ -258,7 +259,6 @@
   margin-inline: auto;
   width: fit-content;
   max-width: 94%;
-  overflow: hidden;
   border-radius: var(--sk-radius-control);
   background-color: var(--color-bg-overlay);
   text-align: center;
@@ -268,9 +268,11 @@
 }
 .captionLg {
   bottom: 80px;
+  max-width: 80%;
 }
 .captionText {
   display: block;
+  overflow-wrap: anywhere;
   padding: 4px 12px;
   color: var(--color-text-on-media);
 }
@@ -440,6 +442,7 @@
 @container (min-width: 30rem) {
   .captionMdUp {
     bottom: 80px;
+    max-width: 80%;
   }
   .barMdUp {
     padding: var(--vab-top) 12px 8px;
