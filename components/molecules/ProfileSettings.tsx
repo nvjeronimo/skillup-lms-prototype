@@ -261,6 +261,26 @@ export function Segmented<T extends string>({
 }
 
 /**
+ * Staff access, in every profile menu (platform and player), with or without ?demo=1: it shows the
+ * staff bar on course pages and in the player. Its own group just above Appearance (Nelson,
+ * 12 Dec 2026).
+ */
+export function StaffAccessSection() {
+  const staffAccess = useLmsStore((s) => s.staffAccess);
+  const setStaffAccess = useLmsStore((s) => s.setStaffAccess);
+  return (
+    <div className={styles.group}>
+      <ToggleRow
+        label="Staff access"
+        hint="Show the staff bar: View as, Open in Studio"
+        checked={staffAccess}
+        onChange={setStaffAccess}
+      />
+    </div>
+  );
+}
+
+/**
  * Appearance: the brand skin (the same three skins everywhere). The light / dark switch is in
  * the top bar of both shells since 17 Oct 2026 (Nelson; DS Topbar), not here.
  */
@@ -368,15 +388,13 @@ export function AccessibilitySection() {
 }
 
 /**
- * The footer (DS "Footer demo purposes only"): the Beyond Open edX and Staff access switches, Reset demo and Restart first
+ * The footer (DS "Footer demo purposes only"): the Beyond Open edX switch, Reset demo and Restart first
  * steps, prototype only.
  * Shown without `?demo=1` again (Nelson, 21 Oct 2026): testers need it to run the assistant's
  * first steps from the start.
  */
 export function ProfileFooter({ onDone }: { onDone?: () => void }) {
   const resetDemo = useLmsStore((s) => s.resetDemo);
-  const staffAccess = useLmsStore((s) => s.staffAccess);
-  const setStaffAccess = useLmsStore((s) => s.setStaffAccess);
   const edx = useEdxScope();
   const row = MENU_ROW;
   return (
@@ -390,14 +408,7 @@ export function ProfileFooter({ onDone }: { onDone?: () => void }) {
         checked={!edx}
         onChange={(on) => setEdxScope(!on)}
       />
-      {/* Staff access lives here, in every profile menu (platform and player), with or without
-          ?demo=1 (Nelson, 12 Dec 2026): it shows the staff bar on course pages and in the player. */}
-      <ToggleRow
-        label="Staff access"
-        hint="Show the staff bar: View as, Open in Studio"
-        checked={staffAccess}
-        onChange={setStaffAccess}
-      />
+
       <button
         type="button"
         className={row}

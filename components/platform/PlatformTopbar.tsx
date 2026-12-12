@@ -9,6 +9,7 @@ import { useLmsStore } from "@/lib/store";
 import {
   AccessibilitySection,
   AppearanceSection,
+  StaffAccessSection,
   PROFILE_PANEL,
   ProfileFooter,
   ProfileLinks,
@@ -156,6 +157,7 @@ function ProfilePanel({
   return (
     <div {...panelProps} role="group" aria-label="Account settings" className={PROFILE_PANEL}>
       <ProfileLinks onDone={onDone} />
+      <StaffAccessSection />
       <AppearanceSection showTheme={showTheme} />
       <AccessibilitySection />
       <SignOutLink onDone={onDone} />
