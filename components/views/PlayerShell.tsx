@@ -93,6 +93,7 @@ import { ArrivalContext, useArrivalController, useCourseArrival } from "@/lib/ar
 import { courseArrivalPath, topicArrivalPath } from "@/lib/arrival/visits";
 import { TopicSkeleton } from "./TopicSkeleton";
 import styles from "./PlayerShell.module.css";
+import { StaffBar } from "@/components/molecules/StaffBar";
 
 export interface PlayerShellProps {
   courseSlug: string;
@@ -703,6 +704,7 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
           }
         />
       </ArrivalContext.Provider>
+      <StaffBar context="player" />
 
       {/* Body — floating white card(s) on a secondary-tint surface. Desktop/tablet
           add the sidebar, 24 from the content (16 until Nelson, 25 Oct 2026: more space

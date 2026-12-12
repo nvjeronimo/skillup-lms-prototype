@@ -140,6 +140,15 @@ interface LmsState {
   largeTargetsChoice: boolean | null;
   /** Preview flag: the WIP "Discuss this topic" surface. Off by default. */
   discussionsPreview: boolean;
+  /** Demo role: the user has staff access on the course, so the Staff Bar shows. Off by default. */
+  staffAccess: boolean;
+  /**
+   * The staff bar's masquerade (Open edX "View this course as"). Kept for the session like
+   * Open edX, across pages, but not persisted: a reload starts back in the staff view.
+   * `user` is set only once a username or email is accepted.
+   */
+  staffView: { as: "staff" | "specific" | "audit"; user?: string };
+  setStaffView: (v: { as: "staff" | "specific" | "audit"; user?: string }) => void;
   /**
    * The quiz preview switch, `A | B`. A is the platform page, which renders as
    * A-2 or A-1 from how the quiz is authored. B is the parked stepper and has
@@ -223,6 +232,7 @@ interface LmsState {
   setSquareCorners: (v: boolean) => void;
   setLargeTargets: (v: boolean) => void;
   setDiscussionsPreview: (v: boolean) => void;
+  setStaffAccess: (v: boolean) => void;
   setQuizMode: (v: "A" | "B") => void;
   setLabLaunch: (v: LabLaunch) => void;
   setCompletionFlow: (v: CompletionFlow) => void;
@@ -334,6 +344,8 @@ export const useLmsStore = create<LmsState>()(
   squareCorners: false,
   largeTargetsChoice: null,
   discussionsPreview: false,
+  staffAccess: false,
+  staffView: { as: "staff" },
   quizMode: "A",
   labLaunch: "new-tab",
   completionFlow: "ask-on-next",
@@ -616,6 +628,11 @@ export const useLmsStore = create<LmsState>()(
     track("preview_toggle", { feature: "discussions", value: String(discussionsPreview) });
     set({ discussionsPreview });
   },
+  setStaffView: (staffView) => set({ staffView }),
+  setStaffAccess: (staffAccess) => {
+    track("preview_toggle", { feature: "staff_access", value: String(staffAccess) });
+    set({ staffAccess, staffView: { as: "staff" } });
+  },
   setSkin: (skin) => {
     track("skin_change", { skin });
     set({ skin });
@@ -714,6 +731,7 @@ export const useLmsStore = create<LmsState>()(
         squareCorners: s.squareCorners,
         largeTargetsChoice: s.largeTargetsChoice,
         discussionsPreview: s.discussionsPreview,
+        staffAccess: s.staffAccess,
         quizMode: s.quizMode,
         labLaunch: s.labLaunch,
         completionFlow: s.completionFlow,
