@@ -4,9 +4,13 @@ import { Icon } from "@/lib/icons";
 import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
 import { InlineAlert } from "@/components/atoms/InlineAlert";
+import { OptionRadio } from "@/components/views/LessonBlocks";
 import {
   getOra,
+  oraGrader,
   oraMaxPoints,
+  ORA_FLOW_STEPS,
+  type OraAssessment,
   type OraContent,
   type OraStep,
   type ReadingOpenResponse,
@@ -18,69 +22,144 @@ import styles from "./OraView.module.css";
 
 /**
  * ORA — the only topic type the learner returns to over days or weeks.
- * Steps: Your response → Your grade. On SkillUp courses the ORA is graded by the course team
- * (staff or mentor) on a rubric: peer and self assessment are off, and no due date is set, since
- * SkillUp configures only the course start and end dates (decision 036; Nelson's SKO match
- * review, 28 Oct 2026, OR1). The waiting state carries as much weight as the form: the learner
- * has done everything and now depends on the course team, so the UI shows where it stands.
+ * One pipeline, Open edX order: Your response → [Assess yourself] → [Review peers] → Your grade.
+ * Which steps run is the Studio template (Demo menu › ORA assessment; store `oraFlow`):
+ * Staff only (SkillUp's configuration today, decision 036 and OR1 of 28 Oct 2026, and the
+ * default), Peer only, Self only, Self → Peer, Self → Staff (proposals for Rashid, 11 Dec 2026).
+ * Grading follows Open edX: staff overrides everything; with self and peer only the peer score
+ * counts (median per criterion); self counts only in Self only. No Learner Training step and no
+ * due dates (SkillUp configures only the course start and end dates).
  *
- * Completion is the platform's, not the learner's: the topic completes by itself once the
- * learner has submitted their response (topic-types-inventory.md §5, footer-contract.md row 8).
- * It does not wait for the grade, and there is no Mark as Complete button anywhere in the journey.
+ * Completion is the platform's, not the learner's: the topic completes by itself once every step
+ * the learner owns is done (response submitted, self-assessment given, required peer reviews
+ * given; footer-contract.md row 8). It never waits for the grade, and there is no Mark as Complete
+ * button anywhere in the journey.
  */
 export function OraView({ topicId }: { topicId: string }) {
   const topic = getTopic(topicId);
   const ora = React.useMemo(() => (topic ? getOra(topic) : null), [topicId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const flow = useLmsStore((s) => s.oraFlow);
   const state = useLmsStore((s) => s.oraState[topicId]);
   const oraSubmit = useLmsStore((s) => s.oraSubmit);
-  // The store's grade action: the course team's assessment (`staffOverride` true), never a peer's.
+  const oraSelfAssess = useLmsStore((s) => s.oraSelfAssess);
+  const oraGivePeerReview = useLmsStore((s) => s.oraGivePeerReview);
+  // The store's grade action: a peer grade, or the course team's (`staffOverride` true).
   const oraReceiveGrade = useLmsStore((s) => s.oraReceivePeerReview);
   const markComplete = useLmsStore((s) => s.markComplete);
   const isCompleted = useLmsStore((s) => s.completedTopics.has(topicId));
   const showToast = useLmsStore((s) => s.showToast);
 
-  // Submitted: the topic is complete, whatever the grade does next.
-  const done = Boolean(ora) && Boolean(state?.submitted);
+  const assessments = ORA_FLOW_STEPS[flow];
+  const grader = oraGrader(assessments);
+  const hasSelf = assessments.includes("self");
+  const hasPeer = assessments.includes("peer");
+  const required = ora?.requiredReviews ?? 1;
+
+  const submitted = state?.submitted ?? false;
+  const selfDone = typeof state?.selfScore === "number";
+  const reviewsGiven = state?.reviewsGiven ?? 0;
+  const quotaMet = reviewsGiven >= required;
+  const learnerDone = submitted && (!hasSelf || selfDone) && (!hasPeer || quotaMet);
+
+  // Every learner-owned step done: the topic is complete, whatever the grade does next.
   React.useEffect(() => {
-    if (done && !isCompleted) markComplete(topicId, { silent: true });
-  }, [done, isCompleted, markComplete, topicId]);
+    if (ora && learnerDone && !isCompleted) markComplete(topicId, { silent: true });
+  }, [ora, learnerDone, isCompleted, markComplete, topicId]);
 
   if (!topic || !ora) return null;
 
-  const submitted = state?.submitted ?? false;
-  const graded = typeof state?.score === "number";
+  // Self only: the learner's own score is the grade, released at once.
+  const score = grader === "self" ? state?.selfScore : state?.score;
+  const graded = typeof score === "number";
 
-  const step: OraStep = !submitted ? "response" : "grade";
+  const step: OraStep = !submitted
+    ? "response"
+    : hasSelf && !selfDone
+      ? "self"
+      : hasPeer && !quotaMet
+        ? "peer"
+        : "grade";
+
+  const steps: StepItem[] = [
+    { id: "response", label: "Your response", done: submitted },
+    ...(hasSelf ? [{ id: "self" as const, label: "Assess yourself", done: selfDone }] : []),
+    ...(hasPeer
+      ? [{ id: "peer" as const, label: `Review ${required} peer${required === 1 ? "" : "s"}`, done: quotaMet }]
+      : []),
+    { id: "grade", label: "Your grade", done: graded },
+  ];
+
+  /** What the learner does next, said once in the toast after each step. */
+  const nextAfter = (from: OraStep): string => {
+    const order: OraStep[] = steps.map((s) => s.id);
+    const next = order[order.indexOf(from) + 1];
+    if (next === "self") return "Now assess your own response.";
+    if (next === "peer") return `Now review ${required === 1 ? "a peer" : `${required} peers`}.`;
+    if (grader === "self") return "Your grade is your self-assessment.";
+    if (grader === "peer") return "Your grade arrives once your peers have reviewed you.";
+    return "The course team will grade it.";
+  };
 
   return (
     <div className={styles.root}>
-      <Stepper step={step} submitted={submitted} graded={graded} />
+      <Stepper steps={steps} step={step} />
 
       {step === "response" ? (
         <ResponseStep
           ora={ora}
+          assessments={assessments}
           onSubmit={(name) => {
             oraSubmit(topicId, name);
-            showToast("Response submitted. The course team will grade it.");
+            showToast(`Response submitted. ${nextAfter("response")}`);
+          }}
+        />
+      ) : step === "self" ? (
+        <SelfStep
+          ora={ora}
+          grader={grader}
+          fileName={state?.fileName}
+          onSubmit={(points) => {
+            oraSelfAssess(topicId, points);
+            showToast(`Self-assessment submitted. ${nextAfter("self")}`);
+          }}
+        />
+      ) : step === "peer" ? (
+        <PeerStep
+          ora={ora}
+          reviewsGiven={reviewsGiven}
+          onSubmitReview={() => {
+            oraGivePeerReview(topicId);
+            showToast(
+              reviewsGiven + 1 >= required
+                ? "Review submitted. This topic is complete; your grade arrives once your peers have reviewed you."
+                : "Review submitted. One more to go.",
+            );
           }}
         />
       ) : graded ? (
-        <GradeStep ora={ora} score={state!.score!} />
+        <GradeStep
+          ora={ora}
+          score={score!}
+          grader={state?.staffOverride ? "staff" : grader}
+          replacedPeer={Boolean(state?.staffOverride) && grader === "peer"}
+          selfScore={grader !== "self" ? state?.selfScore : undefined}
+        />
       ) : (
-        <WaitingStep onSimulate={() => oraReceiveGrade(topicId, 19, true)} />
+        <WaitingStep
+          grader={grader}
+          required={required}
+          reviewsReceived={state?.reviewsReceived ?? 0}
+          onSimulate={(staff) => oraReceiveGrade(topicId, staff ? 19 : 17, staff)}
+        />
       )}
     </div>
   );
 }
 
 /* ---- Stepper: where am I, and what unlocks next ---- */
-function Stepper({ step, submitted, graded }: { step: OraStep; submitted: boolean; graded: boolean }) {
-  // Two steps: no peer review on SkillUp courses (staff-graded, 28 Oct 2026).
-  const steps: { id: OraStep; label: string; done: boolean }[] = [
-    { id: "response", label: "Your response", done: submitted },
-    { id: "grade", label: "Your grade", done: graded },
-  ];
+type StepItem = { id: OraStep; label: string; done: boolean };
 
+function Stepper({ steps, step }: { steps: StepItem[]; step: OraStep }) {
   return (
     // DS LMS/ICP/Topics/ORA-Stepper v1.2 (node 20328:3534): a single
     // horizontal segmented pill split by vertical dividers. Completed = green
@@ -89,7 +168,7 @@ function Stepper({ step, submitted, graded }: { step: OraStep; submitted: boolea
     // until .sk-text-body-medium-bold exists, CT-22). Below sm it is
     // Size=Compact: the current step keeps its label and takes the free width,
     // every other step shows only its circle.
-    <ol className={styles.stepper}>
+    <ol className={styles.stepper} data-steps={steps.length}>
       {steps.map((s, i) => {
         const isCurrent = s.id === step;
         return (
@@ -151,7 +230,63 @@ function Rubric({ ora }: { ora: OraContent }) {
 }
 
 /* ---- Step 1 · Your response ---- */
-function ResponseStep({ ora, onSubmit }: { ora: OraContent; onSubmit: (name: string) => void }) {
+/** The badge, the heads-up and the Submit Gate line for each template, said before the learner submits. */
+function responseCopy(ora: OraContent, assessments: OraAssessment[]) {
+  const n = ora.requiredReviews;
+  const peers = n === 1 ? "a peer" : `${n} peers`;
+  const key = assessments.join("-");
+  switch (key) {
+    case "peer":
+      return {
+        badge: "Peer-graded project",
+        title: `You will also review ${peers}`,
+        description: "Your grade is released once you've reviewed your peers and they have reviewed you.",
+        gate: "Your submission goes to your peers for review.",
+      };
+    case "self":
+      return {
+        badge: "Self-assessed project",
+        title: "You grade this response yourself",
+        description: "After you submit, you score your own work on the rubric. That score is your grade.",
+        gate: "Next, you assess your own work on the rubric.",
+      };
+    case "self-peer":
+      return {
+        badge: "Peer-graded project",
+        title: `After you submit: assess yourself, then review ${peers}`,
+        description:
+          "Your grade comes from your peers' review. Your self-assessment is for your own reflection and does not count toward the grade.",
+        gate: "Next, you assess your own work, then your submission goes to your peers for review.",
+      };
+    case "self-staff":
+      return {
+        badge: "Graded by the course team",
+        title: "You assess yourself, then your mentor grades",
+        description:
+          "After you submit, you score your own work on the rubric. A member of the course team then grades it; their score is your grade.",
+        gate: "Next, you assess your own work, then it goes to the course team for grading.",
+      };
+    default:
+      return {
+        badge: "Graded by the course team",
+        title: "Your mentor grades this response",
+        description:
+          "A member of the course team assesses your work on the rubric above. Your grade is released once they have.",
+        gate: "Your submission goes to the course team for grading.",
+      };
+  }
+}
+
+function ResponseStep({
+  ora,
+  assessments,
+  onSubmit,
+}: {
+  ora: OraContent;
+  assessments: OraAssessment[];
+  onSubmit: (name: string) => void;
+}) {
+  const copy = responseCopy(ora, assessments);
   const [file, setFile] = React.useState<string | null>(null);
   const [description, setDescription] = React.useState("");
   const [confirming, setConfirming] = React.useState(false);
@@ -161,7 +296,7 @@ function ResponseStep({ ora, onSubmit }: { ora: OraContent; onSubmit: (name: str
     <section className={styles.card}>
       {/* No due date: SkillUp sets none (decision 036). */}
       <div className={styles.badges}>
-        <Badge tone="brand">Graded by the course team</Badge>
+        <Badge tone="brand">{copy.badge}</Badge>
       </div>
 
       <p className={`sk-text-body-large-regular ${styles.muted}`}>{ora.brief}</p>
@@ -169,11 +304,7 @@ function ResponseStep({ ora, onSubmit }: { ora: OraContent; onSubmit: (name: str
 
       <Rubric ora={ora} />
 
-      <InlineAlert
-        tone="info"
-        title="Your mentor grades this response"
-        description="A member of the course team assesses your work on the rubric above. Your grade is released once they have."
-      />
+      <InlineAlert tone="info" title={copy.title} description={copy.description} />
 
       {/* Upload + the description edX requires per file. */}
       {file ? (
@@ -244,8 +375,7 @@ function ResponseStep({ ora, onSubmit }: { ora: OraContent; onSubmit: (name: str
             Submit your response?
           </span>
           <p className={`sk-text-body-medium-regular ${styles.warning}`}>
-            After you submit, you cannot edit or replace your files. Your submission goes to the
-            course team for grading.
+            After you submit, you cannot edit or replace your files. {copy.gate}
           </p>
           <div className={styles.gateActions}>
             <Button variant="primary" size="md" onClick={() => onSubmit(file!)}>
@@ -272,96 +402,382 @@ function ResponseStep({ ora, onSubmit }: { ora: OraContent; onSubmit: (name: str
   );
 }
 
-/* ---- Waiting: everything done, now it depends on the course team ---- */
-function WaitingStep({ onSimulate }: { onSimulate: () => void }) {
+/* ---- Rubric form: shared by Assess yourself and Review a peer ---- */
+function RubricForm({
+  ora,
+  commentRequired,
+  commentPlaceholder,
+  submitLabel,
+  onSubmit,
+}: {
+  ora: OraContent;
+  commentRequired: boolean;
+  commentPlaceholder: string;
+  submitLabel: string;
+  onSubmit: (points: number) => void;
+}) {
+  const [scores, setScores] = React.useState<Record<string, number>>({});
+  const [comment, setComment] = React.useState("");
+  const scored = ora.criteria.filter((c) => typeof scores[c.id] === "number").length;
+  const allScored = scored === ora.criteria.length;
+  const ready = allScored && (!commentRequired || comment.trim().length > 0);
+
+  return (
+    <>
+      <span className={`sk-text-label-small-medium ${styles.primary}`}>Score against the rubric</span>
+
+      <div className={styles.criteria}>
+        {ora.criteria.map((c) => (
+          // DS LMS / ORA · Rubric Criterion (20328:3563): p12, gap 8, r10, border/subtle, title
+          // inside the box (body-medium/Bold — semibold until .sk-text-body-medium-bold exists,
+          // CT-22). Options are Quiz · Option Rows; Scored = State=Selected (bg/primary-soft,
+          // checked radio). The floated legend is laid out inside the fieldset, not on its border.
+          <fieldset key={c.id} className={styles.criterion}>
+            <legend className={`sk-text-body-medium-semibold ${styles.criterionTitle}`}>{c.label}</legend>
+            {c.options.map((o) => {
+              const selected = scores[c.id] === o.points;
+              return (
+                <button
+                  key={o.points}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setScores((s) => ({ ...s, [c.id]: o.points }))}
+                  className={cn(
+                    "sk-text-body-medium-regular",
+                    styles.option,
+                    selected ? styles.optionSelected : styles.optionIdle,
+                  )}
+                >
+                  <OptionRadio checked={selected} />
+                  {/* The DS row has no points chip: the points ride in the label. */}
+                  <span className={styles.optionLabel}>
+                    {o.label} · {o.points} pts
+                  </span>
+                </button>
+              );
+            })}
+          </fieldset>
+        ))}
+      </div>
+
+      <label className={styles.field}>
+        <span className={`sk-text-label-small-medium ${styles.subtle}`}>
+          {ora.overallCommentPrompt} {commentRequired ? "(required)" : "(optional)"}
+        </span>
+        <textarea
+          rows={3}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          placeholder={commentPlaceholder}
+          className={`sk-text-body-medium-regular ${styles.responseInput}`}
+        />
+      </label>
+
+      <div className={styles.submitRow}>
+        <Button
+          variant="primary"
+          size="md"
+          disabled={!ready}
+          onClick={() => onSubmit(ora.criteria.reduce((sum, c) => sum + (scores[c.id] ?? 0), 0))}
+        >
+          {submitLabel}
+        </Button>
+        <span className={`sk-text-body-small-regular ${styles.subtle}`}>
+          {scored} of {ora.criteria.length} criteria scored
+        </span>
+      </div>
+    </>
+  );
+}
+
+/** The learner's own file or another learner's, as a read-only row with Open. */
+function SubmissionRow({ name, caption }: { name: string; caption: string }) {
+  return (
+    <div className={styles.submission}>
+      <div className={styles.uploadedFileText}>
+        <span className={`sk-text-body-medium-semibold ${styles.uploadedFileName}`}>{name}</span>
+        <span className={`sk-text-body-small-regular ${styles.subtle}`}>{caption}</span>
+      </div>
+      <Button variant="secondary" size="sm" className={styles.replace}>
+        Open
+      </Button>
+    </div>
+  );
+}
+
+/* ---- Step · Assess yourself ---- */
+function SelfStep({
+  ora,
+  grader,
+  fileName,
+  onSubmit,
+}: {
+  ora: OraContent;
+  grader: OraAssessment;
+  fileName?: string;
+  onSubmit: (points: number) => void;
+}) {
   return (
     <section className={styles.card}>
-      {/* DS LMS / ORA · Waiting Panel Kind=Awaiting grade (20328:3591): p24,
-          gap 6, r10, no icon; title body-large/Bold (semibold until
-          .sk-text-body-large-bold exists, CT-22). */}
+      <span className={`sk-text-label-small-medium ${styles.primary}`}>Assess your own response</span>
+      <SubmissionRow name={fileName ?? "Your submission"} caption="Your submitted response" />
+
+      <InlineAlert
+        tone="info"
+        title={grader === "self" ? "This score is your grade" : "This does not count toward your grade"}
+        description={
+          grader === "self"
+            ? "Score your work honestly on each criterion. Once you submit, the score is final."
+            : grader === "peer"
+              ? "Scoring your own work first helps you review others fairly. Your grade comes from your peers."
+              : "Scoring your own work first helps you see it as your mentor will. Your grade comes from the course team."
+        }
+      />
+
+      <RubricForm
+        ora={ora}
+        commentRequired={false}
+        commentPlaceholder="What would you change if you did it again?"
+        submitLabel="Submit self-assessment"
+        onSubmit={onSubmit}
+      />
+    </section>
+  );
+}
+
+/* ---- Step · Review a peer (includes the empty state) ---- */
+function PeerStep({
+  ora,
+  reviewsGiven,
+  onSubmitReview,
+}: {
+  ora: OraContent;
+  reviewsGiven: number;
+  onSubmitReview: () => void;
+}) {
+  // The empty state is the most common one in a small cohort and the most often forgotten:
+  // it must not look like a failure.
+  const [hasPeer, setHasPeer] = React.useState(false);
+
+  if (!hasPeer) {
+    return (
+      <section className={styles.card}>
+        {/* DS LMS / ORA · Waiting Panel Kind=No peers yet (20328:3591): p24, gap 6, r10, no
+            icon; title body-large/Bold (semibold until .sk-text-body-large-bold exists, CT-22). */}
+        <div className={styles.noPeers}>
+          <span className={`sk-text-body-large-semibold ${styles.default}`}>No submissions to review yet</span>
+          <p className={`sk-text-body-medium-regular ${styles.noPeersText}`}>
+            Nobody in your cohort has submitted work that needs reviewing right now. Check back later.
+            You&rsquo;ll get a notification when one is available.
+          </p>
+        </div>
+
+        <InlineAlert
+          tone="success"
+          title="Your submission is safe"
+          description="Your response is in. Next, your peers review it."
+        />
+
+        <div className={styles.demo}>
+          <Button variant="secondary" size="sm" onClick={() => setHasPeer(true)}>
+            Simulate a submission to review
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className={styles.card}>
+      <div className={styles.reviewHead}>
+        <span className={`sk-text-label-small-medium ${styles.primary}`}>
+          {/* "Review 1 of 1" is noise: the count shows only when there are several. */}
+          {ora.requiredReviews > 1
+            ? `Review ${reviewsGiven + 1} of ${ora.requiredReviews}`
+            : "Review a peer's submission"}
+        </span>
+        <span className={`sk-text-body-small-regular ${styles.subtle}`}>Anonymous peer</span>
+      </div>
+
+      <SubmissionRow name="Control_plan_submission.pdf" caption="“Control plan for the invoicing process”" />
+
+      <RubricForm
+        key={reviewsGiven}
+        ora={ora}
+        commentRequired
+        commentPlaceholder="Share one specific thing that worked well, and one to change…"
+        submitLabel="Submit review"
+        onSubmit={() => onSubmitReview()}
+      />
+    </section>
+  );
+}
+
+/* ---- Waiting: everything done, now it depends on other people ---- */
+function WaitingStep({
+  grader,
+  required,
+  reviewsReceived,
+  onSimulate,
+}: {
+  grader: OraAssessment;
+  required: number;
+  reviewsReceived: number;
+  onSimulate: (staff: boolean) => void;
+}) {
+  const peer = grader === "peer";
+  return (
+    <section className={styles.card}>
+      {/* DS LMS / ORA · Waiting Panel Kind=Awaiting grade (20328:3591): p24, gap 6, r10, no
+          icon; title body-large/Bold (semibold until .sk-text-body-large-bold exists, CT-22). */}
       <div className={styles.waiting}>
         <span className={`sk-text-body-large-semibold ${styles.primary}`}>
-          Waiting for the course team
+          {peer ? "Waiting for peer assessment" : "Waiting for the course team"}
         </span>
         <span className={`sk-text-body-medium-regular ${styles.primary}`}>
-          Your mentor grades your work on the rubric
+          {peer
+            ? `${reviewsReceived} of ${required} peer${required === 1 ? " has" : "s have"} reviewed your work`
+            : "Your mentor grades your work on the rubric"}
         </span>
       </div>
 
       <InlineAlert
         tone="success"
         title="Your part is done"
-        description="Response submitted. You'll get a notification when your grade is released."
+        description={
+          peer
+            ? "Response submitted and peer review given. You'll get a notification when your grade is released."
+            : "Response submitted. You'll get a notification when your grade is released."
+        }
       />
 
+      {peer ? (
+        <p className={`sk-text-body-small-regular ${styles.subtle}`}>
+          If peers are slow, the course can lower the number of reviews you need after 7 days, so your
+          grade is not held up indefinitely.
+        </p>
+      ) : null}
+
       <div className={styles.demo}>
-        <Button variant="secondary" size="sm" onClick={onSimulate}>
-          Simulate staff grade
-        </Button>
+        {peer ? (
+          <>
+            <Button variant="secondary" size="sm" onClick={() => onSimulate(false)}>
+              Simulate peer grade
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => onSimulate(true)}>
+              Simulate staff override
+            </Button>
+          </>
+        ) : (
+          <Button variant="secondary" size="sm" onClick={() => onSimulate(true)}>
+            Simulate staff grade
+          </Button>
+        )}
       </div>
     </section>
   );
 }
 
-/* ---- Step 3 · Your grade ---- */
-function GradeStep({ ora, score }: { ora: OraContent; score: number }) {
+/* ---- Step · Your grade ---- */
+const GRADED_BY: Record<OraAssessment, string> = {
+  staff: "graded by the course team",
+  peer: "peer-assessed",
+  self: "self-assessed",
+};
+
+function GradeStep({
+  ora,
+  score,
+  grader,
+  replacedPeer,
+  selfScore,
+}: {
+  ora: OraContent;
+  score: number;
+  /** Who set this grade. */
+  grader: OraAssessment;
+  /** The course team overrode a peer grade. */
+  replacedPeer: boolean;
+  /** The learner's self-assessment, shown for reference when it does not count. */
+  selfScore?: number;
+}) {
   const max = oraMaxPoints(ora);
   const pct = Math.round((score / max) * 100);
-  // Per-criterion breakdown: the course team's score on each criterion of the rubric.
+  // Per-criterion breakdown (demo values): a peer grade is the median of the peers' scores.
   const breakdown = ora.criteria.map((c, i) => ({
     label: c.label,
-    got: i === 3 ? Math.max(0, c.maxPoints - (max - score)) : c.maxPoints,
+    got: i === ora.criteria.length - 1 ? Math.max(0, c.maxPoints - (max - score)) : c.maxPoints,
     max: c.maxPoints,
   }));
 
   return (
     <section className={styles.card}>
-      {/* DS LMS / ORA · Grade Panel Score (20328:3634): p20, gap 2, r10.
-          Score is headline-medium/Bold — semibold until
-          .sk-text-headline-medium-bold exists (CT-22). */}
+      {/* DS LMS / ORA · Grade Panel Score (20328:3634): p20, gap 2, r10. Score is
+          headline-medium/Bold — semibold until .sk-text-headline-medium-bold exists (CT-22). */}
       <div className={styles.grade}>
         <span className={`sk-text-headline-medium-semibold ${styles.success}`}>
           {score} / {max}
         </span>
         <span className={`sk-text-body-small-medium ${styles.success}`}>
-          {pct}% · graded by the course team
+          {pct}% · {GRADED_BY[grader]}
         </span>
       </div>
 
-      <div className={styles.breakdown}>
-        <span className={`sk-text-body-small-medium ${styles.eyebrow}`}>
-          Breakdown · score per criterion
-        </span>
-        <ul className={styles.breakdownList}>
-          {breakdown.map((b) => (
-            <li
-              key={b.label}
-              className={styles.breakdownRow}
-            >
-              <span className={`sk-text-body-medium-regular ${styles.default}`}>{b.label}</span>
-              <span
-                className={cn(
-                  // DS body-medium/Bold — semibold until .sk-text-body-medium-bold exists (CT-22).
-                  "sk-text-body-medium-semibold",
-                  styles.breakdownScore,
-                  b.got === b.max ? styles.success : styles.warning,
-                )}
-              >
-                {b.got} / {b.max}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {replacedPeer ? (
+        <InlineAlert
+          tone="warning"
+          title="This grade replaced the peer score"
+          description="A member of the course team reviewed your submission. The course team's assessment always takes precedence over peer grading."
+        />
+      ) : null}
 
-      <div className={styles.feedback}>
-        <span className={`sk-text-body-small-medium ${styles.feedbackLabel}`}>
-          Feedback from the course team
-        </span>
-        <p className={`sk-text-body-medium-regular ${styles.primary}`}>
-          “Clear chart and well-structured limits. The response plan could name an owner for each trigger.”
-        </p>
-      </div>
+      {grader !== "self" ? (
+        <div className={styles.breakdown}>
+          <span className={`sk-text-body-small-medium ${styles.eyebrow}`}>
+            {grader === "peer" ? "Breakdown · median score per criterion" : "Breakdown · score per criterion"}
+          </span>
+          <ul className={styles.breakdownList}>
+            {breakdown.map((b) => (
+              <li key={b.label} className={styles.breakdownRow}>
+                <span className={`sk-text-body-medium-regular ${styles.default}`}>{b.label}</span>
+                <span
+                  className={cn(
+                    // DS body-medium/Bold — semibold until .sk-text-body-medium-bold exists (CT-22).
+                    "sk-text-body-medium-semibold",
+                    styles.breakdownScore,
+                    b.got === b.max ? styles.success : styles.warning,
+                  )}
+                >
+                  {b.got} / {b.max}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {typeof selfScore === "number" ? (
+        <div className={styles.selfRow}>
+          <span className={`sk-text-body-medium-regular ${styles.muted}`}>Your self-assessment</span>
+          <span className={`sk-text-body-medium-semibold ${styles.default}`}>
+            {selfScore} / {max}
+            <span className={`sk-text-body-small-regular ${styles.subtle}`}> · not counted</span>
+          </span>
+        </div>
+      ) : null}
+
+      {grader !== "self" ? (
+        <div className={styles.feedback}>
+          <span className={`sk-text-body-small-medium ${styles.feedbackLabel}`}>
+            {grader === "peer" ? "Feedback from your peers" : "Feedback from the course team"}
+          </span>
+          <p className={`sk-text-body-medium-regular ${styles.primary}`}>
+            {replacedPeer
+              ? "“Your response plan was stronger than the peer score reflected. Ownership was clearly assigned. Score adjusted.”"
+              : "“Clear chart and well-structured limits. The response plan could name an owner for each trigger.”"}
+          </p>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -393,7 +809,13 @@ export function ReadingOpenResponseBlock({ topicId, openResponse }: { topicId: s
       <h2 className={`sk-text-title-large-bold ${styles.default}`}>Your turn</h2>
       <p className={`sk-text-body-large-regular ${styles.openResponseIntro}`}>{openResponse.intro}</p>
 
-      <Stepper step={submitted ? "grade" : "response"} submitted={submitted} graded={graded} />
+      <Stepper
+        step={submitted ? "grade" : "response"}
+        steps={[
+          { id: "response", label: "Your response", done: submitted },
+          { id: "grade", label: "Your grade", done: graded },
+        ]}
+      />
 
       {openResponse.prompts.map((prompt, i) => (
         <label key={prompt} className={styles.field}>

@@ -15,7 +15,7 @@ import {
 } from "@/lib/content";
 import { watchedFraction } from "@/lib/playback/coverage";
 import { lineAt } from "@/lib/playback/lineAt";
-import { useLmsStore, type CompletionFlow, type DeviceMode, type LabLaunch } from "@/lib/store";
+import { useLmsStore, type CompletionFlow, type DeviceMode, type LabLaunch, type OraFlow } from "@/lib/store";
 import {
   AccessibilitySection,
   AppearanceSection,
@@ -71,6 +71,15 @@ const LAB_LAUNCHES: { value: LabLaunch; label: string }[] = [
   { value: "new-tab", label: "New tab" },
   { value: "inline", label: "In the page" },
   { value: "refused", label: "Not loading" },
+];
+
+/** The five Studio ORA templates, in Studio's own words. */
+const ORA_FLOWS: { value: OraFlow; label: string }[] = [
+  { value: "staff", label: "Staff only" },
+  { value: "peer", label: "Peer only" },
+  { value: "self", label: "Self only" },
+  { value: "self-peer", label: "Self → Peer" },
+  { value: "self-staff", label: "Self → Staff" },
 ];
 
 const COMPLETION_FLOWS: { value: CompletionFlow; label: string }[] = [
@@ -166,6 +175,10 @@ export function DemoControlsMenu({
   const setLabLaunch = useLmsStore((s) => s.setLabLaunch);
   // The completion test shows on the topics it changes: the ones the learner completes by hand.
   const onHandCompleted = activeTopic ? completesByHand(activeTopic) : false;
+  // The ORA template switch shows on an Open Response topic only.
+  const onOra = activeTopic ? topicFamily(activeTopic.type) === "ora" : false;
+  const oraFlow = useLmsStore((s) => s.oraFlow);
+  const setOraFlow = useLmsStore((s) => s.setOraFlow);
   const completionFlow = useLmsStore((s) => s.completionFlow);
   const setCompletionFlow = useLmsStore((s) => s.setCompletionFlow);
   // A video or podcast that completes at 90% played (BR-01): the shortcuts to test it.
@@ -325,6 +338,36 @@ export function DemoControlsMenu({
                       New tab is the default for every lab. In the page is the option for the few
                       courses whose lab already loads there (two Microsoft courses); Not loading is
                       what those courses show today, with the way out to a new tab.
+                    </p>
+                  </div>
+                </Section>
+              ) : null}
+
+              {onOra ? (
+                <Section title="ORA assessment">
+                  <div className={styles.stackLoose}>
+                    <div className={cn(styles.switch, styles.switchColumn)}>
+                      {ORA_FLOWS.map((f) => (
+                        <button
+                          key={f.value}
+                          type="button"
+                          aria-pressed={oraFlow === f.value}
+                          onClick={() => setOraFlow(f.value)}
+                          className={cn(
+                            "sk-text-body-small-semibold",
+                            styles.switchOption,
+                            styles.switchFill,
+                            oraFlow === f.value ? styles.switchOn : styles.switchOff,
+                          )}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className={`sk-text-body-small-regular ${styles.note}`}>
+                      Staff only is how SkillUp courses are set up today. The other four are the
+                      Studio templates, for review. Switching starts the project again from the
+                      response.
                     </p>
                   </div>
                 </Section>

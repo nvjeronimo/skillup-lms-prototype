@@ -207,7 +207,7 @@ export function topicFamily(type: TopicType): TopicFamily {
     case "Peer-graded":
     case "Peer Review":
     case "Project":
-      // Open Response Assessment — submit, then the course team grades it on the rubric.
+      // Open Response Assessment: submit, then the assessment steps of its template (OraView).
       return "ora";
     case "Graded Assignment":
       return "graded";
@@ -1253,7 +1253,32 @@ export function getPodcast(topic: FlatTopic): PodcastContent {
  * returns over days or weeks, so waiting and empty states matter as much as
  * the forms.
  */
-export type OraStep = "response" | "peer" | "grade";
+export type OraStep = "response" | "self" | "peer" | "grade";
+
+/** Who assesses the response, in Open edX order. Staff, when present, always sets the grade. */
+export type OraAssessment = "self" | "peer" | "staff";
+
+/**
+ * The assessment steps of each Studio ORA template (Open edX "Assessment steps"). Staff only is
+ * SkillUp's configuration today; the other four are proposals (Rashid, 11 Dec 2026).
+ */
+export const ORA_FLOW_STEPS: Record<"staff" | "peer" | "self" | "self-peer" | "self-staff", OraAssessment[]> = {
+  staff: ["staff"],
+  peer: ["peer"],
+  self: ["self"],
+  "self-peer": ["self", "peer"],
+  "self-staff": ["self", "staff"],
+};
+
+/**
+ * Who sets the grade (Open edX grading rules): staff overrides everything; with peer and self,
+ * only the peer score counts (median per criterion); self counts only when it is the only step.
+ */
+export function oraGrader(steps: OraAssessment[]): OraAssessment {
+  if (steps.includes("staff")) return "staff";
+  if (steps.includes("peer")) return "peer";
+  return "self";
+}
 
 export interface OraCriterion {
   id: string;
