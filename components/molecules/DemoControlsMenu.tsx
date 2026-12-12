@@ -19,6 +19,7 @@ import { useLmsStore, type CompletionFlow, type DeviceMode, type LabLaunch, type
 import {
   AccessibilitySection,
   AppearanceSection,
+  StaffAccessSection,
   PROFILE_PANEL,
   ProfileFooter,
   ProfileLinks,
@@ -238,6 +239,7 @@ export function DemoControlsMenu({
               then the player's preview sections; the footer last. */}
           {/* On a phone the top bar has no room for the theme button (audit, 21 Oct 2026): it lives here. */}
           <ProfileLinks onDone={() => setOpen(false)} />
+          <StaffAccessSection />
           <AppearanceSection showTheme={bp === "mobile"} />
           <AccessibilitySection />
           <SignOutLink onDone={() => setOpen(false)} />
