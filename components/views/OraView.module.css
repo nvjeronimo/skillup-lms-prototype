@@ -71,6 +71,11 @@
   .stepper[data-steps="4"] .stepLabelCompact { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
 }
 
+/* With three or four steps the current label wraps rather than end in "…" (Compact leaves it
+   little room at 375). */
+.stepper[data-steps="3"] .stepCurrent .stepLabel,
+.stepper[data-steps="4"] .stepCurrent .stepLabel { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+
 /* Rubric */
 .rubric { display: flex; flex-direction: column; gap: 8px; }
 .rubricList { display: flex; flex-direction: column; gap: 4px; }

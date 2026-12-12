@@ -1246,12 +1246,14 @@ export function getPodcast(topic: FlatTopic): PodcastContent {
 /* ----------------------------------------------------------------- ORA --- */
 
 /**
- * Open Response Assessment. SkillUp courses enable the staff step only —
- * Response → Grade by the course team on a rubric (no Learner Training, no Peer and no
- * Self Assessment; 28 Oct 2026). `dueLabel`, `requiredReviews` and `overallCommentPrompt`
- * stay in the data for the sample courses but the player shows none of them. This is the only topic type where the learner
- * returns over days or weeks, so waiting and empty states matter as much as
- * the forms.
+ * Open Response Assessment. SkillUp courses enable the staff step only today (Response → Grade
+ * by the course team on a rubric; OR1, 28 Oct 2026); the other Studio templates run in the
+ * prototype through the Demo control (`oraFlow`, ORA_FLOW_STEPS below). No Learner Training
+ * step. `dueLabel` stays in the data but the player never shows it (no due dates, decision 036).
+ * `requiredReviews` is the peer reviews the learner gives (and, in the demo, the reviews they
+ * wait for); `overallCommentPrompt` heads the comment of the self and peer rubric forms. This is
+ * the only topic type where the learner returns over days or weeks, so waiting and empty states
+ * matter as much as the forms.
  */
 export type OraStep = "response" | "self" | "peer" | "grade";
 
@@ -1294,7 +1296,7 @@ export interface OraContent {
   requiredReviews: number;
   acceptedTypes: string[];
   criteria: OraCriterion[];
-  /** Overall comment prompt of the grader's rubric form (the course team; no peer form on SkillUp courses). */
+  /** Overall comment prompt of the self and peer rubric forms. */
   overallCommentPrompt: string;
 }
 

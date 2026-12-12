@@ -236,7 +236,7 @@ interface LmsState {
   setQuizMode: (v: "A" | "B") => void;
   setLabLaunch: (v: LabLaunch) => void;
   setCompletionFlow: (v: CompletionFlow) => void;
-  /** Switches the ORA template and clears ORA progress, so the new flow starts from the response. */
+  /** Switches the ORA template and clears ORA progress and completion, so the new flow starts from the response. */
   setOraFlow: (v: OraFlow) => void;
   /** The learner left for the partner's platform to take a hosted course. */
   hostedCourseStarted: (slug: string) => void;
@@ -625,7 +625,15 @@ export const useLmsStore = create<LmsState>()(
   setLabLaunch: (labLaunch) => set({ labLaunch }),
   setOraFlow: (oraFlow) => {
     track("preview_toggle", { feature: "ora_flow", value: oraFlow });
-    set({ oraFlow, oraState: {} });
+    // Start over: the ORA topics with progress also lose their completion.
+    set((s) => {
+      const ora = new Set(Object.keys(s.oraState));
+      return {
+        oraFlow,
+        oraState: {},
+        completedTopics: new Set([...s.completedTopics].filter((id) => !ora.has(id))),
+      };
+    });
   },
   setCompletionFlow: (completionFlow) => {
     track("preview_toggle", { feature: "completion_flow", value: completionFlow });

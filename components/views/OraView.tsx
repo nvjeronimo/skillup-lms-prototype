@@ -24,11 +24,11 @@ import styles from "./OraView.module.css";
  * ORA — the only topic type the learner returns to over days or weeks.
  * One pipeline, Open edX order: Your response → [Assess yourself] → [Review peers] → Your grade.
  * Which steps run is the Studio template (Demo menu › ORA assessment; store `oraFlow`):
- * Staff only (SkillUp's configuration today, decision 036 and OR1 of 28 Oct 2026, and the
- * default), Peer only, Self only, Self → Peer, Self → Staff (proposals for Rashid, 11 Dec 2026).
+ * Staff only (SkillUp's configuration today, OR1 of Nelson's SKO match review, 28 Oct 2026, and
+ * the default), Peer only, Self only, Self → Peer, Self → Staff (proposals, 11 Dec 2026).
  * Grading follows Open edX: staff overrides everything; with self and peer only the peer score
  * counts (median per criterion); self counts only in Self only. No Learner Training step and no
- * due dates (SkillUp configures only the course start and end dates).
+ * due dates (SkillUp configures only the course start and end dates, decision 036).
  *
  * Completion is the platform's, not the learner's: the topic completes by itself once every step
  * the learner owns is done (response submitted, self-assessment given, required peer reviews
@@ -651,7 +651,9 @@ function WaitingStep({
         }
       />
 
-      {peer ? (
+      {/* Flexible peer grading lowers the requirement to 30% of the required reviews (minimum
+          1) after 7 days, so it only helps when more than one review is required. */}
+      {peer && required > 1 ? (
         <p className={`sk-text-body-small-regular ${styles.subtle}`}>
           If peers are slow, the course can lower the number of reviews you need after 7 days, so your
           grade is not held up indefinitely.
