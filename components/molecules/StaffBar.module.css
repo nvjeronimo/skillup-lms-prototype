@@ -1,80 +1,122 @@
-/* DS LMS / Staff Bar: bg/inverse, text/on-inverse, padding Spacing/lg × Layout/page-x. */
+/* DS LMS / Staff Bar v2. Staff view: bg/subtle with a 4 px bg/inverse stripe and a Staff tag.
+   Masquerading: bg/warning-soft with a border/warning stripe. 48 high, padding Layout/page-x. */
 .wrap {
   position: relative;
   z-index: 20;
 }
 .bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
-  padding: 12px var(--sk-layout-page-x);
+  gap: 12px;
+  min-height: 48px;
+  width: 100%;
+  padding: 4px var(--sk-layout-page-x);
+  border-left: 4px solid transparent;
+  text-align: left;
+}
+.quiet {
+  background-color: var(--color-bg-subtle);
+  border-left-color: var(--color-bg-inverse);
+  color: var(--color-text-default);
+}
+.masq {
+  background-color: var(--color-bg-warning-soft);
+  border-left-color: var(--color-border-warning);
+  color: var(--color-text-warning);
+}
+.tag {
+  flex-shrink: 0;
+  border-radius: var(--sk-radius-control);
+  padding: 2px 6px;
   background-color: var(--color-bg-inverse);
   color: var(--color-text-on-inverse);
-}
-.viewAs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
-}
-.group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .label {
-  color: var(--color-text-on-inverse);
+  flex-shrink: 0;
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
-.control {
-  width: 200px;
-}
-.input.control {
-  width: 280px;
-}
+.masq .label { color: var(--color-text-warning); }
+.masqIcon { flex-shrink: 0; color: var(--color-icon-warning); }
+.masqText { min-width: 0; }
+.spacer { flex: 1 1 0%; }
+.control { width: 200px; flex-shrink: 0; }
+.userForm { display: flex; align-items: center; gap: 8px; }
 .field {
-  min-height: 40px;
+  min-height: 36px;
   width: 100%;
   border: 1px solid var(--color-border-default);
   border-radius: var(--sk-radius-control);
-  padding: 8px 12px;
+  padding: 6px 12px;
   background-color: var(--color-bg-page);
   color: var(--color-text-default);
 }
-.select {
-  padding-right: 42px;
-}
-.input::placeholder {
-  color: var(--color-text-placeholder);
-}
-.field:focus-visible {
-  border-color: var(--color-border-primary);
-}
+.select { padding-right: 42px; }
+.input { width: 240px; }
+.input::placeholder { color: var(--color-text-placeholder); }
+.field:focus-visible { border-color: var(--color-border-primary); }
 .alert {
   padding: 12px var(--sk-layout-page-x);
   background-color: var(--color-bg-page);
 }
 
-/* Phone (<768): one column, every control full width; Studio keeps its row. */
-@media (max-width: 767px) {
-  .bar,
-  .viewAs {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .group {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .control,
-  .input.control {
-    width: 100%;
-  }
-  .studio {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
+/* Tablet: the masquerade sentence may wrap; controls keep their row. */
+@media (max-width: 1023.98px) {
+  .bar { flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+  .input { width: 180px; }
+  .control { width: 180px; }
+}
+.studio { margin-left: auto; }
+
+/* Phone: one tappable line that opens the sheet. */
+.phoneRow { min-height: 44px; cursor: pointer; }
+.phoneText { min-width: 0; flex: 1 1 0%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sheetRoot { position: fixed; inset: 0; z-index: 60; }
+.sheetClosed { pointer-events: none; }
+.sheetBackdrop { position: absolute; inset: 0; }
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--sk-radius-card) var(--sk-radius-card) 0 0;
+  background-color: var(--color-bg-page);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  touch-action: none;
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 8px;
+}
+.sheetTitle { color: var(--color-text-default); }
+.sheetClose {
+  display: inline-flex;
+  height: 44px;
+  width: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sk-radius-control);
+  color: var(--color-icon-default);
+}
+.sheetBody { display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 24px; }
+.sheetBody .control, .sheetBody .input { width: 100%; }
+.sheetBody .userForm { align-items: stretch; }
+.sheetField { display: flex; flex-direction: column; gap: 6px; }
+.sheetLabel { color: var(--color-text-default); }
+.sheetMasq {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-left: 4px solid var(--color-border-warning);
+  background-color: var(--color-bg-warning-soft);
+  color: var(--color-text-warning);
+  padding: 12px;
 }

@@ -704,7 +704,7 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
           }
         />
       </ArrivalContext.Provider>
-      <StaffBar />
+      <StaffBar context="player" />
 
       {/* Body — floating white card(s) on a secondary-tint surface. Desktop/tablet
           add the sidebar, 24 from the content (16 until Nelson, 25 Oct 2026: more space

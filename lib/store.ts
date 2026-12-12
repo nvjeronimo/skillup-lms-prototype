@@ -143,6 +143,13 @@ interface LmsState {
   /** Demo role: the user has staff access on the course, so the Staff Bar shows. Off by default. */
   staffAccess: boolean;
   /**
+   * The staff bar's masquerade (Open edX "View this course as"). Kept for the session like
+   * Open edX, across pages, but not persisted: a reload starts back in the staff view.
+   * `user` is set only once a username or email is accepted.
+   */
+  staffView: { as: "staff" | "specific" | "audit"; user?: string };
+  setStaffView: (v: { as: "staff" | "specific" | "audit"; user?: string }) => void;
+  /**
    * The quiz preview switch, `A | B`. A is the platform page, which renders as
    * A-2 or A-1 from how the quiz is authored. B is the parked stepper and has
    * to be asked for. Lives in the demo menu, never on the page: the pattern
@@ -338,6 +345,7 @@ export const useLmsStore = create<LmsState>()(
   largeTargetsChoice: null,
   discussionsPreview: false,
   staffAccess: false,
+  staffView: { as: "staff" },
   quizMode: "A",
   labLaunch: "new-tab",
   completionFlow: "ask-on-next",
@@ -620,9 +628,10 @@ export const useLmsStore = create<LmsState>()(
     track("preview_toggle", { feature: "discussions", value: String(discussionsPreview) });
     set({ discussionsPreview });
   },
+  setStaffView: (staffView) => set({ staffView }),
   setStaffAccess: (staffAccess) => {
     track("preview_toggle", { feature: "staff_access", value: String(staffAccess) });
-    set({ staffAccess });
+    set({ staffAccess, staffView: { as: "staff" } });
   },
   setSkin: (skin) => {
     track("skin_change", { skin });
