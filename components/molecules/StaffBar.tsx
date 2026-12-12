@@ -49,6 +49,22 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   const [unknownUser, setUnknownUser] = React.useState<string | null>(null);
   const [announce, setAnnounce] = React.useState("");
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  // Where focus goes after a change of view: the control that was used is unmounted when the bar
+  // swaps between its quiet and masquerade layouts, so focus would otherwise drop to <body>.
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const focusNext = React.useRef<"back" | "user" | "select" | "row" | null>(null);
+  React.useEffect(() => {
+    const target = focusNext.current;
+    if (!target) return;
+    focusNext.current = null;
+    if (target === "row") {
+      // The sheet closed from inside (View or Back): put focus back on the row that opened it.
+      const id = window.setTimeout(() => rootRef.current?.querySelector<HTMLElement>('[data-staff-focus="row"]')?.focus(), 0);
+      return () => window.clearTimeout(id);
+    }
+    const scope = document.querySelector<HTMLElement>("[data-staff-sheet]") ?? rootRef.current;
+    scope?.querySelector<HTMLElement>(`[data-staff-focus="${target}"]`)?.focus();
+  }, [staffView, sheetOpen]);
 
   if (!staffAccess) return null;
 
@@ -61,6 +77,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
     setUnknownUser(null);
     setDraft("");
     setStaffView({ as: next });
+    focusNext.current = next === "audit" ? "back" : next === "specific" ? "user" : isPhone ? null : "select";
     if (next === "audit") setAnnounce("Viewing this course as an audit learner");
     if (next === "staff") setAnnounce("Back to the staff view");
   };
@@ -71,6 +88,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
       setUnknownUser(null);
       setStaffView({ as: "specific", user: value });
       setAnnounce(`Viewing this course as ${value}`);
+      focusNext.current = isPhone ? "row" : "back";
       setSheetOpen(false);
     } else {
       setUnknownUser(value);
@@ -82,6 +100,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
     <SelectField
       id={id}
       aria-label={label}
+      data-staff-focus="select"
       value={staffView.as}
       onChange={(e) => choose(e.target.value as ViewAs)}
       wrapperClassName={styles.control}
@@ -104,6 +123,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
       <input
         type="text"
         aria-label="Username or email"
+        data-staff-focus="user"
         autoComplete="off"
         spellCheck={false}
         value={draft}
@@ -136,10 +156,11 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
 
   if (isPhone) {
     return (
-      <div className={cn(styles.wrap, className)}>
+      <div ref={rootRef} className={cn(styles.wrap, className)}>
         {live}
         <button
           type="button"
+          data-staff-focus="row"
           onClick={() => setSheetOpen(true)}
           aria-haspopup="dialog"
           className={cn(styles.bar, styles.phoneRow, masquerading ? styles.masq : styles.quiet)}
@@ -167,8 +188,10 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
               <Button
                 hierarchy="secondary"
                 size="md"
+                data-staff-focus="back"
                 onClick={() => {
                   choose("staff");
+                  focusNext.current = "row";
                   setSheetOpen(false);
                 }}
               >
@@ -197,7 +220,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   }
 
   return (
-    <div className={cn(styles.wrap, className)}>
+    <div ref={rootRef} className={cn(styles.wrap, className)}>
       {live}
       <div role="region" aria-label="Staff tools" className={cn(styles.bar, masquerading ? styles.masq : styles.quiet)}>
         {masquerading ? (
@@ -213,7 +236,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
             <Button hierarchy="tertiary" size="sm" onClick={() => choose("specific")}>
               Change
             </Button>
-            <Button hierarchy="secondary" size="sm" onClick={() => choose("staff")}>
+            <Button hierarchy="secondary" size="sm" data-staff-focus="back" onClick={() => choose("staff")}>
               Back to staff view
             </Button>
           </>
@@ -259,6 +282,7 @@ function StaffSheet({ open, onClose, children }: { open: boolean; onClose: () =>
       <section
         ref={panelRef}
         role="dialog"
+        data-staff-sheet
         aria-modal="true"
         aria-labelledby={titleId}
         onPointerDown={drag.onPointerDown}
