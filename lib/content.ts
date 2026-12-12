@@ -207,7 +207,7 @@ export function topicFamily(type: TopicType): TopicFamily {
     case "Peer-graded":
     case "Peer Review":
     case "Project":
-      // Open Response Assessment — submit, then the course team grades it on the rubric.
+      // Open Response Assessment: submit, then the assessment steps of its template (OraView).
       return "ora";
     case "Graded Assignment":
       return "graded";
@@ -1246,14 +1246,41 @@ export function getPodcast(topic: FlatTopic): PodcastContent {
 /* ----------------------------------------------------------------- ORA --- */
 
 /**
- * Open Response Assessment. SkillUp courses enable the staff step only —
- * Response → Grade by the course team on a rubric (no Learner Training, no Peer and no
- * Self Assessment; 28 Oct 2026). `dueLabel`, `requiredReviews` and `overallCommentPrompt`
- * stay in the data for the sample courses but the player shows none of them. This is the only topic type where the learner
- * returns over days or weeks, so waiting and empty states matter as much as
- * the forms.
+ * Open Response Assessment. SkillUp courses enable the staff step only today (Response → Grade
+ * by the course team on a rubric; OR1, 28 Oct 2026); the other Studio templates run in the
+ * prototype through the Demo control (`oraFlow`, ORA_FLOW_STEPS below). No Learner Training
+ * step. `dueLabel` stays in the data but the player never shows it (no due dates, decision 036).
+ * `requiredReviews` is the peer reviews the learner gives (and, in the demo, the reviews they
+ * wait for); `overallCommentPrompt` heads the comment of the self and peer rubric forms. This is
+ * the only topic type where the learner returns over days or weeks, so waiting and empty states
+ * matter as much as the forms.
  */
-export type OraStep = "response" | "peer" | "grade";
+export type OraStep = "response" | "self" | "peer" | "grade";
+
+/** Who assesses the response, in Open edX order. Staff, when present, always sets the grade. */
+export type OraAssessment = "self" | "peer" | "staff";
+
+/**
+ * The assessment steps of each Studio ORA template (Open edX "Assessment steps"). Staff only is
+ * SkillUp's configuration today; the other four are proposals (Rashid, 11 Dec 2026).
+ */
+export const ORA_FLOW_STEPS: Record<"staff" | "peer" | "self" | "self-peer" | "self-staff", OraAssessment[]> = {
+  staff: ["staff"],
+  peer: ["peer"],
+  self: ["self"],
+  "self-peer": ["self", "peer"],
+  "self-staff": ["self", "staff"],
+};
+
+/**
+ * Who sets the grade (Open edX grading rules): staff overrides everything; with peer and self,
+ * only the peer score counts (median per criterion); self counts only when it is the only step.
+ */
+export function oraGrader(steps: OraAssessment[]): OraAssessment {
+  if (steps.includes("staff")) return "staff";
+  if (steps.includes("peer")) return "peer";
+  return "self";
+}
 
 export interface OraCriterion {
   id: string;
@@ -1269,7 +1296,7 @@ export interface OraContent {
   requiredReviews: number;
   acceptedTypes: string[];
   criteria: OraCriterion[];
-  /** Overall comment prompt of the grader's rubric form (the course team; no peer form on SkillUp courses). */
+  /** Overall comment prompt of the self and peer rubric forms. */
   overallCommentPrompt: string;
 }
 

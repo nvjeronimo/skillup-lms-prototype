@@ -181,3 +181,6 @@
 :global([data-direction="studio"]) .triggerFull > :first-child > :first-child {
   border-radius: 9999px;
 }
+/* A switch with more options than fit in one row: one per line. */
+.switchColumn { flex-direction: column; }
+.switchColumn > * + * { border-top: 1px solid var(--color-border-subtle); }

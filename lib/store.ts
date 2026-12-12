@@ -43,6 +43,12 @@ export type LabLaunch = "new-tab" | "inline" | "refused";
  * date. The names are kept from the first version so stored settings still apply.
  */
 export type CompletionFlow = "ask-on-next" | "mark-as-complete";
+/**
+ * Demo: which of the five Studio ORA templates the Final Project runs (Open edX "Assessment
+ * steps"). Staff only is SkillUp's configuration today (28 Oct 2026) and stays the default; the
+ * others are proposals for Rashid's review request (11 Dec 2026).
+ */
+export type OraFlow = "staff" | "peer" | "self" | "self-peer" | "self-staff";
 
 /** Toast payload — supports an optional inline action (e.g. Undo). */
 export interface ToastModel {
@@ -81,6 +87,8 @@ interface LmsState {
       reviewsGiven: number;
       /** Peers who have reviewed the learner's own work. */
       reviewsReceived: number;
+      /** The learner's own rubric scores, summed (Self step). Counts only in Self only. */
+      selfScore?: number;
       /** Populated once the grade is released. */
       score?: number;
       staffOverride?: boolean;
@@ -173,6 +181,7 @@ interface LmsState {
    * (lab-third-party-platforms.md §4); the demo menu can switch the question off to compare.
    */
   completionFlow: CompletionFlow;
+  oraFlow: OraFlow;
 
   setSidebarExpanded: (v: boolean) => void;
   toggleSidebar: () => void;
@@ -204,6 +213,7 @@ interface LmsState {
   oraSubmit: (topicId: string, fileName: string) => void;
   /** Record one completed peer review; releases the grade once the quota is met. */
   oraGivePeerReview: (topicId: string) => void;
+  oraSelfAssess: (topicId: string, score: number) => void;
   /** Demo affordance: simulate a peer reviewing the learner's submission. */
   oraReceivePeerReview: (topicId: string, score: number, staffOverride?: boolean) => void;
   openNoteEditor: (params: { lineId?: string; noteId?: string }) => void;
@@ -236,6 +246,8 @@ interface LmsState {
   setQuizMode: (v: "A" | "B") => void;
   setLabLaunch: (v: LabLaunch) => void;
   setCompletionFlow: (v: CompletionFlow) => void;
+  /** Switches the ORA template and clears ORA progress and completion, so the new flow starts from the response. */
+  setOraFlow: (v: OraFlow) => void;
   /** The learner left for the partner's platform to take a hosted course. */
   hostedCourseStarted: (slug: string) => void;
   setSkipLeavingDialog: (v: boolean) => void;
@@ -349,6 +361,7 @@ export const useLmsStore = create<LmsState>()(
   quizMode: "A",
   labLaunch: "new-tab",
   completionFlow: "ask-on-next",
+  oraFlow: "staff",
   hostedCoursesStarted: {},
   skipLeavingDialog: false,
 
@@ -405,6 +418,11 @@ export const useLmsStore = create<LmsState>()(
         },
       },
     })),
+  oraSelfAssess: (topicId, score) =>
+    set((s) => {
+      const cur = s.oraState[topicId] ?? { submitted: false, reviewsGiven: 0, reviewsReceived: 0 };
+      return { oraState: { ...s.oraState, [topicId]: { ...cur, selfScore: score } } };
+    }),
   oraGivePeerReview: (topicId) =>
     set((s) => {
       const cur = s.oraState[topicId] ?? { submitted: false, reviewsGiven: 0, reviewsReceived: 0 };
@@ -617,6 +635,18 @@ export const useLmsStore = create<LmsState>()(
     set({ quizMode });
   },
   setLabLaunch: (labLaunch) => set({ labLaunch }),
+  setOraFlow: (oraFlow) => {
+    track("preview_toggle", { feature: "ora_flow", value: oraFlow });
+    // Start over: the ORA topics with progress also lose their completion.
+    set((s) => {
+      const ora = new Set(Object.keys(s.oraState));
+      return {
+        oraFlow,
+        oraState: {},
+        completedTopics: new Set([...s.completedTopics].filter((id) => !ora.has(id))),
+      };
+    });
+  },
   setCompletionFlow: (completionFlow) => {
     track("preview_toggle", { feature: "completion_flow", value: completionFlow });
     set({ completionFlow });
@@ -735,6 +765,7 @@ export const useLmsStore = create<LmsState>()(
         quizMode: s.quizMode,
         labLaunch: s.labLaunch,
         completionFlow: s.completionFlow,
+        oraFlow: s.oraFlow,
       }),
     },
   ),
