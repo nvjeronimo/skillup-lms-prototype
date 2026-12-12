@@ -14,3 +14,26 @@
 .separator {
   color: var(--color-text-disabled);
 }
+/* Narrow column: short forms ("M03", "0 of 21") show; the full text stays for screen readers
+   (visually hidden). The container is the Module Header's label column; elsewhere the full text
+   shows. */
+.full {
+  white-space: nowrap;
+}
+.short {
+  display: none;
+}
+@container module-labels (max-width: 240px) {
+  .full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .short {
+    display: inline;
+    white-space: nowrap;
+  }
+}
