@@ -553,8 +553,8 @@ export function VideoPlayer({
             pick(styles.captionSm, styles.captionLg, styles.captionMdUp),
           )}
         >
-          {/* One bg/overlay layer, on the wrapper. At 70% (12 Oct 2026) it keeps white text at
-              6.56:1 over a white frame; at 50% it took two layers to stay above 4.5:1. */}
+          {/* One bg/overlay layer, on the text (per line, so it follows the sentence). At 70%
+              (12 Oct 2026) it keeps white text at 6.56:1 over a white frame. */}
           <span className={`sk-text-body-medium-medium ${styles.captionText}`}>
             {shownCaption}
           </span>
