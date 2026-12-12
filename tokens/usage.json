@@ -181,7 +181,7 @@
       "css": [
         "--color-bg-primary-soft"
       ],
-      "files": 59,
+      "files": 60,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/strong": {
@@ -195,7 +195,7 @@
       "css": [
         "--color-bg-subtle"
       ],
-      "files": 86,
+      "files": 85,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/success": {
