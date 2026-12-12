@@ -157,8 +157,6 @@ export function DemoControlsMenu({
   const bp = useBreakpoint();
   const discussionsPreview = useLmsStore((s) => s.discussionsPreview);
   const setDiscussionsPreview = useLmsStore((s) => s.setDiscussionsPreview);
-  const staffAccess = useLmsStore((s) => s.staffAccess);
-  const setStaffAccess = useLmsStore((s) => s.setStaffAccess);
   const quizMode = useLmsStore((s) => s.quizMode);
   const setQuizMode = useLmsStore((s) => s.setQuizMode);
   const router = useRouter();
@@ -452,17 +450,6 @@ export function DemoControlsMenu({
               </Section>
             </>
           ) : null}
-
-          <Section title="Role">
-            <div className={styles.stack}>
-              <ToggleRow
-                label="Staff access"
-                hint="Shows the staff bar: View this course as, View course in Studio"
-                checked={staffAccess}
-                onChange={setStaffAccess}
-              />
-            </div>
-          </Section>
 
           <PersonasMenuRow onDone={() => setOpen(false)} />
           <ProfileFooter onDone={() => setOpen(false)} />
