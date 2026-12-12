@@ -149,7 +149,7 @@ export function OraView({ topicId }: { topicId: string }) {
           grader={grader}
           required={required}
           reviewsReceived={state?.reviewsReceived ?? 0}
-          onSimulate={(staff) => oraReceiveGrade(topicId, staff ? 19 : 17, staff)}
+          onSimulate={(staff) => oraReceiveGrade(topicId, demoGradeScore(ora, staff ? 1 : 2), staff)}
         />
       )}
     </div>
@@ -483,7 +483,9 @@ function RubricForm({
           {submitLabel}
         </Button>
         <span className={`sk-text-body-small-regular ${styles.subtle}`}>
-          {scored} of {ora.criteria.length} criteria scored
+          {scored === ora.criteria.length && commentRequired && !comment.trim()
+            ? "Add your feedback to continue."
+            : `${scored} of ${ora.criteria.length} criteria scored`}
         </span>
       </div>
     </>
@@ -568,7 +570,6 @@ function PeerStep({
           <span className={`sk-text-body-large-semibold ${styles.default}`}>No submissions to review yet</span>
           <p className={`sk-text-body-medium-regular ${styles.noPeersText}`}>
             Nobody in your cohort has submitted work that needs reviewing right now. Check back later.
-            You&rsquo;ll get a notification when one is available.
           </p>
         </div>
 
@@ -706,11 +707,9 @@ function GradeStep({
   const max = oraMaxPoints(ora);
   const pct = Math.round((score / max) * 100);
   // Per-criterion breakdown (demo values): a peer grade is the median of the peers' scores.
-  const breakdown = ora.criteria.map((c, i) => ({
-    label: c.label,
-    got: i === ora.criteria.length - 1 ? Math.max(0, c.maxPoints - (max - score)) : c.maxPoints,
-    max: c.maxPoints,
-  }));
+  // Each row is a real rubric option, so the rows always add up to the total.
+  const picks = demoBreakdown(ora, score);
+  const breakdown = ora.criteria.map((c, i) => ({ label: c.label, got: picks[i], max: c.maxPoints }));
 
   return (
     <section className={styles.card}>
@@ -920,4 +919,29 @@ export function ReadingOpenResponseBlock({ topicId, openResponse }: { topicId: s
       )}
     </section>
   );
+}
+
+/** Demo grade: every criterion at its top option, except the last `dropped` criteria, which take
+ *  their second option. Always a score the rubric can produce. */
+function demoGradeScore(ora: OraContent, dropped: number): number {
+  return ora.criteria.reduce((sum, c, i) => {
+    const pts = [...c.options.map((o) => o.points)].sort((a, b) => b - a);
+    return sum + (i >= ora.criteria.length - dropped ? (pts[1] ?? pts[0]) : pts[0]);
+  }, 0);
+}
+
+/** One rubric option per criterion that adds up to `score`, preferring high options on the early
+ *  criteria. Falls back to the top option everywhere if no combination exists. */
+function demoBreakdown(ora: OraContent, score: number): number[] {
+  const opts = ora.criteria.map((c) => [...c.options.map((o) => o.points)].sort((a, b) => b - a));
+  const walk = (i: number, left: number): number[] | null => {
+    if (i === opts.length) return left === 0 ? [] : null;
+    for (const p of opts[i]) {
+      if (p > left) continue;
+      const rest = walk(i + 1, left - p);
+      if (rest) return [p, ...rest];
+    }
+    return null;
+  };
+  return walk(0, score) ?? opts.map((o) => o[0]);
 }
