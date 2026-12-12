@@ -1,4 +1,4 @@
-/* DS LMS / Staff Bar v2. Staff view: bg/subtle with a 4 px bg/inverse stripe and a Staff tag.
+/* DS LMS / Staff Bar v2. Staff view: bg/primary-soft with a 4 px bg/inverse stripe and a Staff tag.
    Masquerading: bg/warning-soft with a border/warning stripe. 48 high, padding Layout/page-x. */
 .wrap {
   position: relative;
@@ -7,7 +7,7 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-height: 48px;
   width: 100%;
   padding: 4px var(--sk-layout-page-x);
@@ -15,7 +15,7 @@
   text-align: left;
 }
 .quiet {
-  background-color: var(--color-bg-subtle);
+  background-color: var(--color-bg-primary-soft);
   border-left-color: var(--color-bg-inverse);
   color: var(--color-text-default);
 }
@@ -43,7 +43,7 @@
 .masqText { min-width: 0; }
 .spacer { flex: 1 1 0%; }
 .control { width: 200px; flex-shrink: 0; }
-.userForm { display: flex; align-items: center; gap: 8px; }
+.userForm { display: flex; align-items: center; gap: 6px; }
 .field {
   min-height: 36px;
   width: 100%;
@@ -68,7 +68,9 @@
   .input { width: 180px; }
   .control { width: 180px; }
 }
-.studio { margin-left: auto; }
+.viewAs { display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
+.studio { display: flex; flex-shrink: 0; align-items: center; gap: 8px; margin-left: auto; }
+.studioLabel { color: var(--color-text-default); white-space: nowrap; }
 
 /* Phone: one tappable line that opens the sheet. */
 .phoneRow { min-height: 44px; cursor: pointer; }
@@ -106,7 +108,7 @@
   border-radius: var(--sk-radius-control);
   color: var(--color-icon-default);
 }
-.sheetBody { display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 24px; }
+.sheetBody { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 24px; }
 .sheetBody .control, .sheetBody .input { width: 100%; }
 .sheetBody .userForm { align-items: stretch; }
 .sheetField { display: flex; flex-direction: column; gap: 6px; }
