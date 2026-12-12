@@ -135,7 +135,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
         aria-invalid={unknownUser ? true : undefined}
         className={cn("sk-text-body-medium-regular", styles.field, styles.input)}
       />
-      <Button type="submit" hierarchy="secondary" size="sm">
+      <Button type="submit" hierarchy="primary" size="sm">
         View
       </Button>
     </form>
@@ -186,7 +186,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
                 </span>
               </p>
               <Button
-                hierarchy="secondary"
+                variant="neutral"
                 size="md"
                 data-staff-focus="back"
                 onClick={() => {
@@ -197,7 +197,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
               >
                 Back to staff view
               </Button>
-              <Button hierarchy="tertiary" size="md" onClick={() => choose("specific")}>
+              <Button variant="neutral" size="md" onClick={() => choose("specific")}>
                 Change
               </Button>
             </>
@@ -236,19 +236,28 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
             <Button hierarchy="tertiary" size="sm" onClick={() => choose("specific")}>
               Change
             </Button>
-            <Button hierarchy="secondary" size="sm" data-staff-focus="back" onClick={() => choose("staff")}>
+            <Button variant="neutral" size="sm" data-staff-focus="back" onClick={() => choose("staff")}>
               Back to staff view
             </Button>
           </>
         ) : (
           <>
-            <span className={cn("sk-text-label-small-semibold", styles.tag)}>Staff</span>
-            <span className={cn("sk-text-body-medium-regular", styles.label)}>View as</span>
-            {viewAsSelect("staff-view-as", "View as")}
+            {/* DS groups (Nelson, 12 Dec 2026): Tag + View as + select 6 apart; the username field
+                8 after them; "View course in:" labels the Studio button while a student is picked. */}
+            <span className={styles.viewAs}>
+              <span className={cn("sk-text-label-small-semibold", styles.tag)}>Staff</span>
+              <span className={cn("sk-text-body-medium-regular", styles.label)}>View as</span>
+              {viewAsSelect("staff-view-as", "View as")}
+            </span>
             {entering ? userForm : null}
-            <Button tone="brand" hierarchy="secondary" size="sm" rightIcon={ExternalLink} onClick={openStudio} className={styles.studio}>
-              {studioLabel}
-            </Button>
+            <span className={styles.studio}>
+              {entering ? (
+                <span className={cn("sk-text-body-medium-regular", styles.studioLabel)}>View course in:</span>
+              ) : null}
+              <Button tone="brand" hierarchy="secondary" size="sm" rightIcon={ExternalLink} onClick={openStudio}>
+                {studioLabel}
+              </Button>
+            </span>
           </>
         )}
       </div>
