@@ -249,19 +249,18 @@
   padding-inline: 24px;
 }
 
-/* Captions: one complete block, centred with auto margins, just above the action bar. The whole
-   line shows and wraps to as many lines as it needs (no ellipsis, no line limit). Maximum width:
-   the video width minus 16px on each side (Nelson, 11 Dec 2026). */
+/* Captions: centred just above the action bar. The whole line shows and wraps to as many lines
+   as it needs (no ellipsis, no line limit). The background follows the sentence: each line's
+   bg/overlay hugs its own text (an inline box cloned per line), never wider than the text, and
+   at most the video width minus 16px on each side (Nelson, 11 and 12 Dec 2026). A block box
+   would stay as wide as the space it wrapped in, wider than its longest line. */
+/* inset 28 = 16 + the text's 12 inline padding, which line breaking does not count: so a full
+   line, padding included, ends 16 from each edge. */
 .caption {
   pointer-events: none;
   position: absolute;
-  inset-inline: 0;
+  inset-inline: 28px;
   z-index: 10;
-  margin-inline: auto;
-  width: fit-content;
-  max-width: calc(100% - 32px);
-  border-radius: var(--sk-radius-control);
-  background-color: var(--color-bg-overlay);
   text-align: center;
 }
 .captionSm {
@@ -270,11 +269,17 @@
 .captionLg {
   bottom: 80px;
 }
+/* line-height 28 = the 20 text line + 4 + 4 padding: the line backgrounds touch without
+   overlapping, so the overlay never doubles where two lines meet. */
 .captionText {
-  display: block;
   overflow-wrap: anywhere;
+  border-radius: var(--sk-radius-control);
   padding: 4px 12px;
+  background-color: var(--color-bg-overlay);
   color: var(--color-text-on-media);
+  line-height: 28px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* ── DS _Video actions bar. Spacing/3xl is mode-aware: 16 phone, 20 tablet, 24 desktop. ── */
