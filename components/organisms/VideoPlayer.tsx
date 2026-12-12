@@ -305,6 +305,9 @@ export function VideoPlayer({
   const captionShown = Boolean(captions && caption && state === "ready");
   const captionPresence = useExitTransition(captionShown, MOTION_MS.short2);
   const shownCaption = useFrozenWhileClosed(caption, captionShown);
+  const captionBoxRef = React.useRef<HTMLDivElement>(null);
+  const captionLineRef = React.useRef<HTMLSpanElement>(null);
+  useCaptionFit(captionBoxRef, captionLineRef, wrapRef, shownCaption, captionPresence.mounted);
 
   React.useEffect(() => {
     function onChange() {
@@ -539,6 +542,7 @@ export function VideoPlayer({
 
       {captionPresence.mounted ? (
         <div
+          ref={captionBoxRef}
           data-state={captionPresence.state}
           onAnimationEnd={captionPresence.onAnimationEnd}
           aria-hidden={captionPresence.state === "closed" || undefined}
@@ -553,10 +557,12 @@ export function VideoPlayer({
             pick(styles.captionSm, styles.captionLg, styles.captionMdUp),
           )}
         >
-          {/* One bg/overlay layer, on the text (per line, so it follows the sentence). At 70%
-              (12 Oct 2026) it keeps white text at 6.56:1 over a white frame. */}
+          {/* One bg/overlay layer, on the box. At 70% (12 Oct 2026) it keeps white text at
+              6.56:1 over a white frame. */}
           <span className={`sk-text-body-medium-medium ${styles.captionText}`}>
-            {shownCaption}
+            <span ref={captionLineRef} className={styles.captionLine}>
+              {shownCaption}
+            </span>
           </span>
         </div>
       ) : null}
@@ -724,4 +730,44 @@ export function VideoPlayer({
       </div>
     </div>
   );
+}
+
+/**
+ * The caption box hugs its longest line (Nelson, 12 Dec 2026). A wrapped block keeps the width of
+ * the space it wrapped in, so: let the box take its natural width (up to the CSS max), measure
+ * each wrapped line, then set the box to the longest line plus the text padding. The lines keep
+ * the same breaks, since each fits that width. Runs again when the text or the player size
+ * changes.
+ */
+function useCaptionFit(
+  boxRef: React.RefObject<HTMLDivElement | null>,
+  lineRef: React.RefObject<HTMLSpanElement | null>,
+  playerRef: React.RefObject<HTMLDivElement | null>,
+  text: string | null | undefined,
+  mounted: boolean,
+) {
+  React.useLayoutEffect(() => {
+    const box = boxRef.current;
+    const line = lineRef.current;
+    if (!mounted || !box || !line) return;
+    const fit = () => {
+      box.style.width = "";
+      const rects = Array.from(line.getClientRects());
+      if (rects.length < 2) return; // one line: fit-content already hugs it
+      const longest = Math.max(...rects.map((r) => r.width));
+      const pad = box.offsetWidth - box.clientWidth + (box.firstElementChild ? horizontalPadding(box.firstElementChild) : 0);
+      box.style.width = `${Math.ceil(longest + pad) + 1}px`; // +1: no re-wrap from subpixel rounding
+    };
+    fit();
+    const player = playerRef.current;
+    if (!player || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(player);
+    return () => ro.disconnect();
+  }, [boxRef, lineRef, playerRef, text, mounted]);
+}
+
+function horizontalPadding(el: Element) {
+  const cs = getComputedStyle(el);
+  return parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
 }
