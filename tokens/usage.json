@@ -104,7 +104,7 @@
       "css": [
         "--color-bg-info"
       ],
-      "files": 14,
+      "files": 13,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/info-soft": {
@@ -139,14 +139,14 @@
       "css": [
         "--color-bg-on-media-soft"
       ],
-      "files": 2,
+      "files": 3,
       "from": "name"
     },
     "1. SKO-Semantics 🎨/bg/overlay": {
       "css": [
         "--color-bg-overlay"
       ],
-      "files": 4,
+      "files": 5,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/overlay-soft": {
@@ -160,7 +160,7 @@
       "css": [
         "--color-bg-page"
       ],
-      "files": 121,
+      "files": 120,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/primary": {
@@ -216,7 +216,7 @@
       "css": [
         "--color-bg-track"
       ],
-      "files": 20,
+      "files": 19,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/warning": {
@@ -384,7 +384,7 @@
       "css": [
         "--color-border-subtle"
       ],
-      "files": 134,
+      "files": 133,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/success": {
@@ -692,7 +692,7 @@
       "css": [
         "--color-text-muted"
       ],
-      "files": 93,
+      "files": 92,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/on-accent-green": {
@@ -748,7 +748,7 @@
       "css": [
         "--color-text-on-media"
       ],
-      "files": 4,
+      "files": 5,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/on-primary": {
@@ -860,7 +860,7 @@
       "css": [
         "--sk-container-text-max-width"
       ],
-      "files": 5,
+      "files": 6,
       "from": "name"
     },
     "2. Responsive 📐/Layout/band-x": {
@@ -944,7 +944,7 @@
       "css": [
         "--sk-radius-inner"
       ],
-      "files": 23,
+      "files": 22,
       "from": "name"
     },
     "2. Responsive 📐/Radius/none": {
