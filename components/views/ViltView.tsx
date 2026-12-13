@@ -248,24 +248,18 @@ function RecordingStage({ session }: { session: ViltSession }) {
     <section className={styles.stage}>
       <span className={`sk-text-body-small-regular ${styles.subtle}`}>{session.whenLabel}</span>
 
-      {/* DS VILT · Stage Surface, Stage=Recording (20322:705648): bg/muted surface with the
-          640x360 md player centred at full surface height, and the RECORDING pill pinned
-          top-left at 16/16 over the muted margin. The recording IS a Video asset — same
-          player as any Video topic. The side margin only clears the pill from a 55rem
-          surface up; below that the player drops under the pill (pt-14, pb-8) instead of
-          being covered by it. A container query, since the column width depends on the
-          sidebar and side panel, not the viewport. */}
+      {/* The recording IS a Video asset, the same player as any Video topic, at the full content
+          width (Nelson, 13 Dec 2026; it was a 640 player on a bg/muted surface, DS VILT · Stage
+          Surface 20322:705648). The RECORDING pill sits over the frame, top-left at 16/16. */}
       <div className={styles.recordingSurface}>
-        <div className={styles.recordingPlayer}>
-          <VideoPlayer
-            durationSeconds={durationToSeconds(session.durationLabel)}
-            captions={session.transcript}
-            currentTime={time}
-            onSeek={setTime}
-            onPlaybackAdvance={(_, to) => setTime(to)}
-            size="md"
-          />
-        </div>
+        <VideoPlayer
+          className={styles.recordingPlayer}
+          durationSeconds={durationToSeconds(session.durationLabel)}
+          captions={session.transcript}
+          currentTime={time}
+          onSeek={setTime}
+          onPlaybackAdvance={(_, to) => setTime(to)}
+        />
         <span className={`sk-text-body-small-medium ${styles.recordingPill}`}>
           Recording
         </span>

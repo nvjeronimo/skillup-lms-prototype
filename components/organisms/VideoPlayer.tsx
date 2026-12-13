@@ -43,6 +43,11 @@ export interface VideoPlayerProps {
    * brand colour.
    */
   poster?: string;
+  /**
+   * Artwork that stays in the frame for the whole playback, over the flat brand colour: the DS
+   * `Podcast-Player` (20328:3337) is this player with the episode artwork in place of a picture.
+   */
+  artwork?: React.ReactNode;
   /** Total duration in seconds (for the placeholder scrubber). */
   durationSeconds?: number;
   /**
@@ -234,6 +239,7 @@ function ActionButton({
 export function VideoPlayer({
   src,
   poster,
+  artwork,
   durationSeconds = 200,
   currentTime: controlledTime = 0,
   seekKey,
@@ -466,6 +472,7 @@ export function VideoPlayer({
         {poster && !started && state !== "unavailable" ? (
           <img src={poster} alt="" className={styles.poster} />
         ) : null}
+        {artwork ? <div className={styles.artwork}>{artwork}</div> : null}
       </div>
 
       {state === "ready" ? (
@@ -481,7 +488,8 @@ export function VideoPlayer({
         >
           {!playing ? (
             <>
-              <span className={styles.scrim} aria-hidden />
+              {/* No scrim over artwork: the DS Podcast-Player keeps it bright while paused. */}
+              {artwork ? null : <span className={styles.scrim} aria-hidden />}
               <span className={styles.bigPlay}>
                 <Icon icon={Play} size={20} className={SOLID} />
               </span>

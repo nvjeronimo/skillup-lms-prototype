@@ -87,20 +87,11 @@
 
 /* Stage 3 · Recording. DS VILT · Stage Surface, Stage=Recording (20322:705648): the player
    drops under the pill below a 55rem surface (container query). */
-.recordingSurface {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  border-radius: var(--sk-radius-card);
-  background-color: var(--color-bg-muted);
-  padding-left: 32px;
-  padding-right: 32px;
-  container-type: inline-size;
-}
-.recordingPlayer { width: 100%; max-width: 640px; padding-bottom: 32px; padding-top: 56px; }
-@container (min-width: 55rem) {
-  .recordingPlayer { padding-top: 0; padding-bottom: 0; }
-}
+/* The recording fills the content width, 16:9, as the player of a Video topic (Nelson, 13 Dec
+   2026): no muted surface around a 640 player any more. The RECORDING pill sits over the frame,
+   top-left at 16/16. The class is doubled to win over the player's own 34vh cap. */
+.recordingSurface { position: relative; }
+.recordingPlayer.recordingPlayer { max-height: none; }
 .recordingPill {
   position: absolute;
   left: 16px;
@@ -123,4 +114,3 @@
 :global([data-direction="studio"]) .agenda.agenda { border-radius: var(--sk-radius-control); border-color: transparent; box-shadow: var(--sk-shadow-studio); }
 :global([data-direction="studio"]) .preLive.preLive { border-radius: var(--sk-radius-control); border-color: transparent; box-shadow: var(--sk-shadow-studio); }
 :global([data-direction="studio"]) .liveSurface.liveSurface { border-radius: var(--sk-radius-control); }
-:global([data-direction="studio"]) .recordingSurface.recordingSurface { border-radius: var(--sk-radius-control); }
