@@ -28,8 +28,9 @@ import styles from "./StaffBar.module.css";
  * - Staff view: a quiet 48 bar (bg/subtle, a bg/inverse stripe; no tag since 14 Dec 2026, as the bar also shows to beta testers and forum roles), one row:
  *   View as, then "Open unit in Studio" in the player or "Open course in Studio" elsewhere.
  * - Masquerading (a specific learner or Audit): the bar turns warning-soft and says who you are
- *   viewing as, with one "Change view" button (14 Dec 2026: Change and "Back to staff view" led to
- *   the same picker, so one button stays, as Open edX has one "View this course as" control). It goes
+ *   viewing as, with one "Stop viewing as" button (14 Dec 2026: Change and "Back to staff view" led to
+ *   the same picker, so one button stays, as Open edX has one "View this course as" control; it is
+ *   named for the exit it performs, the one-click way out of someone else's view). It goes
  *   back to the picker on Staff, focus on View as, so a new choice is one step. The choice holds across pages
  *   for the session, as in Open edX (store `staffView`, not persisted).
  * - Phone: one line that opens a bottom sheet with the same controls.
@@ -193,7 +194,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
                   focusNext.current = "select";
                 }}
               >
-                Change view
+                Stop viewing as
               </Button>
             </>
           ) : (
@@ -226,9 +227,9 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
               {staffView.as === "audit" ? " · graded content is locked" : " · progress and grades are theirs"}
             </span>
             <span className={styles.spacer} />
-            {/* One button: back to the picker on Staff, focus on View as (choose sets it). */}
+            {/* One button, the exit: back to Staff, focus on View as (choose sets it) for a new choice. */}
             <Button variant="neutral" size="sm" data-staff-focus="back" onClick={() => choose("staff")}>
-              Change view
+              Stop viewing as
             </Button>
           </>
         ) : (
