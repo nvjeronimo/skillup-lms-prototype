@@ -9,7 +9,8 @@
 
 /* The artwork in the frame: kicker, episode title and the episode tile (flat, no gradients). */
 .art { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 8px; padding: 16px; text-align: center; }
-.artKicker, .artTitle { color: var(--color-text-on-media); }
+/* The frame is bg/primary (light in dark mode): its own text-on-primary pair holds 4.5:1 in both themes. */
+.artKicker, .artTitle { color: var(--color-text-on-primary); }
 .artTile {
   display: flex;
   aspect-ratio: 1;
