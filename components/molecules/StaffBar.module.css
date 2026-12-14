@@ -1,5 +1,6 @@
-/* DS LMS / Staff Bar v2. Staff view: bg/primary-soft with a 4 px bg/inverse stripe (no tag since 14 Dec 2026).
-   Masquerading: bg/warning-soft with a border/warning stripe. 48 high, padding Layout/page-x. */
+/* DS LMS / MasqueradeWidget. Staff view: bg/primary-soft with a 4 px bg/inverse stripe (no tag since
+   14 Dec 2026). Masquerading: bg/warning-soft with a border/warning stripe. Desktop: padding 8 ×
+   Layout/page-x, 20 between groups, 40 fields (56 high; 52 while masquerading). Phone row: 44, 4 × page-x. */
 .wrap {
   position: relative;
   z-index: 20;
@@ -10,13 +11,15 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
+  gap: 6px;
+  min-height: 44px;
   width: 100%;
   padding: 4px var(--sk-layout-page-x);
   border-left: 4px solid transparent;
   text-align: left;
 }
+.desk { gap: 20px; padding-block: 8px; }
+.viewGroup { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
 .quiet {
   background-color: var(--color-bg-primary-soft);
   border-left-color: var(--color-bg-inverse);
@@ -35,7 +38,8 @@
 .masq .label { color: var(--color-text-warning); }
 .masqIcon { flex-shrink: 0; color: var(--color-icon-warning); }
 .masqText { min-width: 0; }
-.spacer { flex: 1 1 0%; }
+/* Eye + sentence, 6 apart; the exit button sits at the far end. */
+.masqLine { display: flex; min-width: 0; flex: 1 1 0%; align-items: center; gap: 6px; }
 .control { width: 200px; flex-shrink: 0; }
 .userForm { display: flex; align-items: center; gap: 6px; }
 .userField { position: relative; display: flex; }
@@ -79,6 +83,31 @@
   padding: 8px 12px;
   cursor: pointer;
 }
+/* The prototype's sample learners (empty field), as the course search's sample searches. */
+.samplesNote { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { text-transform: uppercase; color: var(--color-text-subtle); }
+.sample {
+  display: flex;
+  min-height: 44px;
+  width: 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+  border-radius: var(--sk-radius-control);
+  padding: 4px 12px;
+  text-align: left;
+  color: var(--color-text-default);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sample:hover { background-color: var(--color-bg-subtle); }
+}
+.sample > span { overflow-wrap: anywhere; }
+.sample > span:last-child { white-space: nowrap; }
+.sample:focus-visible { background-color: var(--color-bg-subtle); }
+@media (min-width: 768px) {
+  .sample { min-height: 36px; }
+}
 .optionActive { background-color: var(--color-bg-subtle); }
 .optionText { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
 .optionText > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -96,11 +125,11 @@
   box-shadow: var(--sk-shadow-card);
 }
 .field {
-  min-height: 36px;
+  min-height: 40px;
   width: 100%;
   border: 1px solid var(--color-border-default);
   border-radius: var(--sk-radius-control);
-  padding: 6px 12px;
+  padding: 8px 12px;
   background-color: var(--color-bg-page);
   color: var(--color-text-default);
 }
@@ -111,7 +140,7 @@
 
 /* Tablet: the masquerade sentence may wrap; controls keep their row. */
 @media (max-width: 1023.98px) {
-  .bar { flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+  .desk { flex-wrap: wrap; row-gap: 8px; }
   .input { width: 180px; }
   .control { width: 180px; }
 }
