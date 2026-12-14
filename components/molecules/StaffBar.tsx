@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ExternalLink, Eye, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Eye, Loader2, X } from "lucide-react";
 import { Icon } from "@/lib/icons";
+import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
-import { InlineAlert } from "@/components/atoms/InlineAlert";
 import { SelectField } from "@/components/atoms/SelectField";
 import { useLmsStore } from "@/lib/store";
 import { useBreakpoint } from "@/lib/useBreakpoint";
@@ -14,6 +14,8 @@ import { useExitTransition } from "@/lib/useExitTransition";
 import { useSheetDrag } from "@/lib/useSheetDrag";
 import { MOTION_MS } from "@/lib/motion/tokens";
 import { inertProps } from "@/lib/inert";
+import { useEdxScope } from "@/lib/edx-scope";
+import { PERSONAS } from "@/lib/personas";
 import { cn } from "@/lib/utils";
 import styles from "./StaffBar.module.css";
 
@@ -35,13 +37,47 @@ import styles from "./StaffBar.module.css";
  *   for the session, as in Open edX (store `staffView`, not persisted).
  * - Phone: one line that opens a bottom sheet with the same controls.
  *
- * A username or email is checked on View or Enter, never on blur. One not enrolled shows the
- * Warning inline alert with the platform's own sentence. The prototype knows one enrolled
- * demo learner (fictional).
+ * Specific learner (14 Dec 2026): a username or email is checked on View or Enter, never on blur,
+ * as in Open edX. A panel under the field (after the course search popup, ICP 9393:167574; inline
+ * in the phone sheet) shows "Searching…", then enters the learner's view or says, in the
+ * platform's own sentence, that nobody with that username or email is enrolled. Beyond Open edX
+ * only (`?scope=full`), the field is a combobox that suggests enrolled learners while typing
+ * (arrows, Enter, Esc): Open edX has no such lookup, it is there for analysis. Learners are
+ * fictional (ROSTER). "Learner", not "student", as everywhere else in SkillUp (Nelson, 14 Dec);
+ * Open edX's own option says "Specific Student...".
  */
 type ViewAs = "staff" | "specific" | "audit";
 
-const DEMO_ENROLLED = ["demo.learner", "demo.learner@example.com"];
+/**
+ * The course's enrolled learners, all fictional: the demo learner and the seven synthetic personas
+ * (lib/personas), with a username and an @example.com address each. Open edX checks the typed
+ * username or email against the course's enrollments on submit (lms courseware/masquerade.py).
+ */
+interface RosterLearner {
+  name: string;
+  username: string;
+  email: string;
+  track: "Verified" | "Audit";
+}
+const ROSTER: RosterLearner[] = [
+  { name: "Demo Learner", username: "demo.learner", email: "demo.learner@example.com", track: "Verified" },
+  ...PERSONAS.map((p, i): RosterLearner => {
+    const username = p.name.toLowerCase().normalize("NFD").replace(/[^a-z ]/g, "").replace(/ +/g, ".");
+    return { name: p.name, username, email: `${username}@example.com`, track: i % 3 === 1 ? "Audit" : "Verified" };
+  }),
+];
+const findLearner = (value: string) => {
+  const v = value.trim().toLowerCase();
+  return ROSTER.find((l) => l.username === v || l.email === v);
+};
+/** Beyond Open edX: suggestions while typing (2+ characters), at most 5. */
+const suggestLearners = (value: string) => {
+  const v = value.trim().toLowerCase();
+  if (v.length < 2) return [];
+  return ROSTER.filter((l) => l.name.toLowerCase().includes(v) || l.username.includes(v) || l.email.includes(v)).slice(0, 5);
+};
+/** How long the prototype's lookup takes, so "Searching…" is seen (Open edX: "Submitting"). */
+const LOOKUP_MS = 700;
 
 export function StaffBar({ context = "platform", className }: { context?: "platform" | "player"; className?: string }) {
   const staffAccess = useLmsStore((s) => s.staffAccess);
@@ -49,8 +85,16 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   const setStaffView = useLmsStore((s) => s.setStaffView);
   const showToast = useLmsStore((s) => s.showToast);
   const isPhone = useBreakpoint() === "mobile";
+  const edxOnly = useEdxScope();
   const [draft, setDraft] = React.useState("");
-  const [unknownUser, setUnknownUser] = React.useState<string | null>(null);
+  // The lookup under the username field: idle, searching (after View), not found, or (beyond Open
+  // edX only) the suggestions while typing.
+  const [lookup, setLookup] = React.useState<"idle" | "searching" | "notFound" | "suggest">("idle");
+  const [missed, setMissed] = React.useState("");
+  const [active, setActive] = React.useState(-1);
+  const lookupTimer = React.useRef<number | undefined>(undefined);
+  React.useEffect(() => () => window.clearTimeout(lookupTimer.current), []);
+  const listId = React.useId();
   const [announce, setAnnounce] = React.useState("");
   const [sheetOpen, setSheetOpen] = React.useState(false);
   // Where focus goes after a change of view: the control that was used is unmounted when the bar
@@ -77,26 +121,52 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   const studioLabel = context === "player" ? "Open unit in Studio" : "Open course in Studio";
   const who = staffView.as === "audit" ? "an audit learner" : staffView.user;
 
+  const suggestions = !edxOnly && lookup === "suggest" ? suggestLearners(draft) : [];
+  const closeLookup = () => {
+    window.clearTimeout(lookupTimer.current);
+    setLookup("idle");
+    setActive(-1);
+  };
+
   const choose = (next: ViewAs) => {
-    setUnknownUser(null);
+    closeLookup();
     setDraft("");
     setStaffView({ as: next });
     focusNext.current = next === "audit" ? "back" : next === "specific" ? "user" : isPhone ? null : "select";
     if (next === "audit") setAnnounce("Viewing this course as an audit learner");
     if (next === "staff") setAnnounce("Back to the staff view");
   };
+  const enterAs = (learner: RosterLearner) => {
+    closeLookup();
+    setDraft("");
+    setStaffView({ as: "specific", user: learner.username });
+    setAnnounce(`Viewing this course as ${learner.username}`);
+    focusNext.current = isPhone ? "row" : "back";
+    setSheetOpen(false);
+  };
+  // Open edX: View submits; the server finds the learner (then the course reloads as them) or
+  // answers that nobody with that username or email is enrolled.
   const submitUser = () => {
     const value = draft.trim();
     if (!value) return;
-    if (DEMO_ENROLLED.includes(value.toLowerCase())) {
-      setUnknownUser(null);
-      setStaffView({ as: "specific", user: value });
-      setAnnounce(`Viewing this course as ${value}`);
-      focusNext.current = isPhone ? "row" : "back";
-      setSheetOpen(false);
-    } else {
-      setUnknownUser(value);
+    if (active >= 0 && suggestions[active]) {
+      enterAs(suggestions[active]);
+      return;
     }
+    window.clearTimeout(lookupTimer.current);
+    setLookup("searching");
+    setActive(-1);
+    setAnnounce("Searching…");
+    lookupTimer.current = window.setTimeout(() => {
+      const learner = findLearner(value);
+      if (learner) {
+        enterAs(learner);
+      } else {
+        setMissed(value);
+        setLookup("notFound");
+        setAnnounce(`There is no user with the username or email address "${value}" enrolled in this course.`);
+      }
+    }, LOOKUP_MS);
   };
   const openStudio = () => showToast("Studio opens in a new tab (not in the prototype)");
 
@@ -111,10 +181,65 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
       className={cn("sk-text-body-medium-regular", styles.field, styles.select)}
     >
       <option value="staff">Staff</option>
-      <option value="specific">Specific student…</option>
+      <option value="specific">Specific learner…</option>
       <option value="audit">Audit</option>
     </SelectField>
   );
+
+  const lookupOpen = lookup === "searching" || lookup === "notFound" || suggestions.length > 0 || (lookup === "suggest" && draft.trim().length >= 2);
+  // The panel under the field: a local composition after the course search popup (ICP
+  // 9393:167574). On the phone it sits inline in the sheet, not floating.
+  const lookupPanel = lookupOpen ? (
+    <div className={cn(styles.lookup, isPhone ? styles.lookupInline : styles.lookupPopup)}>
+      {lookup === "searching" ? (
+        <p className={cn("sk-text-body-medium-medium", styles.lookupStatus)}>
+          <Icon icon={Loader2} size={20} className={cn("sk-spin", styles.spinner)} aria-hidden="true" />
+          Searching…
+        </p>
+      ) : lookup === "notFound" ? (
+        <div className={styles.lookupEmpty}>
+          <p className="sk-text-body-medium-semibold">
+            There is no user with the username or email address &ldquo;{missed}&rdquo; enrolled in this course.
+          </p>
+          <p className={cn("sk-text-body-small-regular", styles.lookupHint)}>Check the spelling, or use their email address.</p>
+        </div>
+      ) : suggestions.length ? (
+        <>
+          <ul id={listId} role="listbox" aria-label="Enrolled learners" className={styles.options}>
+            {suggestions.map((l, i) => (
+              <li
+                key={l.username}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                className={cn(styles.option, i === active && styles.optionActive)}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => enterAs(l)}
+                onMouseEnter={() => setActive(i)}
+              >
+                <span className={styles.optionText}>
+                  <span className="sk-text-body-medium-semibold">{l.name}</span>
+                  <span className={cn("sk-text-body-small-regular", styles.lookupHint)}>
+                    {l.username} · {l.email}
+                  </span>
+                </span>
+                <Badge color={l.track === "Audit" ? "gray" : "brand"} size="sm">
+                  {l.track}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+          <p data-prototype-note className={cn("sk-text-body-small-regular", styles.lookupHint)}>
+            Beyond Open edX: Open edX has no learner search here; the suggestions need an enrolled-learner lookup.
+          </p>
+        </>
+      ) : (
+        <p className={cn("sk-text-body-medium-regular", styles.lookupStatus)}>
+          No enrolled learner matches &ldquo;{draft.trim()}&rdquo;. Press View to check the exact username or email.
+        </p>
+      )}
+    </div>
+  ) : null;
 
   const userForm = (
     <form
@@ -123,34 +248,65 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
         e.preventDefault();
         submitUser();
       }}
+      onBlur={(e) => {
+        // Leaving the field and its panel closes the suggestions; a result (not found) stays.
+        if (lookup === "suggest" && !e.currentTarget.contains(e.relatedTarget as Node | null)) closeLookup();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && lookup !== "idle") {
+          e.stopPropagation();
+          closeLookup();
+        }
+      }}
     >
-      <input
-        type="text"
-        aria-label="Username or email"
-        data-staff-focus="user"
-        autoComplete="off"
-        spellCheck={false}
-        value={draft}
-        placeholder="Username or email"
-        onChange={(e) => {
-          setDraft(e.target.value);
-          setUnknownUser(null);
-        }}
-        aria-invalid={unknownUser ? true : undefined}
-        className={cn("sk-text-body-medium-regular", styles.field, styles.input)}
-      />
-      <Button type="submit" hierarchy="primary" size="sm">
+      <span className={styles.userField}>
+        <input
+          type="text"
+          aria-label="Username or email"
+          data-staff-focus="user"
+          autoComplete="off"
+          spellCheck={false}
+          value={draft}
+          placeholder="Username or email"
+          {...(edxOnly
+            ? {}
+            : {
+                role: "combobox",
+                "aria-autocomplete": "list" as const,
+                "aria-expanded": suggestions.length > 0,
+                "aria-controls": listId,
+                "aria-activedescendant": active >= 0 ? `${listId}-${active}` : undefined,
+              })}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            window.clearTimeout(lookupTimer.current);
+            setActive(-1);
+            setLookup(edxOnly ? "idle" : "suggest");
+          }}
+          onKeyDown={(e) => {
+            if (!suggestions.length) return;
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              const step = e.key === "ArrowDown" ? 1 : -1;
+              // -1 is the field itself: the arrows cycle field → options → field.
+              setActive((i) => {
+                const next = i + step;
+                if (next < -1) return suggestions.length - 1;
+                return next >= suggestions.length ? -1 : next;
+              });
+            }
+          }}
+          aria-invalid={lookup === "notFound" || undefined}
+          aria-busy={lookup === "searching" || undefined}
+          className={cn("sk-text-body-medium-regular", styles.field, styles.input)}
+        />
+        {isPhone ? null : lookupPanel}
+      </span>
+      <Button type="submit" hierarchy="primary" size="sm" disabled={lookup === "searching"}>
         View
       </Button>
     </form>
   );
-
-  const alert = unknownUser ? (
-    <InlineAlert
-      tone="warning"
-      title={`There is no user with the username or email address "${unknownUser}" enrolled in this course.`}
-    />
-  ) : null;
 
   const live = (
     <span role="status" aria-live="polite" className="sk-sr-only">
@@ -171,7 +327,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
         >
           {masquerading ? <Icon icon={Eye} size={18} className={styles.masqIcon} /> : null}
           <span className={cn("sk-text-body-medium-medium", styles.phoneText)}>
-            {masquerading ? `As ${who}` : entering ? "View as: Specific student…" : "View as: Staff"}
+            {masquerading ? `As ${who}` : entering ? "View as: Specific learner…" : "View as: Staff"}
           </span>
           <Icon icon={ChevronDown} size={18} />
         </button>
@@ -204,7 +360,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
                 {viewAsSelect("staff-view-as-sheet", "View as")}
               </label>
               {entering ? userForm : null}
-              {alert}
+              {entering ? lookupPanel : null}
             </>
           )}
           <Button tone="brand" hierarchy="secondary" size="md" rightIcon={ExternalLink} onClick={openStudio}>
@@ -216,7 +372,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   }
 
   return (
-    <div ref={rootRef} className={cn(styles.wrap, className)}>
+    <div ref={rootRef} className={cn(styles.wrap, lookupOpen && styles.wrapRaised, className)}>
       {live}
       <div role="region" aria-label="Staff tools" className={cn(styles.bar, masquerading ? styles.masq : styles.quiet)}>
         {masquerading ? (
@@ -234,17 +390,14 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
           </>
         ) : (
           <>
-            {/* DS groups (Nelson, 12 Dec 2026): Tag + View as + select 6 apart; the username field
-                8 after them; "View course in:" labels the Studio button while a student is picked. */}
+            {/* DS groups (Nelson, 12 Dec 2026): View as + select 6 apart; the username field 8 after
+                them. No "View course in:" label (14 Dec 2026): the button already says where it opens. */}
             <span className={styles.viewAs}>
               <span className={cn("sk-text-body-medium-regular", styles.label)}>View as</span>
               {viewAsSelect("staff-view-as", "View as")}
             </span>
             {entering ? userForm : null}
             <span className={styles.studio}>
-              {entering ? (
-                <span className={cn("sk-text-body-medium-regular", styles.studioLabel)}>View course in:</span>
-              ) : null}
               <Button tone="brand" hierarchy="secondary" size="sm" rightIcon={ExternalLink} onClick={openStudio}>
                 {studioLabel}
               </Button>
@@ -252,7 +405,6 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
           </>
         )}
       </div>
-      {alert ? <div className={styles.alert}>{alert}</div> : null}
     </div>
   );
 }

@@ -4,6 +4,9 @@
   position: relative;
   z-index: 20;
 }
+/* While the lookup panel is open it hangs over the page: the player's sticky video band is also
+   z 20 and comes later, so the bar steps one above it for that time only. */
+.wrapRaised { z-index: 21; }
 .bar {
   display: flex;
   align-items: center;
@@ -35,6 +38,63 @@
 .spacer { flex: 1 1 0%; }
 .control { width: 200px; flex-shrink: 0; }
 .userForm { display: flex; align-items: center; gap: 6px; }
+.userField { position: relative; display: flex; }
+
+/* The lookup panel under the username field: a local composition after the course search popup
+   (CourseSearch .popup; ICP 9393:167574), left-aligned to the field, 8 under it. */
+.lookup { display: flex; flex-direction: column; gap: 8px; color: var(--color-text-default); }
+.lookupPopup {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 30;
+  margin-top: 8px;
+  width: 400px;
+  max-width: calc(100vw - 48px);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--sk-radius-card);
+  background-color: var(--color-bg-page);
+  padding: 12px;
+  box-shadow: 0 0 #0000, 0 0 #0000, 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+.lookupInline {
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--sk-radius-card);
+  padding: 12px;
+}
+.lookupStatus { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--color-text-muted); }
+.spinner { color: var(--color-icon-primary); }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+.lookupEmpty { display: flex; flex-direction: column; gap: 4px; padding: 4px; }
+.lookupHint { color: var(--color-text-muted); }
+.options { display: flex; flex-direction: column; gap: 2px; }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border-radius: var(--sk-radius-control);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.optionActive { background-color: var(--color-bg-subtle); }
+.optionText { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
+.optionText > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Skins: the same surface rules the course search popup takes (CourseSearch.module.css). */
+:global([data-direction="studio"]) .lookupPopup {
+  padding: 23px;
+  border-radius: 44px;
+  border-color: transparent;
+  box-shadow: var(--sk-shadow-studio);
+}
+:global([data-skin="harbor"]) .lookupPopup,
+:global([data-skin="fluent"]) .lookupPopup {
+  border-color: transparent;
+  box-shadow: var(--sk-shadow-card);
+}
 .field {
   min-height: 36px;
   width: 100%;
@@ -48,10 +108,6 @@
 .input { width: 240px; }
 .input::placeholder { color: var(--color-text-placeholder); }
 .field:focus-visible { border-color: var(--color-border-primary); }
-.alert {
-  padding: 12px var(--sk-layout-page-x);
-  background-color: var(--color-bg-page);
-}
 
 /* Tablet: the masquerade sentence may wrap; controls keep their row. */
 @media (max-width: 1023.98px) {
@@ -61,7 +117,6 @@
 }
 .viewAs { display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
 .studio { display: flex; flex-shrink: 0; align-items: center; gap: 8px; margin-left: auto; }
-.studioLabel { color: var(--color-text-default); white-space: nowrap; }
 
 /* Phone: one tappable line that opens the sheet. */
 .phoneRow { min-height: 44px; cursor: pointer; }
@@ -101,6 +156,7 @@
 }
 .sheetBody { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 24px; }
 .sheetBody .control, .sheetBody .input { width: 100%; }
+.sheetBody .userField { flex: 1 1 0%; }
 .sheetBody .userForm { align-items: stretch; }
 .sheetField { display: flex; flex-direction: column; gap: 6px; }
 .sheetLabel { color: var(--color-text-default); }
