@@ -421,30 +421,34 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   return (
     <div ref={rootRef} className={cn(styles.wrap, lookupOpen && styles.wrapRaised, className)}>
       {live}
-      <div role="region" aria-label="Staff tools" className={cn(styles.bar, masquerading ? styles.masq : styles.quiet)}>
+      <div role="region" aria-label="Staff tools" className={cn(styles.bar, styles.desk, masquerading ? styles.masq : styles.quiet)}>
         {masquerading ? (
           <>
-            <Icon icon={Eye} size={18} className={styles.masqIcon} />
-            <span className={cn("sk-text-body-medium-regular", styles.masqText)}>
-              Viewing as <strong className="sk-text-body-medium-semibold">{who}</strong>
-              {staffView.as === "audit" ? " · graded content is locked" : " · progress and grades are theirs"}
+            <span className={styles.masqLine}>
+              <Icon icon={Eye} size={18} className={styles.masqIcon} />
+              <span className={cn("sk-text-body-medium-regular", styles.masqText)}>
+                Viewing as <strong className="sk-text-body-medium-semibold">{who}</strong>
+                {staffView.as === "audit" ? " · graded content is locked" : " · progress and grades are theirs"}
+              </span>
             </span>
-            <span className={styles.spacer} />
             {/* One button, the exit: back to Staff, focus on View as (choose sets it) for a new choice. */}
-            <Button variant="neutral" size="sm" data-staff-focus="back" onClick={() => choose("staff")}>
+            {/* DS (Nelson, 14 Dec 2026): Brand Secondary on the bar; the sheet keeps Neutral, full width. */}
+            <Button tone="brand" hierarchy="secondary" size="sm" data-staff-focus="back" onClick={() => choose("staff")}>
               Stop viewing as
             </Button>
           </>
         ) : (
           <>
-            {/* DS groups (Nelson, 12 Dec 2026): View as + select 6 apart; the username field 8 after
-                them. No "View course in:" label (14 Dec 2026): the button already says where it opens.
+            {/* DS groups (Nelson, 12 + 14 Dec 2026): View as + select 6 apart; the username field 8
+                after them; 20 between that group and Studio. No "View course in:" label (14 Dec 2026): the button already says where it opens.
                 Studio is a Link Button (Brand, Secondary = link-subtle) since 14 Dec 2026. */}
-            <span className={styles.viewAs}>
-              <span className={cn("sk-text-body-medium-regular", styles.label)}>View as</span>
-              {viewAsSelect("staff-view-as", "View as")}
+            <span className={styles.viewGroup}>
+              <span className={styles.viewAs}>
+                <span className={cn("sk-text-body-medium-regular", styles.label)}>View as</span>
+                {viewAsSelect("staff-view-as", "View as")}
+              </span>
+              {entering ? userForm : null}
             </span>
-            {entering ? userForm : null}
             <span className={styles.studio}>
               <Button tone="brand" hierarchy="link-subtle" size="md" rightIcon={ExternalLink} onClick={openStudio}>
                 {studioLabel}
