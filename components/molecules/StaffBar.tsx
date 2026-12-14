@@ -27,7 +27,9 @@ import styles from "./StaffBar.module.css";
  * - Staff view: a quiet 48 bar (bg/subtle, a bg/inverse stripe and a Staff tag), one row:
  *   View as, then "Open unit in Studio" in the player or "Open course in Studio" elsewhere.
  * - Masquerading (a specific learner or Audit): the bar turns warning-soft and says who you are
- *   viewing as, with Change (back to the picker) and a one-click "Back to staff view". The choice holds across pages
+ *   viewing as, with one "Change view" button (14 Dec 2026: Change and "Back to staff view" led to
+ *   the same picker, so one button stays, as Open edX has one "View this course as" control). It goes
+ *   back to the picker on Staff, focus on View as, so a new choice is one step. The choice holds across pages
  *   for the session, as in Open edX (store `staffView`, not persisted).
  * - Phone: one line that opens a bottom sheet with the same controls.
  *
@@ -191,14 +193,10 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
                 data-staff-focus="back"
                 onClick={() => {
                   choose("staff");
-                  focusNext.current = "row";
-                  setSheetOpen(false);
+                  focusNext.current = "select";
                 }}
               >
-                Back to staff view
-              </Button>
-              <Button variant="neutral" size="md" onClick={() => choose("specific")}>
-                Change
+                Change view
               </Button>
             </>
           ) : (
@@ -231,13 +229,9 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
               {staffView.as === "audit" ? " · graded content is locked" : " · progress and grades are theirs"}
             </span>
             <span className={styles.spacer} />
-            {/* Change goes back to the picker (Specific student…, empty field); the select
-                could not offer "another student" while showing the current one. */}
-            <Button hierarchy="tertiary" size="sm" onClick={() => choose("specific")}>
-              Change
-            </Button>
+            {/* One button: back to the picker on Staff, focus on View as (choose sets it). */}
             <Button variant="neutral" size="sm" data-staff-focus="back" onClick={() => choose("staff")}>
-              Back to staff view
+              Change view
             </Button>
           </>
         ) : (
