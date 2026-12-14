@@ -120,6 +120,7 @@
 
 /* Phone: one tappable line that opens the sheet. */
 .phoneRow { min-height: 44px; cursor: pointer; }
+.phoneValue { text-decoration-line: underline; text-underline-offset: 2px; }
 .phoneText { min-width: 0; flex: 1 1 0%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .sheetRoot { position: fixed; inset: 0; z-index: 60; }
@@ -158,6 +159,9 @@
 .sheetBody .control, .sheetBody .input { width: 100%; }
 .sheetBody .userField { flex: 1 1 0%; }
 .sheetBody .userForm { align-items: stretch; }
+/* The Link Button sits centred in the sheet, as in the DS; its 44 hit band comes from "larger
+   targets" (globals.css), like every Link Button. */
+.sheetBody .sheetLink { align-self: center; margin-block: 8px; }
 .sheetField { display: flex; flex-direction: column; gap: 6px; }
 .sheetLabel { color: var(--color-text-default); }
 .sheetMasq {

@@ -327,7 +327,18 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
         >
           {masquerading ? <Icon icon={Eye} size={18} className={styles.masqIcon} /> : null}
           <span className={cn("sk-text-body-medium-medium", styles.phoneText)}>
-            {masquerading ? `As ${who}` : entering ? "View as: Specific learner…" : "View as: Staff"}
+            {/* DS (Nelson, 14 Dec 2026): the chosen view is underlined, the lead-in is not. */}
+            {masquerading ? (
+              <>
+                As <span className={styles.phoneValue}>{who}</span>
+              </>
+            ) : entering ? (
+              "View as: Specific learner…"
+            ) : (
+              <>
+                View as: <span className={styles.phoneValue}>Staff</span>
+              </>
+            )}
           </span>
           <Icon icon={ChevronDown} size={18} />
         </button>
@@ -363,7 +374,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
               {entering ? lookupPanel : null}
             </>
           )}
-          <Button tone="brand" hierarchy="secondary" size="md" rightIcon={ExternalLink} onClick={openStudio}>
+          <Button tone="brand" hierarchy="link-subtle" size="md" rightIcon={ExternalLink} onClick={openStudio} className={styles.sheetLink}>
             {studioLabel}
           </Button>
         </StaffSheet>
@@ -391,14 +402,15 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
         ) : (
           <>
             {/* DS groups (Nelson, 12 Dec 2026): View as + select 6 apart; the username field 8 after
-                them. No "View course in:" label (14 Dec 2026): the button already says where it opens. */}
+                them. No "View course in:" label (14 Dec 2026): the button already says where it opens.
+                Studio is a Link Button (Brand, Secondary = link-subtle) since 14 Dec 2026. */}
             <span className={styles.viewAs}>
               <span className={cn("sk-text-body-medium-regular", styles.label)}>View as</span>
               {viewAsSelect("staff-view-as", "View as")}
             </span>
             {entering ? userForm : null}
             <span className={styles.studio}>
-              <Button tone="brand" hierarchy="secondary" size="sm" rightIcon={ExternalLink} onClick={openStudio}>
+              <Button tone="brand" hierarchy="link-subtle" size="md" rightIcon={ExternalLink} onClick={openStudio}>
                 {studioLabel}
               </Button>
             </span>
