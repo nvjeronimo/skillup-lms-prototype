@@ -167,7 +167,7 @@
       "css": [
         "--color-bg-primary"
       ],
-      "files": 39,
+      "files": 40,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/primary-hover": {
@@ -181,7 +181,7 @@
       "css": [
         "--color-bg-primary-soft"
       ],
-      "files": 60,
+      "files": 59,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/strong": {
@@ -524,7 +524,7 @@
       "css": [
         "--color-icon-on-primary"
       ],
-      "files": 4,
+      "files": 5,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/icon/on-success": {
@@ -755,7 +755,7 @@
       "css": [
         "--color-text-on-primary"
       ],
-      "files": 20,
+      "files": 21,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/on-primary-hover": {
