@@ -195,7 +195,7 @@
       "css": [
         "--color-bg-subtle"
       ],
-      "files": 85,
+      "files": 86,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/success": {
@@ -538,7 +538,7 @@
       "css": [
         "--color-icon-primary"
       ],
-      "files": 39,
+      "files": 40,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/icon/subtle": {
