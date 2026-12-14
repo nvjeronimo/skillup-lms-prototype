@@ -1,4 +1,4 @@
-/* DS LMS / Staff Bar v2. Staff view: bg/primary-soft with a 4 px bg/inverse stripe and a Staff tag.
+/* DS LMS / Staff Bar v2. Staff view: bg/primary-soft with a 4 px bg/inverse stripe (no tag since 14 Dec 2026).
    Masquerading: bg/warning-soft with a border/warning stripe. 48 high, padding Layout/page-x. */
 .wrap {
   position: relative;
@@ -23,15 +23,6 @@
   background-color: var(--color-bg-warning-soft);
   border-left-color: var(--color-border-warning);
   color: var(--color-text-warning);
-}
-.tag {
-  flex-shrink: 0;
-  border-radius: var(--sk-radius-control);
-  padding: 2px 6px;
-  background-color: var(--color-bg-inverse);
-  color: var(--color-text-on-inverse);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .label {
   flex-shrink: 0;

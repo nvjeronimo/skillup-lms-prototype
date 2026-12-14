@@ -18,13 +18,14 @@ import { cn } from "@/lib/utils";
 import styles from "./StaffBar.module.css";
 
 /**
- * DS `LMS / Staff Bar` (SKO DS, LMS · Shared components): the Open edX staff bar
- * (masquerade + View in Studio), under the top bar of the platform pages and of the player.
+ * DS `LMS / MasqueradeWidget` (SKO DS, LMS · Shared components; was "LMS / Staff Bar"): the
+ * Open edX masquerade bar (frontend-base MasqueradeBar + MasqueradeWidget, "View this course as")
+ * plus View in Studio, under the top bar of the platform pages and of the player.
  * Only users with staff access on the course see it; in the prototype the "Staff access"
  * switch in the demo menu stands in for that role.
  *
  * v2 (Nelson, 12 Dec 2026), three changes:
- * - Staff view: a quiet 48 bar (bg/subtle, a bg/inverse stripe and a Staff tag), one row:
+ * - Staff view: a quiet 48 bar (bg/subtle, a bg/inverse stripe; no tag since 14 Dec 2026, as the bar also shows to beta testers and forum roles), one row:
  *   View as, then "Open unit in Studio" in the player or "Open course in Studio" elsewhere.
  * - Masquerading (a specific learner or Audit): the bar turns warning-soft and says who you are
  *   viewing as, with one "Change view" button (14 Dec 2026: Change and "Back to staff view" led to
@@ -167,11 +168,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
           aria-haspopup="dialog"
           className={cn(styles.bar, styles.phoneRow, masquerading ? styles.masq : styles.quiet)}
         >
-          {masquerading ? (
-            <Icon icon={Eye} size={18} className={styles.masqIcon} />
-          ) : (
-            <span className={cn("sk-text-label-small-semibold", styles.tag)}>Staff</span>
-          )}
+          {masquerading ? <Icon icon={Eye} size={18} className={styles.masqIcon} /> : null}
           <span className={cn("sk-text-body-medium-medium", styles.phoneText)}>
             {masquerading ? `As ${who}` : entering ? "View as: Specific student…" : "View as: Staff"}
           </span>
@@ -239,7 +236,6 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
             {/* DS groups (Nelson, 12 Dec 2026): Tag + View as + select 6 apart; the username field
                 8 after them; "View course in:" labels the Studio button while a student is picked. */}
             <span className={styles.viewAs}>
-              <span className={cn("sk-text-label-small-semibold", styles.tag)}>Staff</span>
               <span className={cn("sk-text-body-medium-regular", styles.label)}>View as</span>
               {viewAsSelect("staff-view-as", "View as")}
             </span>
