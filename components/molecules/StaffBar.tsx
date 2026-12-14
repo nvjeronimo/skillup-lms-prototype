@@ -27,7 +27,7 @@ import styles from "./StaffBar.module.css";
  * switch in the demo menu stands in for that role.
  *
  * v2 (Nelson, 12 Dec 2026), three changes:
- * - Staff view: a quiet 48 bar (bg/subtle, a bg/inverse stripe; no tag since 14 Dec 2026, as the bar also shows to beta testers and forum roles), one row:
+ * - Staff view: a 64 bar in Color=Brand (bg/primary, a bg/inverse stripe; no tag since 14 Dec 2026, as the bar also shows to beta testers and forum roles), one row:
  *   View as, then "Open unit in Studio" in the player or "Open course in Studio" elsewhere.
  * - Masquerading (a specific learner or Audit): the bar turns warning-soft and says who you are
  *   viewing as, with one "Stop viewing as" button (14 Dec 2026: Change and "Back to staff view" led to
@@ -338,7 +338,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
         />
         {isPhone ? null : lookupPanel}
       </span>
-      <Button type="submit" hierarchy="primary" size="sm" disabled={lookup === "searching"}>
+      <Button type="submit" hierarchy="primary" size="sm" disabled={lookup === "searching"} className={styles.viewBtn}>
         View
       </Button>
     </form>
@@ -365,9 +365,15 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
           <span className={cn("sk-text-body-medium-medium", styles.phoneText)}>
             {/* DS (Nelson, 14 Dec 2026): the chosen view is underlined, the lead-in is not. */}
             {masquerading ? (
-              <>
-                As <span className={styles.phoneValue}>{who}</span>
-              </>
+              staffView.as === "audit" ? (
+                <>
+                  As an <span className={styles.phoneValue}>audit learner</span>
+                </>
+              ) : (
+                <>
+                  As <span className={styles.phoneValue}>{who}</span>
+                </>
+              )
             ) : entering ? (
               "View as: Specific learner…"
             ) : (
@@ -450,7 +456,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
               {entering ? userForm : null}
             </span>
             <span className={styles.studio}>
-              <Button tone="brand" hierarchy="link-subtle" size="md" rightIcon={ExternalLink} onClick={openStudio}>
+              <Button tone="brand" hierarchy="link-subtle" size="md" rightIcon={ExternalLink} onClick={openStudio} className={styles.onBrandLink}>
                 {studioLabel}
               </Button>
             </span>

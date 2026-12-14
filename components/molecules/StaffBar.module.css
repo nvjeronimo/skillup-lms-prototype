@@ -1,6 +1,7 @@
-/* DS LMS / MasqueradeWidget. Staff view: bg/primary-soft with a 4 px bg/inverse stripe (no tag since
-   14 Dec 2026). Masquerading: bg/warning-soft with a border/warning stripe. Desktop: padding 8 ×
-   Layout/page-x, 20 between groups, 40 fields (56 high; 52 while masquerading). Phone row: 44, 4 × page-x. */
+/* DS LMS / MasqueradeWidget. Staff view: Color=Brand (bg/primary, 4 px bg/inverse stripe; default
+   since 14 Dec 2026). Masquerading: bg/warning-soft with a border/warning stripe. Desktop: padding
+   Spacing/lg (12) × Layout/page-x, 20 between groups, 40 fields (64 high; 60 while masquerading).
+   Phone row: 44, 4 × page-x. */
 .wrap {
   position: relative;
   z-index: 20;
@@ -18,12 +19,23 @@
   border-left: 4px solid transparent;
   text-align: left;
 }
-.desk { gap: 20px; padding-block: 8px; }
+.desk { gap: 20px; padding-block: 12px; }
 .viewGroup { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+/* Color=Brand, the DS default since 14 Dec 2026 (closest to Open edX): bg/primary, a bg/inverse
+   stripe, text and icons on-primary; the select and the field stay on bg/page. */
 .quiet {
-  background-color: var(--color-bg-primary-soft);
+  background-color: var(--color-bg-primary);
   border-left-color: var(--color-bg-inverse);
-  color: var(--color-text-default);
+  color: var(--color-text-on-primary);
+}
+.quiet .label { color: var(--color-text-on-primary); }
+/* View: Brand Primary with a bg/inverse fill, so it stands off the brand bar. */
+.quiet .viewBtn { background-color: var(--color-bg-inverse); color: var(--color-text-on-primary); }
+/* Studio: the Link Button in on-primary (label, underline, icon). */
+.quiet .onBrandLink,
+.quiet .onBrandLink:hover {
+  color: var(--color-text-on-primary);
+  border-color: var(--color-icon-on-primary);
 }
 .masq {
   background-color: var(--color-bg-warning-soft);
