@@ -79,6 +79,31 @@
   padding: 8px 12px;
   cursor: pointer;
 }
+/* The prototype's sample learners (empty field), as the course search's sample searches. */
+.samplesNote { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { text-transform: uppercase; color: var(--color-text-subtle); }
+.sample {
+  display: flex;
+  min-height: 44px;
+  width: 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+  border-radius: var(--sk-radius-control);
+  padding: 4px 12px;
+  text-align: left;
+  color: var(--color-text-default);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sample:hover { background-color: var(--color-bg-subtle); }
+}
+.sample > span { overflow-wrap: anywhere; }
+.sample > span:last-child { white-space: nowrap; }
+.sample:focus-visible { background-color: var(--color-bg-subtle); }
+@media (min-width: 768px) {
+  .sample { min-height: 36px; }
+}
 .optionActive { background-color: var(--color-bg-subtle); }
 .optionText { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
 .optionText > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -76,6 +76,15 @@ const suggestLearners = (value: string) => {
   if (v.length < 2) return [];
   return ROSTER.filter((l) => l.name.toLowerCase().includes(v) || l.username.includes(v) || l.email.includes(v)).slice(0, 5);
 };
+/**
+ * Prototype only, not in the design: with the field empty, what to type to see each outcome (as
+ * the course search lists its sample searches). In the product an empty field shows nothing.
+ */
+const SAMPLE_LOOKUPS = [
+  { value: "demo.learner", gives: "Enrolled · username" },
+  { value: "maya.ferreira@example.com", gives: "Enrolled · email" },
+  { value: "jane.doe", gives: "Not enrolled" },
+];
 /** How long the prototype's lookup takes, so "Searching…" is seen (Open edX: "Submitting"). */
 const LOOKUP_MS = 700;
 
@@ -89,7 +98,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   const [draft, setDraft] = React.useState("");
   // The lookup under the username field: idle, searching (after View), not found, or (beyond Open
   // edX only) the suggestions while typing.
-  const [lookup, setLookup] = React.useState<"idle" | "searching" | "notFound" | "suggest">("idle");
+  const [lookup, setLookup] = React.useState<"idle" | "samples" | "searching" | "notFound" | "suggest">("idle");
   const [missed, setMissed] = React.useState("");
   const [active, setActive] = React.useState(-1);
   const lookupTimer = React.useRef<number | undefined>(undefined);
@@ -146,10 +155,11 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   };
   // Open edX: View submits; the server finds the learner (then the course reloads as them) or
   // answers that nobody with that username or email is enrolled.
-  const submitUser = () => {
-    const value = draft.trim();
+  const submitUser = (typed?: string) => {
+    const value = (typed ?? draft).trim();
     if (!value) return;
-    if (active >= 0 && suggestions[active]) {
+    if (typed !== undefined) setDraft(typed);
+    if (typed === undefined && active >= 0 && suggestions[active]) {
       enterAs(suggestions[active]);
       return;
     }
@@ -186,12 +196,35 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
     </SelectField>
   );
 
-  const lookupOpen = lookup === "searching" || lookup === "notFound" || suggestions.length > 0 || (lookup === "suggest" && draft.trim().length >= 2);
+  const lookupOpen = (lookup === "samples" && !draft.trim()) || lookup === "searching" || lookup === "notFound" || suggestions.length > 0 || (lookup === "suggest" && draft.trim().length >= 2);
   // The panel under the field: a local composition after the course search popup (ICP
   // 9393:167574). On the phone it sits inline in the sheet, not floating.
   const lookupPanel = lookupOpen ? (
     <div className={cn(styles.lookup, isPhone ? styles.lookupInline : styles.lookupPopup)}>
-      {lookup === "searching" ? (
+      {lookup === "samples" ? (
+        <div data-prototype-note className={styles.samplesNote}>
+          <p className={cn("sk-text-label-small-medium", styles.eyebrow)}>Prototype note · sample learners</p>
+          <p className={cn("sk-text-body-small-regular", styles.lookupHint)}>
+            Open edX checks what you type against this course&apos;s enrollments. Type one of these and press View, or
+            select it:
+          </p>
+          <ul className={styles.options}>
+            {SAMPLE_LOOKUPS.map((sample) => (
+              <li key={sample.value}>
+                <button
+                  type="button"
+                  className={styles.sample}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => submitUser(sample.value)}
+                >
+                  <span className="sk-text-body-medium-semibold">{sample.value}</span>
+                  <span className={cn("sk-text-body-small-regular", styles.lookupHint)}>{sample.gives}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : lookup === "searching" ? (
         <p className={cn("sk-text-body-medium-medium", styles.lookupStatus)}>
           <Icon icon={Loader2} size={20} className={cn("sk-spin", styles.spinner)} aria-hidden="true" />
           Searching…
@@ -250,7 +283,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
       }}
       onBlur={(e) => {
         // Leaving the field and its panel closes the suggestions; a result (not found) stays.
-        if (lookup === "suggest" && !e.currentTarget.contains(e.relatedTarget as Node | null)) closeLookup();
+        if ((lookup === "suggest" || lookup === "samples") && !e.currentTarget.contains(e.relatedTarget as Node | null)) closeLookup();
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape" && lookup !== "idle") {
@@ -268,6 +301,9 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
           spellCheck={false}
           value={draft}
           placeholder="Username or email"
+          onFocus={() => {
+            if (!draft.trim() && lookup === "idle") setLookup("samples");
+          }}
           {...(edxOnly
             ? {}
             : {
@@ -281,7 +317,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
             setDraft(e.target.value);
             window.clearTimeout(lookupTimer.current);
             setActive(-1);
-            setLookup(edxOnly ? "idle" : "suggest");
+            setLookup(!e.target.value.trim() ? "samples" : edxOnly ? "idle" : "suggest");
           }}
           onKeyDown={(e) => {
             if (!suggestions.length) return;
