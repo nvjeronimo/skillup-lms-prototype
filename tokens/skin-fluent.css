@@ -307,10 +307,11 @@ html[data-skin="fluent"] [data-glance-title] {
    sidebar card's 8 − the list's 4 of padding). 12 between boxes (was 4; Nelson, 27 Oct 2026: more air
    between the boxes). */
 [data-skin="fluent"] [data-module-list] {
+  --sk-module-list-pad: var(--sk-space-xs);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 4px;
+  padding: var(--sk-module-list-pad);
   background-color: var(--color-bg-faint);
 }
 /* The sticky module header pulls up by this list's padding (globals.css). */

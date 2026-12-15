@@ -746,6 +746,8 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
                 // A video topic fills the card. Its text scrolls inside the panel; this box does not,
                 // or the like/dislike row would leave with it.
                 innerVideoScroll && styles.videoScroll,
+                // Place the content bar (inset 4, top +8). Not on a video or a package: see .scrollInset.
+                !innerVideoScroll && !coursePackage && styles.scrollInset,
               )}
               onScroll={(e) => {
                 if (innerVideoScroll) return;

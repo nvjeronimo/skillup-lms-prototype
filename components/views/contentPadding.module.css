@@ -13,9 +13,10 @@
 .pbDesktop { padding-bottom: 24px; }
 .pbTablet { padding-bottom: 20px; }
 .pbMobile { padding-bottom: 16px; }
-/* A full-width row inside the padded section bleeds out by the same amount. */
-.bleedDesktop { margin-left: -24px; margin-right: -24px; }
-.bleedTablet { margin-left: -20px; margin-right: -20px; }
-.bleedMobile { margin-left: -16px; margin-right: -16px; }
+/* A full-width row inside the padded section bleeds out by the same amount.
+   The right side stops Spacing/xs (4) short, so the transcript bar sits inside the list. */
+.bleedDesktop { margin-left: -24px; margin-right: calc(-24px + var(--sk-space-xs)); }
+.bleedTablet { margin-left: -20px; margin-right: calc(-20px + var(--sk-space-xs)); }
+.bleedMobile { margin-left: -16px; margin-right: calc(-16px + var(--sk-space-xs)); }
 /* The measure of a topic's content: 1200, centred, padding outside it (content-box). */
 .measure { margin-left: auto; margin-right: auto; box-sizing: content-box; max-width: 1200px; }
