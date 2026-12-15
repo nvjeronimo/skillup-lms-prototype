@@ -78,6 +78,12 @@
   border-radius: var(--sk-radius-card);
   padding: 12px;
 }
+/* Phone sheet: the space under the field is reserved for the Open edX not-found box at 375 with a
+   long email (4 lines, 176), so nothing moves when a result appears or goes. Only an address longer
+   than ~45 characters grows it. */
+.lookupSlot { min-height: 176px; display: flex; flex-direction: column; }
+.slotHint { padding: 4px 4px 0; }
+.lookupStale { opacity: 0.55; }
 .lookupStatus { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--color-text-muted); }
 .spinner { color: var(--color-icon-primary); }
 @media (prefers-reduced-motion: reduce) {
