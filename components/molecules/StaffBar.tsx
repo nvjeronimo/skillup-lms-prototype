@@ -101,6 +101,9 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   // edX only) the sample-learners note on an empty field and the suggestions while typing.
   const [lookup, setLookup] = React.useState<"idle" | "samples" | "searching" | "notFound" | "suggest">("idle");
   const [missed, setMissed] = React.useState("");
+  // Phone: a "not found" stays in its slot while the field is edited again, dimmed, until the next
+  // View, so the sheet does not close and reopen the space (Nelson, 15 Dec).
+  const [stale, setStale] = React.useState(false);
   const [active, setActive] = React.useState(-1);
   const lookupTimer = React.useRef<number | undefined>(undefined);
   React.useEffect(() => () => window.clearTimeout(lookupTimer.current), []);
@@ -135,6 +138,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   const closeLookup = () => {
     window.clearTimeout(lookupTimer.current);
     setLookup("idle");
+    setStale(false);
     setActive(-1);
   };
 
@@ -165,6 +169,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
       return;
     }
     window.clearTimeout(lookupTimer.current);
+    setStale(false);
     setLookup("searching");
     setActive(-1);
     setAnnounce("Searching…");
@@ -201,7 +206,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   // The panel under the field: a local composition after the course search popup (ICP
   // 9393:167574). On the phone it sits inline in the sheet, not floating.
   const lookupPanel = lookupOpen ? (
-    <div className={cn(styles.lookup, isPhone ? styles.lookupInline : styles.lookupPopup)}>
+    <div className={cn(styles.lookup, isPhone ? styles.lookupInline : styles.lookupPopup, stale && styles.lookupStale)}>
       {lookup === "samples" ? (
         <div data-prototype-note className={styles.samplesNote}>
           <p className={cn("sk-text-label-small-medium", styles.eyebrow)}>Prototype note · sample learners</p>
@@ -318,6 +323,10 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
             setDraft(e.target.value);
             window.clearTimeout(lookupTimer.current);
             setActive(-1);
+            if (isPhone && edxOnly && lookup === "notFound") {
+              setStale(true);
+              return;
+            }
             setLookup(edxOnly ? "idle" : !e.target.value.trim() ? "samples" : "suggest");
           }}
           onKeyDown={(e) => {
@@ -414,7 +423,18 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
                 {viewAsSelect("staff-view-as-sheet", "View as")}
               </label>
               {entering ? userForm : null}
-              {entering ? lookupPanel : null}
+              {entering ? (
+                // A slot of fixed minimum height under the field: the hint, then Searching… and the
+                // result take the same space, so the sheet (anchored to the bottom) never resizes and
+                // the field and View stay put.
+                <div className={styles.lookupSlot}>
+                  {lookupPanel ?? (
+                    <p className={cn("sk-text-body-small-regular", styles.lookupHint, styles.slotHint)}>
+                      Enter their username or email, then select View.
+                    </p>
+                  )}
+                </div>
+              ) : null}
             </>
           )}
           <Button tone="brand" hierarchy="link-subtle" size="md" rightIcon={ExternalLink} onClick={openStudio} className={styles.sheetLink}>
