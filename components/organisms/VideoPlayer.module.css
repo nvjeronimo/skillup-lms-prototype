@@ -256,8 +256,9 @@
   padding-inline: 24px;
 }
 
-/* Captions: one box, centred just above the action bar. The whole text shows and wraps to as
-   many lines as it needs (no ellipsis, no line limit). The box is as wide as its longest line,
+/* Captions: one box, centred just above the action bar. At most two lines on every player
+   (Nelson, 15 Dec 2026): a longer cue shows in blocks one after the other, never cut with "…",
+   and no block of one or two words (useCaptionBudget in VideoPlayer.tsx, lib/captions.ts). The box is as wide as its longest line,
    never wider (Nelson, 12 Dec 2026), and at most the video width minus 16px on each side
    (11 Dec 2026). CSS alone keeps a wrapped box as wide as the space it wrapped in, so the
    player measures the lines and sets the box width (useCaptionFit in VideoPlayer.tsx). */

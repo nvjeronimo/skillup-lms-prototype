@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { cn, secondsToTs } from "@/lib/utils";
-import { CAPTION_BLOCK_MAX_SMALL, captionAt } from "@/lib/captions";
+import { CAPTION_MAX_LINES, captionAt, captionBudget } from "@/lib/captions";
 import styles from "./VideoPlayer.module.css";
 import { MOTION_MS } from "@/lib/motion/tokens";
 import { useExitTransition, useFrozenWhileClosed } from "@/lib/useExitTransition";
@@ -289,20 +289,13 @@ export function VideoPlayer({
     size === "lg" ? lg : size === "sm" ? sm : size === "md" ? cn(sm, mdUp) : cn(sm, mdUp, lgUp);
   const pct = durationSeconds > 0 ? Math.min(100, (currentTime / durationSeconds) * 100) : 0;
   const audible = muted ? 0 : volume;
-  // Under 480px of player width a long cue is split into blocks shown one after the other, so the
-  // caption never grows past the top of a short player (Nelson, 11 Dec 2026). Wider players show
-  // each cue whole.
-  const [smallPlayer, setSmallPlayer] = React.useState(false);
-  React.useEffect(() => {
-    const el = wrapRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(([entry]) => setSmallPlayer(entry.contentRect.width < 480));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  // A caption shows at most two lines on every player (Nelson, 15 Dec 2026), so it never covers
+  // the video. The block size starts unlimited; when a block wraps to more lines, useCaptionBudget
+  // sets the size two lines hold and the cue shows in blocks, one after the other.
+  const [captionBudget, setCaptionBudget] = React.useState(Infinity);
   const caption = cues
     ? captionAt(cues, currentTime, {
-        maxChars: smallPlayer ? CAPTION_BLOCK_MAX_SMALL : Infinity,
+        maxChars: captionBudget,
         endSeconds: durationSeconds,
       })
     : null;
@@ -313,6 +306,7 @@ export function VideoPlayer({
   const shownCaption = useFrozenWhileClosed(caption, captionShown);
   const captionBoxRef = React.useRef<HTMLDivElement>(null);
   const captionLineRef = React.useRef<HTMLSpanElement>(null);
+  useCaptionBudget(captionLineRef, wrapRef, shownCaption, captionPresence.mounted, setCaptionBudget);
   useCaptionFit(captionBoxRef, captionLineRef, wrapRef, shownCaption, captionPresence.mounted);
 
   React.useEffect(() => {
@@ -773,6 +767,48 @@ function useCaptionFit(
     ro.observe(player);
     return () => ro.disconnect();
   }, [boxRef, lineRef, playerRef, text, mounted]);
+}
+
+/**
+ * Keeps the caption to CAPTION_MAX_LINES lines on every player (Nelson, 15 Dec 2026).
+ * After each caption renders, counts its wrapped lines; if there are more, sets the block size
+ * that two lines hold (captionBudget) before the browser paints, so a too-long block is never
+ * seen. A wider player starts again unlimited.
+ */
+function useCaptionBudget(
+  lineRef: React.RefObject<HTMLSpanElement | null>,
+  playerRef: React.RefObject<HTMLDivElement | null>,
+  text: string | null | undefined,
+  mounted: boolean,
+  setBudget: React.Dispatch<React.SetStateAction<number>>,
+) {
+  React.useLayoutEffect(() => {
+    const line = lineRef.current;
+    const player = playerRef.current;
+    if (!mounted || !line || !text || !player) return;
+    const rects = Array.from(line.getClientRects());
+    const lines = new Set(rects.map((r) => Math.round(r.top))).size;
+    if (lines <= CAPTION_MAX_LINES) return;
+    // The width a line can use (the box at its widest, less its padding) over the average width
+    // of a character of this caption: how many characters two lines hold.
+    const pad = line.parentElement ? horizontalPadding(line.parentElement) : 0;
+    const lineWidth = player.clientWidth - 32 - pad;
+    const charWidth = rects.reduce((sum, r) => sum + r.width, 0) / text.length;
+    const fit = captionBudget(lineWidth, charWidth);
+    setBudget((b) => (fit < b ? fit : Math.max(12, Math.floor(b * 0.9))));
+  }, [lineRef, playerRef, text, mounted, setBudget]);
+  React.useEffect(() => {
+    const player = playerRef.current;
+    if (!player || typeof ResizeObserver === "undefined") return;
+    let width = player.clientWidth;
+    const ro = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.width);
+      if (next > width) setBudget(Infinity);
+      width = next;
+    });
+    ro.observe(player);
+    return () => ro.disconnect();
+  }, [playerRef, setBudget]);
 }
 
 function horizontalPadding(el: Element) {
