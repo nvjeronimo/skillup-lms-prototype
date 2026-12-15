@@ -28,6 +28,7 @@ export function DownloadsTab({ topicId }: { topicId: string }) {
 
   return (
     <div className={styles.list}>
+      <div className={styles.filesFrame}>
       <div className={`sk-scroll ${styles.files}`}>
         {files.map((f) => (
           <FileItem
@@ -42,6 +43,7 @@ export function DownloadsTab({ topicId }: { topicId: string }) {
             }}
           />
         ))}
+      </div>
       </div>
 
       {/* Download all (ICP Phase 1). */}
