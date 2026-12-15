@@ -1,13 +1,26 @@
 import { tsToSeconds } from "@/lib/utils";
 import type { TranscriptLine } from "@/lib/types";
 
+/** Players narrower than this (px) are phone-size: their captions keep to CAPTION_MAX_LINES. */
+export const CAPTION_SMALL_PLAYER = 480;
+
 /**
- * Longest caption block on a player under 480px wide. There a block wraps at about 24 characters
- * a line (16/24 type, the video width minus 16px on each side), and five lines are what fits
- * between the action bar and the top of a 193–211px player. Measured 11 Dec 2026: 120 characters
- * leave 33px above the caption, 149 leave 9px, 182 are clipped by 15px.
+ * On a phone-size player a caption shows at most two lines (Nelson, 15 Dec 2026: it filled the
+ * video). Wider players show each cue whole. A cue that wraps to more is split into blocks shown one after the other
+ * (splitCaption). The player measures the wrapped lines and lowers the block size until a block
+ * fits (useCaptionBudget in VideoPlayer.tsx), so the limit follows the real width and type.
  */
-export const CAPTION_BLOCK_MAX_SMALL = 120;
+export const CAPTION_MAX_LINES = 2;
+
+/**
+ * The block size, in characters, that fits CAPTION_MAX_LINES lines: the width a line can use
+ * divided by the caption's average character width, times the lines, less 15% for the words that
+ * do not fill a line. Never under 12, so one long word still shows (it wraps with overflow-wrap).
+ */
+export function captionBudget(lineWidth: number, charWidth: number): number {
+  if (!(lineWidth > 0) || !(charWidth > 0)) return Infinity;
+  return Math.max(12, Math.floor((lineWidth / charWidth) * CAPTION_MAX_LINES * 0.85));
+}
 
 /** Where a block may end, in order of preference: after a sentence, then after a comma or a clause. */
 const SENTENCE_END = /(?<=[.!?…])\s+/;

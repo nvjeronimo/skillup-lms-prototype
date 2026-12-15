@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionAt, CAPTION_BLOCK_MAX_SMALL, splitCaption } from "./captions";
+import { captionAt, captionBudget, splitCaption } from "./captions";
 
 const LONG =
   "Long-form content, such as an article, a guide or a newsletter, is where an assistant saves the most time and where it can go wrong for the longest.";
@@ -36,7 +36,7 @@ describe("captionAt", () => {
       { ts: "0:00", text: TWO_SENTENCES },
       { ts: "0:30", text: "Next" },
     ];
-    const opts = { maxChars: CAPTION_BLOCK_MAX_SMALL };
+    const opts = { maxChars: 120 };
     const first = captionAt(cues, 1, opts);
     const last = captionAt(cues, 29, opts);
     expect(first).not.toBe(last);
@@ -66,5 +66,17 @@ describe("splitCaption", () => {
 
   it("never adds an ellipsis", () => {
     expect(splitCaption(LONG, 40).some((b) => b.includes("…"))).toBe(false);
+  });
+});
+
+describe("captionBudget", () => {
+  it("fits two lines of a 293px line at 8.5px a character", () => {
+    expect(captionBudget(293, 8.5)).toBe(58);
+  });
+  it("never goes under 12 characters", () => {
+    expect(captionBudget(40, 10)).toBe(12);
+  });
+  it("is unlimited before anything is measured", () => {
+    expect(captionBudget(0, 8)).toBe(Infinity);
   });
 });
