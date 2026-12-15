@@ -59,3 +59,18 @@ jobs:
         run: pnpm build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+
+      # Load the built app in Chrome (scripts/smoke-preview.mjs). The build passing is not
+      # enough: on 10 Dec 2026 it passed while every production page was blank (PR 511).
+      # playwright-core is installed outside the project so the lockfile does not change;
+      # it drives the Chrome already on the runner.
+      - name: Smoke test (vite preview)
+        run: |
+          pnpm exec vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8.0.3 --timeout 60000 http://localhost:4173
+          mkdir -p "$RUNNER_TEMP/smoke"
+          cp scripts/smoke-preview.mjs "$RUNNER_TEMP/smoke/"
+          cd "$RUNNER_TEMP/smoke"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright-core@1.65.2
+          BASE_URL=http://localhost:4173 node smoke-preview.mjs

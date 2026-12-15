@@ -491,7 +491,7 @@ export function Sidebar({
           <span className={`sk-text-label-small-semibold ${styles.subtle}`}>Overall progress</span>
           <span
             className={cn(
-              "sk-text-body-small-semibold",
+              "sk-text-body-small-medium",
               overallPct >= 100 ? styles.success : styles.ink,
             )}
           >
@@ -504,6 +504,8 @@ export function Sidebar({
         <ProgressRing pct={overallPct} />
       </div>
 
+      {/* The frame keeps the faint ground in the bar's inset. The bar is the list's native bar. */}
+      <div className={styles.listFrame}>
       <div
         ref={scrollRef}
         onScroll={(e) => {
@@ -560,6 +562,7 @@ export function Sidebar({
             </section>
           );
         })}
+      </div>
       </div>
     </nav>
   );

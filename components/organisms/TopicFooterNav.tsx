@@ -38,7 +38,7 @@ export interface TopicFooterNavProps {
  * - Mobile <768: same padding; the topic title is hidden (the paginator stays) and
  *   milestone captions are hidden. The side columns hug their buttons (8px gap) and
  *   a milestone label may wrap to two lines. Previous is an icon-only arrow-left
- *   button (Figma `3985:61038`, Reading `5685:175603`; Nelson's SKO match review,
+ *   button (Figma `9187:921`, Reading `5685:175603`; Nelson's SKO match review,
  *   28 Oct 2026), named "Previous" for assistive tech.
  *   Mobile standard (Nelson, 9 Dec 2026): Previous icon-only, Next text + arrow,
  *   counter only. The sm control is 36px in the DS; larger touch targets are on by

@@ -1,0 +1,222 @@
+/* DS LMS / MasqueradeWidget. Staff view: Color=Brand (bg/primary, 4 px bg/inverse stripe; default
+   since 14 Dec 2026). Masquerading: bg/warning-soft with a border/warning stripe. Desktop: padding
+   Spacing/lg (12) × Layout/page-x, 20 between groups, 40 fields (64 high; 60 while masquerading).
+   Phone row: 44, 4 × page-x. */
+.wrap {
+  position: relative;
+  z-index: 20;
+}
+/* While the lookup panel is open it hangs over the page: the player's sticky video band is also
+   z 20 and comes later, so the bar steps one above it for that time only. */
+.wrapRaised { z-index: 21; }
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  width: 100%;
+  padding: 4px var(--sk-layout-page-x);
+  border-left: 4px solid transparent;
+  text-align: left;
+}
+.desk { gap: 20px; padding-block: 12px; }
+.viewGroup { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+/* Color=Brand, the DS default since 14 Dec 2026 (closest to Open edX): bg/primary, a bg/inverse
+   stripe, text and icons on-primary; the select and the field stay on bg/page. */
+.quiet {
+  background-color: var(--color-bg-primary);
+  border-left-color: var(--color-bg-inverse);
+  color: var(--color-text-on-primary);
+}
+.quiet .label { color: var(--color-text-on-primary); }
+/* View: Brand Primary with a bg/inverse fill, so it stands off the brand bar. */
+.quiet .viewBtn { background-color: var(--color-bg-inverse); color: var(--color-text-on-primary); }
+/* Studio: the Link Button in on-primary (label, underline, icon). */
+.quiet .onBrandLink,
+.quiet .onBrandLink:hover {
+  color: var(--color-text-on-primary);
+  border-color: var(--color-icon-on-primary);
+}
+.masq {
+  background-color: var(--color-bg-warning-soft);
+  border-left-color: var(--color-border-warning);
+  color: var(--color-text-warning);
+}
+.label {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.masq .label { color: var(--color-text-warning); }
+.masqIcon { flex-shrink: 0; color: var(--color-icon-warning); }
+.masqText { min-width: 0; }
+/* Eye + sentence, 6 apart; the exit button sits at the far end. */
+.masqLine { display: flex; min-width: 0; flex: 1 1 0%; align-items: center; gap: 6px; }
+.control { width: 200px; flex-shrink: 0; }
+.userForm { display: flex; align-items: center; gap: 6px; }
+.userField { position: relative; display: flex; }
+
+/* The lookup panel under the username field: a local composition after the course search popup
+   (CourseSearch .popup; ICP 9393:167574), left-aligned to the field, 8 under it. */
+.lookup { display: flex; flex-direction: column; gap: 8px; color: var(--color-text-default); }
+.lookupPopup {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 30;
+  margin-top: 8px;
+  width: 400px;
+  max-width: calc(100vw - 48px);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--sk-radius-card);
+  background-color: var(--color-bg-page);
+  padding: 12px;
+  box-shadow: 0 0 #0000, 0 0 #0000, 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+.lookupInline {
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--sk-radius-card);
+  padding: 12px;
+}
+/* Phone sheet: the space under the field is reserved for the Open edX not-found box at 375 with a
+   long email (4 lines, 176), so nothing moves when a result appears or goes. Only an address longer
+   than ~45 characters grows it. */
+.lookupSlot { min-height: 176px; display: flex; flex-direction: column; }
+.slotHint { padding: 4px 4px 0; }
+.lookupStale { opacity: 0.55; }
+.lookupStatus { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--color-text-muted); }
+.spinner { color: var(--color-icon-primary); }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+.lookupEmpty { display: flex; flex-direction: column; gap: 4px; padding: 4px; }
+.lookupHint { color: var(--color-text-muted); }
+.options { display: flex; flex-direction: column; gap: 2px; }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border-radius: var(--sk-radius-control);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+/* The prototype's sample learners (empty field), as the course search's sample searches. */
+.samplesNote { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { text-transform: uppercase; color: var(--color-text-subtle); }
+.sample {
+  display: flex;
+  min-height: 44px;
+  width: 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+  border-radius: var(--sk-radius-control);
+  padding: 4px 12px;
+  text-align: left;
+  color: var(--color-text-default);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sample:hover { background-color: var(--color-bg-subtle); }
+}
+.sample > span { overflow-wrap: anywhere; }
+.sample > span:last-child { white-space: nowrap; }
+.sample:focus-visible { background-color: var(--color-bg-subtle); }
+@media (min-width: 768px) {
+  .sample { min-height: 36px; }
+}
+.optionActive { background-color: var(--color-bg-subtle); }
+.optionText { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
+.optionText > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Skins: the same surface rules the course search popup takes (CourseSearch.module.css). */
+:global([data-direction="studio"]) .lookupPopup {
+  padding: 23px;
+  border-radius: 44px;
+  border-color: transparent;
+  box-shadow: var(--sk-shadow-studio);
+}
+:global([data-skin="harbor"]) .lookupPopup,
+:global([data-skin="fluent"]) .lookupPopup {
+  border-color: transparent;
+  box-shadow: var(--sk-shadow-card);
+}
+.field {
+  min-height: 40px;
+  width: 100%;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--sk-radius-control);
+  padding: 8px 12px;
+  background-color: var(--color-bg-page);
+  color: var(--color-text-default);
+}
+.select { padding-right: 42px; }
+.input { width: 240px; }
+.input::placeholder { color: var(--color-text-placeholder); }
+.field:focus-visible { border-color: var(--color-border-primary); }
+
+/* Tablet: the masquerade sentence may wrap; controls keep their row. */
+@media (max-width: 1023.98px) {
+  .desk { flex-wrap: wrap; row-gap: 8px; }
+  .input { width: 180px; }
+  .control { width: 180px; }
+}
+.viewAs { display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
+.studio { display: flex; flex-shrink: 0; align-items: center; gap: 8px; margin-left: auto; }
+
+/* Phone: one tappable line that opens the sheet. */
+.phoneRow { min-height: 44px; cursor: pointer; }
+.phoneValue { text-decoration-line: underline; text-underline-offset: 2px; }
+.phoneText { min-width: 0; flex: 1 1 0%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sheetRoot { position: fixed; inset: 0; z-index: 60; }
+.sheetClosed { pointer-events: none; }
+.sheetBackdrop { position: absolute; inset: 0; }
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--sk-radius-card) var(--sk-radius-card) 0 0;
+  background-color: var(--color-bg-page);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  touch-action: none;
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 8px;
+}
+.sheetTitle { color: var(--color-text-default); }
+.sheetClose {
+  display: inline-flex;
+  height: 44px;
+  width: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sk-radius-control);
+  color: var(--color-icon-default);
+}
+.sheetBody { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 24px; }
+.sheetBody .control, .sheetBody .input { width: 100%; }
+.sheetBody .userField { flex: 1 1 0%; }
+.sheetBody .userForm { align-items: stretch; }
+/* The Link Button sits centred in the sheet, as in the DS; its 44 hit band comes from "larger
+   targets" (globals.css), like every Link Button. */
+.sheetBody .sheetLink { align-self: center; margin-block: 8px; }
+.sheetField { display: flex; flex-direction: column; gap: 6px; }
+.sheetLabel { color: var(--color-text-default); }
+.sheetMasq {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-left: 4px solid var(--color-border-warning);
+  background-color: var(--color-bg-warning-soft);
+  color: var(--color-text-warning);
+  padding: 12px;
+}

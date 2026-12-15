@@ -17,34 +17,20 @@ export default defineConfig({
   server: { port: 3000 },
   preview: { port: 3000 },
   build: {
+    // The learner-data chunk is ~1.1 MB (336 kB gzip) and stays one file, see below.
+    chunkSizeWarningLimit: 1300,
     rolldownOptions: {
       output: {
         // Route chunks are split by the lazy imports in src/routes.tsx. The course corpus
-        // (lib/courses, lib/content, lib/data) is shared by several of those routes and landed
-        // in one ~1 MB chunk; cap that group so no file crosses Vite's 500 kB warning.
+        // (lib/courses, lib/content, lib/data) is shared by several of those routes and goes in
+        // one chunk. Do not cap it with maxSize: the split chunks import each other in a cycle,
+        // and a module that reads another at load time gets undefined. On 10 Dec 2026 that left
+        // every production page blank ("reading 'course'" in lib/courses/sample-page.ts).
         codeSplitting: {
           groups: [
             {
-              // Own chunks, ahead of learner-data. lib/data.ts imports the outline, the sample
-              // clock and then the course registry. Every course page pulls in
-              // lib/courses/sample-page.ts, which reads `outline.course` and calls
-              // `thisWeekLabel()` while that registry is still initializing (PR #501).
-              // Inlining those modules into the data chunk leaves the bindings unset, and topic
-              // routes throw "reading 'course'" or "is not a function". A chunk with no imports
-              // of its own finishes before either read.
-              name: "course-outline",
-              test: /[\\/]data-model\.json$/,
-              priority: 20,
-            },
-            {
-              name: "sample-clock",
-              test: /[\\/]lib[\\/](sample-time\.ts|platform[\\/]shift-dates\.ts)$/,
-              priority: 20,
-            },
-            {
               name: "learner-data",
-              test: /[\\/]lib[\\/](courses[\\/]|content\.ts|data\.ts)/,
-              maxSize: 240 * 1024,
+              test: /[\\/]lib[\\/](courses[\\/]|content\.ts|data\.ts|data-model\.json)/,
               priority: 10,
             },
           ],

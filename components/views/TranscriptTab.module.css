@@ -21,6 +21,22 @@
   padding-right: 20px;
   color: var(--color-text-default);
 }
+/* Desktop and tablet: SemiBold 13/18. Label is text-default, the value is text-muted.
+   Phone keeps body-medium, which the type ramp raises to 16/24. */
+@media (min-width: 768px) {
+  .controls .language {
+    font-weight: 600;
+    font-size: calc(var(--sk-type-size-text-xs) * var(--sk-font-scale, 1));
+    line-height: calc(var(--sk-type-line-height-text-xs) * var(--sk-font-scale, 1));
+    color: var(--color-text-default);
+  }
+  .language .select {
+    font-weight: 600;
+    font-size: calc(var(--sk-type-size-text-xs) * var(--sk-font-scale, 1));
+    line-height: calc(var(--sk-type-line-height-text-xs) * var(--sk-font-scale, 1));
+    color: var(--color-text-muted);
+  }
+}
 .selectChevron {
   pointer-events: none;
   position: absolute;
@@ -54,7 +70,20 @@
 .addNoteLabel { padding-left: 2px; padding-right: 2px; }
 
 .linesFrame { position: relative; display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
-.lines { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; overflow-y: auto; padding-top: 8px; padding-bottom: 8px; }
+/* The bar is this list's native bar. Spacing/xs (4) on the top and bottom insets it inside
+   the list frame; the padding gives that same 4 back, so the lines stay put. The right inset
+   is the bleed's margin (content padding, minus Spacing/xs). */
+.lines {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  overflow-y: auto;
+  margin-top: var(--sk-space-xs);
+  margin-bottom: var(--sk-space-xs);
+  padding-top: var(--sk-space-xs);
+  padding-bottom: var(--sk-space-xs);
+}
 .syncPill { position: absolute; left: 0; right: 0; bottom: 16px; z-index: 10; display: flex; justify-content: center; }
 .syncPillClosed { pointer-events: none; }
 

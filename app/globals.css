@@ -95,7 +95,9 @@ button {
 /* Thin scrollbar for scroll regions — DS Vertical Scroll: 6px wide
    (Scrollbar/width), radius 3 (Scrollbar/radius), no visible track, thumb in
    border/default: thumb colour pending DS rebind (FND-18).
-   atoms/VerticalScroll mirrors this. */
+   The bar is this region's native bar, so where it sits is the region's own
+   edges (sidebar list, content scroll, transcript and downloads). This rule
+   does not place it. atoms/VerticalScroll mirrors the thumb. */
 .sk-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-default) transparent;
@@ -1227,7 +1229,9 @@ button {
 }
 
 /* Alvos de toque maiores — mín. 44×44 em controlos (WCAG 2.5.8). Não aplica a
-   <a> inline para não partir o fluxo de texto. */
+   <a> inline para não partir o fluxo de texto. Topic tabs are links, so this
+   floor does not reach them; ContentTabs sets min-height: 44px under the same
+   attribute. getComputedStyle reports the initial auto as 0px. */
 [data-large-targets] button,
 [data-large-targets] [role="button"],
 [data-large-targets] [role="radio"],
@@ -1528,10 +1532,11 @@ button {
    Inside a box the module header has no hairline and no grey band. Studio, Harbor and Fluent set
    their own radius (and Fluent its padding) in their skin files. */
 [data-module-list] {
+  --sk-module-list-pad: var(--sk-space-md);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 8px;
+  padding: var(--sk-module-list-pad);
   background-color: var(--color-bg-faint);
 }
 [data-module-box] {

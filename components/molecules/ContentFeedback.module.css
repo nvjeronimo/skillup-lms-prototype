@@ -76,8 +76,19 @@
   }
 }
 .licence {
+  position: relative;
   flex-shrink: 0;
   color: var(--color-text-primary);
+}
+/* Phone: the text stays 18 tall; the band is the target (at least 24) and does not move the line. */
+:global([data-large-targets]) .licence::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 24px;
+  transform: translateY(-50%);
 }
 .action {
   flex-shrink: 0;

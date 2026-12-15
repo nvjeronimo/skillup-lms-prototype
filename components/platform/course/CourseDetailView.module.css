@@ -59,6 +59,13 @@
   }
   .search { display: block; }
 }
+/* No tablet frame exists for this row. Between 768 and 1023 the 320 search
+   clips the last tab, so the search drops to its own row. 1024+ stays one row. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .tabRow { flex-wrap: wrap; }
+  .tabs { flex: 1 1 100%; }
+  .search { width: 100%; }
+}
 @media (min-width: 1024px) {
   .tabRow { column-gap: 24px; row-gap: 24px; }
 }

@@ -50,13 +50,14 @@ export function TopicHeader({
         <TopicTypeBadge type={type} label={typeLabel} className={styles.badge} />
         {/* Duration is optional; with none, render nothing rather than a stray
             "approx." or a dash placeholder. Separator and Duration are two
-            body-medium/Medium layers in text/subtle, as in the DS meta-row. */}
+            body-small/Medium layers in text/subtle, the type label's size (Nelson, 15 Dec 2026:
+            the duration steps down to follow the type label). */}
         {showDuration && duration ? (
           <span data-invented={durationInvented} className={styles.durationGroup}>
-            <span aria-hidden className={`sk-text-body-medium-medium ${styles.separator}`}>
+            <span aria-hidden className={`sk-text-body-small-medium ${styles.separator}`}>
               ·
             </span>
-            <span title={durationLabel} className={`sk-text-body-medium-medium ${styles.duration}`}>
+            <span title={durationLabel} className={`sk-text-body-small-medium ${styles.duration}`}>
               {durationLabel}
             </span>
           </span>

@@ -21,8 +21,9 @@
   border-radius: var(--sk-radius-control);
   padding: 8px;
 }
-/* Larger touch targets keep the 32 square and extend the hit area to 44 high (8 above, 4
-   below) and 1px each side, half the 2px gap. */
+/* Larger touch targets keep the 32 square. The row's 2px gap leaves 1px each side, so a
+   44-wide band would overlap the next control. Vertically the band covers a 44 box
+   centred on the button (6 past the 32). */
 [data-large-targets] .action {
   min-height: 32px;
   min-width: 32px;
@@ -32,8 +33,8 @@
   position: absolute;
   left: -1px;
   right: -1px;
-  bottom: -4px;
-  top: -8px;
+  bottom: -6px;
+  top: -6px;
 }
 /* Speed and CC: 4 of side padding lets "CC" and "1×" fit in the 32 minimum. */
 .actionLabelKind {
@@ -174,6 +175,13 @@
   width: 100%;
   object-fit: contain;
 }
+.artwork {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .poster {
   position: relative;
   height: 100%;
@@ -249,7 +257,12 @@
   padding-inline: 24px;
 }
 
-/* Captions: centred with auto margins, just above the action bar. */
+/* Captions: one box, centred just above the action bar. At most two lines on every player
+   (Nelson, 15 Dec 2026): a longer cue shows in blocks one after the other, never cut with "…",
+   and no block of one or two words (useCaptionBudget in VideoPlayer.tsx, lib/captions.ts). The box is as wide as its longest line,
+   never wider (Nelson, 12 Dec 2026), and at most the video width minus 16px on each side
+   (11 Dec 2026). CSS alone keeps a wrapped box as wide as the space it wrapped in, so the
+   player measures the lines and sets the box width (useCaptionFit in VideoPlayer.tsx). */
 .caption {
   pointer-events: none;
   position: absolute;
@@ -257,8 +270,7 @@
   z-index: 10;
   margin-inline: auto;
   width: fit-content;
-  max-width: 94%;
-  overflow: hidden;
+  max-width: calc(100% - 32px);
   border-radius: var(--sk-radius-control);
   background-color: var(--color-bg-overlay);
   text-align: center;
@@ -271,8 +283,13 @@
 }
 .captionText {
   display: block;
+  overflow-wrap: anywhere;
   padding: 4px 12px;
   color: var(--color-text-on-media);
+}
+/* The measured part: inline, so each wrapped line reports its own width. */
+.captionLine {
+  display: inline;
 }
 
 /* ── DS _Video actions bar. Spacing/3xl is mode-aware: 16 phone, 20 tablet, 24 desktop. ── */

@@ -15,7 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { Icon } from "@/lib/icons";
-import { cn, secondsToTs, tsToSeconds } from "@/lib/utils";
+import { cn, secondsToTs } from "@/lib/utils";
+import { CAPTION_MAX_LINES, captionAt, captionBudget } from "@/lib/captions";
 import styles from "./VideoPlayer.module.css";
 import { MOTION_MS } from "@/lib/motion/tokens";
 import { useExitTransition, useFrozenWhileClosed } from "@/lib/useExitTransition";
@@ -42,6 +43,11 @@ export interface VideoPlayerProps {
    * brand colour.
    */
   poster?: string;
+  /**
+   * Artwork that stays in the frame for the whole playback, over the flat brand colour: the DS
+   * `Podcast-Player` (20328:3337) is this player with the episode artwork in place of a picture.
+   */
+  artwork?: React.ReactNode;
   /** Total duration in seconds (for the placeholder scrubber). */
   durationSeconds?: number;
   /**
@@ -107,21 +113,6 @@ const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const SKIP_SECONDS = 10;
 /** DS timestamps are two-digit minutes ("00:00", "08:24"). */
 const clock = (seconds: number) => secondsToTs(seconds).padStart(5, "0");
-/** A caption is one short line: a longer transcript line is cut at a word and ends with "…". */
-const CAPTION_MAX = 72;
-
-/** The cue for the current time: the last line that has started, or the first one. */
-function captionAt(cues: Pick<TranscriptLine, "ts" | "text">[], seconds: number): string | null {
-  if (cues.length === 0) return null;
-  let line = cues[0];
-  for (const cue of cues) {
-    if (tsToSeconds(cue.ts) <= seconds) line = cue;
-  }
-  if (line.text.length <= CAPTION_MAX) return line.text;
-  const cut = line.text.lastIndexOf(" ", CAPTION_MAX);
-  return `${line.text.slice(0, cut > 0 ? cut : CAPTION_MAX).replace(/[,;:]$/, "")}…`;
-}
-
 /** Translucent surfaces are tokens that carry their own alpha (bg/overlay-soft, bg/on-media-soft, bg/overlay): no color-mix, no layer opacity. */
 
 /**
@@ -248,6 +239,7 @@ function ActionButton({
 export function VideoPlayer({
   src,
   poster,
+  artwork,
   durationSeconds = 200,
   currentTime: controlledTime = 0,
   seekKey,
@@ -297,12 +289,25 @@ export function VideoPlayer({
     size === "lg" ? lg : size === "sm" ? sm : size === "md" ? cn(sm, mdUp) : cn(sm, mdUp, lgUp);
   const pct = durationSeconds > 0 ? Math.min(100, (currentTime / durationSeconds) * 100) : 0;
   const audible = muted ? 0 : volume;
-  const caption = cues ? captionAt(cues, currentTime) : null;
+  // A caption shows at most two lines on every player (Nelson, 15 Dec 2026), so it never covers
+  // the video. The block size starts unlimited; when a block wraps to more lines, useCaptionBudget
+  // sets the size two lines hold and the cue shows in blocks, one after the other.
+  const [captionBudget, setCaptionBudget] = React.useState(Infinity);
+  const caption = cues
+    ? captionAt(cues, currentTime, {
+        maxChars: captionBudget,
+        endSeconds: durationSeconds,
+      })
+    : null;
   // The caption overlay fades in when CC turns on (short3) and out when it turns off (short2),
   // keeping its last line while it goes. The line itself is content: a new line swaps in place.
   const captionShown = Boolean(captions && caption && state === "ready");
   const captionPresence = useExitTransition(captionShown, MOTION_MS.short2);
   const shownCaption = useFrozenWhileClosed(caption, captionShown);
+  const captionBoxRef = React.useRef<HTMLDivElement>(null);
+  const captionLineRef = React.useRef<HTMLSpanElement>(null);
+  useCaptionBudget(captionLineRef, wrapRef, shownCaption, captionPresence.mounted, setCaptionBudget);
+  useCaptionFit(captionBoxRef, captionLineRef, wrapRef, shownCaption, captionPresence.mounted);
 
   React.useEffect(() => {
     function onChange() {
@@ -461,6 +466,7 @@ export function VideoPlayer({
         {poster && !started && state !== "unavailable" ? (
           <img src={poster} alt="" className={styles.poster} />
         ) : null}
+        {artwork ? <div className={styles.artwork}>{artwork}</div> : null}
       </div>
 
       {state === "ready" ? (
@@ -476,7 +482,8 @@ export function VideoPlayer({
         >
           {!playing ? (
             <>
-              <span className={styles.scrim} aria-hidden />
+              {/* No scrim over artwork: the DS Podcast-Player keeps it bright while paused. */}
+              {artwork ? null : <span className={styles.scrim} aria-hidden />}
               <span className={styles.bigPlay}>
                 <Icon icon={Play} size={20} className={SOLID} />
               </span>
@@ -537,6 +544,7 @@ export function VideoPlayer({
 
       {captionPresence.mounted ? (
         <div
+          ref={captionBoxRef}
           data-state={captionPresence.state}
           onAnimationEnd={captionPresence.onAnimationEnd}
           aria-hidden={captionPresence.state === "closed" || undefined}
@@ -551,10 +559,12 @@ export function VideoPlayer({
             pick(styles.captionSm, styles.captionLg, styles.captionMdUp),
           )}
         >
-          {/* One bg/overlay layer, on the wrapper. At 70% (12 Oct 2026) it keeps white text at
-              6.56:1 over a white frame; at 50% it took two layers to stay above 4.5:1. */}
+          {/* One bg/overlay layer, on the box. At 70% (12 Oct 2026) it keeps white text at
+              6.56:1 over a white frame. */}
           <span className={`sk-text-body-medium-medium ${styles.captionText}`}>
-            {shownCaption}
+            <span ref={captionLineRef} className={styles.captionLine}>
+              {shownCaption}
+            </span>
           </span>
         </div>
       ) : null}
@@ -722,4 +732,86 @@ export function VideoPlayer({
       </div>
     </div>
   );
+}
+
+/**
+ * The caption box hugs its longest line (Nelson, 12 Dec 2026). A wrapped block keeps the width of
+ * the space it wrapped in, so: let the box take its natural width (up to the CSS max), measure
+ * each wrapped line, then set the box to the longest line plus the text padding. The lines keep
+ * the same breaks, since each fits that width. Runs again when the text or the player size
+ * changes.
+ */
+function useCaptionFit(
+  boxRef: React.RefObject<HTMLDivElement | null>,
+  lineRef: React.RefObject<HTMLSpanElement | null>,
+  playerRef: React.RefObject<HTMLDivElement | null>,
+  text: string | null | undefined,
+  mounted: boolean,
+) {
+  React.useLayoutEffect(() => {
+    const box = boxRef.current;
+    const line = lineRef.current;
+    if (!mounted || !box || !line) return;
+    const fit = () => {
+      box.style.width = "";
+      const rects = Array.from(line.getClientRects());
+      if (rects.length < 2) return; // one line: fit-content already hugs it
+      const longest = Math.max(...rects.map((r) => r.width));
+      const pad = box.offsetWidth - box.clientWidth + (box.firstElementChild ? horizontalPadding(box.firstElementChild) : 0);
+      box.style.width = `${Math.ceil(longest + pad) + 1}px`; // +1: no re-wrap from subpixel rounding
+    };
+    fit();
+    const player = playerRef.current;
+    if (!player || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(player);
+    return () => ro.disconnect();
+  }, [boxRef, lineRef, playerRef, text, mounted]);
+}
+
+/**
+ * Keeps the caption to CAPTION_MAX_LINES lines on every player (Nelson, 15 Dec 2026).
+ * After each caption renders, counts its wrapped lines; if there are more, sets the block size
+ * that two lines hold (captionBudget) before the browser paints, so a too-long block is never
+ * seen. A wider player starts again unlimited.
+ */
+function useCaptionBudget(
+  lineRef: React.RefObject<HTMLSpanElement | null>,
+  playerRef: React.RefObject<HTMLDivElement | null>,
+  text: string | null | undefined,
+  mounted: boolean,
+  setBudget: React.Dispatch<React.SetStateAction<number>>,
+) {
+  React.useLayoutEffect(() => {
+    const line = lineRef.current;
+    const player = playerRef.current;
+    if (!mounted || !line || !text || !player) return;
+    const rects = Array.from(line.getClientRects());
+    const lines = new Set(rects.map((r) => Math.round(r.top))).size;
+    if (lines <= CAPTION_MAX_LINES) return;
+    // The width a line can use (the box at its widest, less its padding) over the average width
+    // of a character of this caption: how many characters two lines hold.
+    const pad = line.parentElement ? horizontalPadding(line.parentElement) : 0;
+    const lineWidth = player.clientWidth - 32 - pad;
+    const charWidth = rects.reduce((sum, r) => sum + r.width, 0) / text.length;
+    const fit = captionBudget(lineWidth, charWidth);
+    setBudget((b) => (fit < b ? fit : Math.max(12, Math.floor(b * 0.9))));
+  }, [lineRef, playerRef, text, mounted, setBudget]);
+  React.useEffect(() => {
+    const player = playerRef.current;
+    if (!player || typeof ResizeObserver === "undefined") return;
+    let width = player.clientWidth;
+    const ro = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.width);
+      if (next > width) setBudget(Infinity);
+      width = next;
+    });
+    ro.observe(player);
+    return () => ro.disconnect();
+  }, [playerRef, setBudget]);
+}
+
+function horizontalPadding(el: Element) {
+  const cs = getComputedStyle(el);
+  return parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
 }

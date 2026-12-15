@@ -1,6 +1,7 @@
 import * as React from "react";
 import { usePathname } from "@/lib/router";
 import { PlatformTopbar } from "./PlatformTopbar";
+import { StaffBar } from "@/components/molecules/StaffBar";
 import { PlatformTabBar } from "./PlatformTabBar";
 import { PlatformFooter } from "./PlatformFooter";
 import { useBreakpoint } from "@/lib/useBreakpoint";
@@ -63,6 +64,7 @@ export function PlatformPage({
       className={styles.page}
     >
       <PlatformTopbar current={current} />
+      <StaffBar />
       {/* Both wrappers grow, so <main> (flex-1) fills a short page and the footer sits at the bottom
           of the screen on every device (Nelson, 26 Oct 2026); the panel layout puts the rail beside. */}
       <div className={cn(styles.body, harbor && styles.bodyHarbor)}>

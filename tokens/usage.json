@@ -104,7 +104,7 @@
       "css": [
         "--color-bg-info"
       ],
-      "files": 14,
+      "files": 13,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/info-soft": {
@@ -118,7 +118,7 @@
       "css": [
         "--color-bg-inverse"
       ],
-      "files": 3,
+      "files": 4,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/muted": {
@@ -139,14 +139,14 @@
       "css": [
         "--color-bg-on-media-soft"
       ],
-      "files": 2,
+      "files": 3,
       "from": "name"
     },
     "1. SKO-Semantics 🎨/bg/overlay": {
       "css": [
         "--color-bg-overlay"
       ],
-      "files": 4,
+      "files": 5,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/overlay-soft": {
@@ -160,14 +160,14 @@
       "css": [
         "--color-bg-page"
       ],
-      "files": 121,
+      "files": 120,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/primary": {
       "css": [
         "--color-bg-primary"
       ],
-      "files": 39,
+      "files": 40,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/primary-hover": {
@@ -195,7 +195,7 @@
       "css": [
         "--color-bg-subtle"
       ],
-      "files": 85,
+      "files": 86,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/success": {
@@ -216,7 +216,7 @@
       "css": [
         "--color-bg-track"
       ],
-      "files": 21,
+      "files": 19,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/warning": {
@@ -237,7 +237,7 @@
       "css": [
         "--color-bg-warning-soft"
       ],
-      "files": 14,
+      "files": 15,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/accent-green": {
@@ -384,7 +384,7 @@
       "css": [
         "--color-border-subtle"
       ],
-      "files": 134,
+      "files": 133,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/success": {
@@ -405,7 +405,7 @@
       "css": [
         "--color-border-warning"
       ],
-      "files": 10,
+      "files": 11,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/warning-soft": {
@@ -447,7 +447,7 @@
       "css": [
         "--color-icon-default"
       ],
-      "files": 13,
+      "files": 14,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/icon/error": {
@@ -461,7 +461,7 @@
       "css": [
         "--color-icon-faint"
       ],
-      "files": 13,
+      "files": 12,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/icon/info": {
@@ -524,7 +524,7 @@
       "css": [
         "--color-icon-on-primary"
       ],
-      "files": 4,
+      "files": 5,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/icon/on-success": {
@@ -538,7 +538,7 @@
       "css": [
         "--color-icon-primary"
       ],
-      "files": 39,
+      "files": 40,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/icon/subtle": {
@@ -566,7 +566,7 @@
       "css": [
         "--color-icon-warning"
       ],
-      "files": 13,
+      "files": 14,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/shadow/default": {
@@ -748,14 +748,14 @@
       "css": [
         "--color-text-on-media"
       ],
-      "files": 4,
+      "files": 5,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/on-primary": {
       "css": [
         "--color-text-on-primary"
       ],
-      "files": 19,
+      "files": 21,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/on-primary-hover": {
@@ -818,7 +818,7 @@
       "css": [
         "--color-text-warning"
       ],
-      "files": 16,
+      "files": 17,
       "from": "web"
     },
     "2. Responsive 📐/Container/content-max-width": {
@@ -860,7 +860,7 @@
       "css": [
         "--sk-container-text-max-width"
       ],
-      "files": 5,
+      "files": 6,
       "from": "name"
     },
     "2. Responsive 📐/Layout/band-x": {
@@ -895,7 +895,7 @@
       "css": [
         "--sk-layout-page-x"
       ],
-      "files": 8,
+      "files": 9,
       "from": "name"
     },
     "2. Responsive 📐/Layout/section-gap": {
@@ -923,7 +923,7 @@
       "css": [
         "--sk-radius-card"
       ],
-      "files": 86,
+      "files": 87,
       "from": "name"
     },
     "2. Responsive 📐/Radius/card-inset": {
@@ -937,14 +937,14 @@
       "css": [
         "--sk-radius-control"
       ],
-      "files": 106,
+      "files": 107,
       "from": "name"
     },
     "2. Responsive 📐/Radius/inner": {
       "css": [
         "--sk-radius-inner"
       ],
-      "files": 23,
+      "files": 22,
       "from": "name"
     },
     "2. Responsive 📐/Radius/none": {
@@ -1077,7 +1077,7 @@
       "css": [
         "--sk-space-xl"
       ],
-      "files": 0,
+      "files": 1,
       "from": "name"
     },
     "2. Responsive 📐/Spacing/xs": {
@@ -1175,7 +1175,7 @@
       "css": [
         "--sk-type-line-height-text-xs"
       ],
-      "files": 0,
+      "files": 2,
       "from": "name"
     },
     "2. Responsive 📐/Type/size/display-2xl": {
@@ -1259,7 +1259,7 @@
       "css": [
         "--sk-type-size-text-xs"
       ],
-      "files": 0,
+      "files": 2,
       "from": "name"
     },
     "3. Motion/distance/enter": {
@@ -1308,7 +1308,7 @@
       "css": [
         "--motion-duration-short3"
       ],
-      "files": 82,
+      "files": 81,
       "from": "web"
     },
     "3. Motion/duration/short4": {
@@ -1336,7 +1336,7 @@
       "css": [
         "--motion-easing-standard"
       ],
-      "files": 93,
+      "files": 92,
       "from": "web"
     },
     "3. Motion/easing/standard-accelerate": {
@@ -1381,6 +1381,8 @@
     "--sk-ring-angle",
     "--sk-ring-empty",
     "--sk-stuck",
+    "--topic-header-hide",
+    "--topic-header-max",
     "--vab-top"
   ]
 }
