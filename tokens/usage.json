@@ -1175,7 +1175,7 @@
       "css": [
         "--sk-type-line-height-text-xs"
       ],
-      "files": 0,
+      "files": 2,
       "from": "name"
     },
     "2. Responsive 📐/Type/size/display-2xl": {
@@ -1259,7 +1259,7 @@
       "css": [
         "--sk-type-size-text-xs"
       ],
-      "files": 0,
+      "files": 2,
       "from": "name"
     },
     "3. Motion/distance/enter": {
