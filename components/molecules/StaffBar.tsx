@@ -42,7 +42,8 @@ import styles from "./StaffBar.module.css";
  * in the phone sheet) shows "Searching…", then enters the learner's view or says, in the
  * platform's own sentence, that nobody with that username or email is enrolled. Beyond Open edX
  * only (`?scope=full`), the field is a combobox that suggests enrolled learners while typing
- * (arrows, Enter, Esc): Open edX has no such lookup, it is there for analysis. Learners are
+ * (arrows, Enter, Esc): Open edX has no such lookup, it is there for analysis. The sample-learners
+ * note on an empty field is Beyond Open edX only too (Nelson, 15 Dec: not shown to devs). Learners are
  * fictional (ROSTER). "Learner", not "student", as everywhere else in SkillUp (Nelson, 14 Dec);
  * Open edX's own option says "Specific Student...".
  */
@@ -97,7 +98,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   const edxOnly = useEdxScope();
   const [draft, setDraft] = React.useState("");
   // The lookup under the username field: idle, searching (after View), not found, or (beyond Open
-  // edX only) the suggestions while typing.
+  // edX only) the sample-learners note on an empty field and the suggestions while typing.
   const [lookup, setLookup] = React.useState<"idle" | "samples" | "searching" | "notFound" | "suggest">("idle");
   const [missed, setMissed] = React.useState("");
   const [active, setActive] = React.useState(-1);
@@ -302,7 +303,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
           value={draft}
           placeholder="Username or email"
           onFocus={() => {
-            if (!draft.trim() && lookup === "idle") setLookup("samples");
+            if (!edxOnly && !draft.trim() && lookup === "idle") setLookup("samples");
           }}
           {...(edxOnly
             ? {}
@@ -317,7 +318,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
             setDraft(e.target.value);
             window.clearTimeout(lookupTimer.current);
             setActive(-1);
-            setLookup(!e.target.value.trim() ? "samples" : edxOnly ? "idle" : "suggest");
+            setLookup(edxOnly ? "idle" : !e.target.value.trim() ? "samples" : "suggest");
           }}
           onKeyDown={(e) => {
             if (!suggestions.length) return;
