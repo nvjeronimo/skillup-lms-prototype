@@ -1,12 +1,9 @@
 import { tsToSeconds } from "@/lib/utils";
 import type { TranscriptLine } from "@/lib/types";
 
-/** Players narrower than this (px) are phone-size: their captions keep to CAPTION_MAX_LINES. */
-export const CAPTION_SMALL_PLAYER = 480;
-
 /**
- * On a phone-size player a caption shows at most two lines (Nelson, 15 Dec 2026: it filled the
- * video). Wider players show each cue whole. A cue that wraps to more is split into blocks shown one after the other
+ * A caption shows at most two lines, on every player size (Nelson, 15 Dec 2026; the Netflix and
+ * BBC subtitle guides also cap a subtitle at two lines). On the phone a long cue filled the video. A cue that wraps to more is split into blocks shown one after the other
  * (splitCaption). The player measures the wrapped lines and lowers the block size until a block
  * fits (useCaptionBudget in VideoPlayer.tsx), so the limit follows the real width and type.
  */
@@ -43,13 +40,64 @@ function pack(pieces: string[], max: number): string[] | null {
   return blocks;
 }
 
+/** A block with fewer words than this is too short to stand alone (an orphan). */
+const MIN_BLOCK_WORDS = 3;
+
+const words = (block: string) => block.split(/\s+/).filter(Boolean);
+const ENDS_SENTENCE = /[.!?…]["”’)]?$/;
+
+/**
+ * No orphan block (Nelson, 15 Dec 2026). A fragment of one or two words, such as "is higher." after
+ * a long block, flashes by and reads as a scrap; subtitle guides avoid one- or two-word lines for
+ * the same reason. Such a block joins its neighbour when the two fit one block; otherwise words
+ * move from the neighbour into it until it has MIN_BLOCK_WORDS, keeping both within `max`. A short
+ * block that is a whole sentence ("Welcome back.") stays as it is.
+ */
+export function balanceBlocks(blocks: string[], max: number): string[] {
+  const out = [...blocks];
+  for (let i = 0; i < out.length; i++) {
+    if (out.length < 2 || words(out[i]).length >= MIN_BLOCK_WORDS) continue;
+    const wholeSentence = ENDS_SENTENCE.test(out[i]) && (i === 0 || ENDS_SENTENCE.test(out[i - 1]));
+    if (wholeSentence) continue;
+    // Pair with the block before it, unless that one ends a sentence (then the fragment starts the
+    // next sentence and belongs with the block after it).
+    const afterSentence = i > 0 && ENDS_SENTENCE.test(out[i - 1]);
+    const j = i > 0 && (!afterSentence || i + 1 >= out.length) ? i - 1 : i + 1;
+    const [a, b] = j < i ? [j, i] : [i, j];
+    const joined = `${out[a]} ${out[b]}`;
+    if (joined.length <= max) {
+      out.splice(a, 2, joined);
+      i = Math.max(-1, a - 1);
+      continue;
+    }
+    const left = words(out[a]);
+    const right = words(out[b]);
+    const short = j < i ? right : left;
+    const long = j < i ? left : right;
+    while (short.length < MIN_BLOCK_WORDS && long.length > MIN_BLOCK_WORDS) {
+      const next = j < i ? [long[long.length - 1], ...short] : [...short, long[0]];
+      if (next.join(" ").length > max) break;
+      if (j < i) short.unshift(long.pop() as string);
+      else short.push(long.shift() as string);
+    }
+    out[a] = left.join(" ");
+    out[b] = right.join(" ");
+  }
+  return out;
+}
+
 /**
  * Splits a cue that is too long for the player into blocks shown one after the other (Nelson,
  * 11 Dec 2026). Each block is whole text, never cut with "…". A block ends after a sentence when
- * it can, otherwise after a comma or a clause, and only as a last resort between two words.
+ * it can, otherwise after a comma or a clause, and only as a last resort between two words. No
+ * block is left with one or two words (balanceBlocks).
  */
 export function splitCaption(text: string, max: number): string[] {
   if (text.length <= max) return [text];
+  return balanceBlocks(splitPieces(text, max), max);
+}
+
+function splitPieces(text: string, max: number): string[] {
   const sentences = text.split(SENTENCE_END);
   const bySentence = pack(sentences, max);
   if (bySentence) return bySentence;

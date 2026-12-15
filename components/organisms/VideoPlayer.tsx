@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { cn, secondsToTs } from "@/lib/utils";
-import { CAPTION_MAX_LINES, CAPTION_SMALL_PLAYER, captionAt, captionBudget } from "@/lib/captions";
+import { CAPTION_MAX_LINES, captionAt, captionBudget } from "@/lib/captions";
 import styles from "./VideoPlayer.module.css";
 import { MOTION_MS } from "@/lib/motion/tokens";
 import { useExitTransition, useFrozenWhileClosed } from "@/lib/useExitTransition";
@@ -289,10 +289,9 @@ export function VideoPlayer({
     size === "lg" ? lg : size === "sm" ? sm : size === "md" ? cn(sm, mdUp) : cn(sm, mdUp, lgUp);
   const pct = durationSeconds > 0 ? Math.min(100, (currentTime / durationSeconds) * 100) : 0;
   const audible = muted ? 0 : volume;
-  // On a phone-size player (under 480px wide) a caption shows at most two lines (Nelson, 15 Dec
-  // 2026), so it never covers the video. The block size starts unlimited; when a block wraps to
-  // more lines, useCaptionBudget lowers it and the cue shows in smaller blocks, one after the
-  // other. Wider players show each cue whole, as before.
+  // A caption shows at most two lines on every player (Nelson, 15 Dec 2026), so it never covers
+  // the video. The block size starts unlimited; when a block wraps to more lines, useCaptionBudget
+  // sets the size two lines hold and the cue shows in blocks, one after the other.
   const [captionBudget, setCaptionBudget] = React.useState(Infinity);
   const caption = cues
     ? captionAt(cues, currentTime, {
@@ -771,7 +770,7 @@ function useCaptionFit(
 }
 
 /**
- * Keeps the caption to CAPTION_MAX_LINES lines on a phone-size player (Nelson, 15 Dec 2026).
+ * Keeps the caption to CAPTION_MAX_LINES lines on every player (Nelson, 15 Dec 2026).
  * After each caption renders, counts its wrapped lines; if there are more, sets the block size
  * that two lines hold (captionBudget) before the browser paints, so a too-long block is never
  * seen. A wider player starts again unlimited.
@@ -786,7 +785,7 @@ function useCaptionBudget(
   React.useLayoutEffect(() => {
     const line = lineRef.current;
     const player = playerRef.current;
-    if (!mounted || !line || !text || !player || player.clientWidth >= CAPTION_SMALL_PLAYER) return;
+    if (!mounted || !line || !text || !player) return;
     const rects = Array.from(line.getClientRects());
     const lines = new Set(rects.map((r) => Math.round(r.top))).size;
     if (lines <= CAPTION_MAX_LINES) return;
@@ -804,7 +803,7 @@ function useCaptionBudget(
     let width = player.clientWidth;
     const ro = new ResizeObserver(([entry]) => {
       const next = Math.round(entry.contentRect.width);
-      if (next > width || next >= CAPTION_SMALL_PLAYER) setBudget(Infinity);
+      if (next > width) setBudget(Infinity);
       width = next;
     });
     ro.observe(player);

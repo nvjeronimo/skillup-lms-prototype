@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionAt, captionBudget, splitCaption } from "./captions";
+import { balanceBlocks, captionAt, captionBudget, splitCaption } from "./captions";
 
 const LONG =
   "Long-form content, such as an article, a guide or a newsletter, is where an assistant saves the most time and where it can go wrong for the longest.";
@@ -78,5 +78,29 @@ describe("captionBudget", () => {
   });
   it("is unlimited before anything is measured", () => {
     expect(captionBudget(0, 8)).toBe(Infinity);
+  });
+});
+
+describe("balanceBlocks", () => {
+  it("joins a one-word tail to the block before when both fit", () => {
+    expect(balanceBlocks(["Teams that skip this step", "later."], 50)).toEqual(["Teams that skip this step later."]);
+  });
+  it("moves words into a short tail when the two do not fit one block", () => {
+    const out = balanceBlocks(["when a decision has to be undone and the cost", "is higher."], 46);
+    expect(out).toEqual(["when a decision has to be undone and the", "cost is higher."]);
+  });
+  it("keeps a short whole sentence as its own block", () => {
+    expect(balanceBlocks(["Welcome back.", "In this lesson we work through the method"], 45)).toEqual([
+      "Welcome back.",
+      "In this lesson we work through the method",
+    ]);
+  });
+  it("never leaves a block of one or two words in a long cue", () => {
+    const blocks = splitCaption(
+      "Here's the core idea: keep it concrete, measurable, and tied to what the customer actually cares about.",
+      30,
+    );
+    expect(blocks.every((b) => b.split(" ").length >= 3)).toBe(true);
+    expect(blocks.every((b) => b.length <= 30)).toBe(true);
   });
 });
