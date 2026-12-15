@@ -15,7 +15,9 @@
     background-color: var(--color-bg-subtle);
   }
 }
-/* Compact (phone): a bare 24px avatar with a 44-tall hit band, 3 past each side. */
+/* Compact (phone): a bare 24px avatar. The bar's neighbours sit 6px away (bookmark, close),
+   so the band stops at that gap: 6 past each side (36 wide) and 10 above and below (44 tall).
+   A 44-wide band covers the close button. */
 .triggerCompact {
   position: relative;
   justify-content: center;
@@ -24,8 +26,8 @@
 .triggerCompact::before {
   content: "";
   position: absolute;
-  left: -3px;
-  right: -3px;
+  left: -6px;
+  right: -6px;
   top: -10px;
   bottom: -10px;
 }

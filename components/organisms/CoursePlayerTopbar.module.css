@@ -16,7 +16,8 @@
   width: 44px;
   border-radius: var(--sk-radius-control);
 }
-/* 32px, with a 44-tall hit band 3 past each side. */
+/* 32px, with a 44-tall hit band 3 past each side. The phone bar's controls sit 6 apart, so
+   6px each side would share the gap and the next control. */
 .small {
   position: relative;
   height: 32px;
