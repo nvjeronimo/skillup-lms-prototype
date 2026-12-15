@@ -64,6 +64,21 @@
 /* outline-none, but the global :focus-visible ring still wins on focus, as it did. */
 .content:not(:focus-visible) { outline: 2px solid transparent; outline-offset: 2px; }
 .contentScroll { flex: 1 1 0%; overflow-y: auto; overflow-anchor: none; }
+/* Reading, quiz and the other scrolling topics. The card's 1px border already insets the
+   bar by 1, so Spacing/md − 1 puts the top at +8 and Spacing/xs − 1 puts the right edge 4px
+   in. The child is pulled back by the same amount: its top padding is what gets clipped, and
+   the text stays. A video does not scroll this box, and a package has no padding to give, so
+   neither carries the class. The bar still ends at the footer nav, the next sibling. */
+.scrollInset {
+  margin-top: calc(var(--sk-space-md) - 1px);
+  margin-right: calc(var(--sk-space-xs) - 1px);
+  overflow-x: clip;
+}
+/* data-arrival-content is display:contents, so the margin has to land on the padded box it wraps. */
+.scrollInset > [data-arrival-content] > * {
+  margin-top: calc(1px - var(--sk-space-md));
+  margin-right: calc(1px - var(--sk-space-xs));
+}
 /* A video topic: the card itself does not scroll. The transcript text (and the Notes and
    Downloads lists) scroll inside the panel, so the like/dislike row can stay at its bottom. */
 .videoScroll { display: flex; flex-direction: column; overflow: hidden; }
