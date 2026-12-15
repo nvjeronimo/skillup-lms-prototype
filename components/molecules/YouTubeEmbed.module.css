@@ -13,14 +13,15 @@
   aspect-ratio: 16 / 9;
   max-height: 34vh;
 }
+/* Same radii as VideoPlayer (decision 028). */
 .undocked {
-  border-radius: var(--sk-radius-card);
+  border-radius: var(--sk-radius-control);
 }
 .docked {
-  border-bottom-right-radius: var(--sk-radius-card);
-  border-bottom-left-radius: var(--sk-radius-card);
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+  border-top-left-radius: var(--sk-radius-card);
+  border-top-right-radius: var(--sk-radius-card);
+  border-bottom-left-radius: var(--sk-radius-none);
+  border-bottom-right-radius: var(--sk-radius-none);
 }
 .player {
   position: absolute;
@@ -36,8 +37,7 @@
 
 /* Skins: tokens/direction-studio.css selected this file's Tailwind .rounded-card; the same rule here. */
 
-/* Studio: a card inside a card (here, inside the player's content card, main#main) is in its
-   parent's corner and takes the control radius (direction-studio.css, ".rounded-card .rounded-card"). */
+/* Studio: padded inside the content card, so the control role (decision 028). */
 :global([data-direction="studio"] main#main) .undocked {
   border-radius: var(--sk-radius-control);
 }
