@@ -74,16 +74,22 @@ export function NoteItem({
 
       {tags.length ? (
         <div className={styles.tags}>
-          {tags.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => onTagClick?.(tag)}
-              className={`sk-text-body-small-medium ${styles.tag}`}
-            >
-              #{tag}
-            </button>
-          ))}
+          {tags.map((tag) =>
+            onTagClick ? (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => onTagClick(tag)}
+                className={`sk-text-body-small-medium ${styles.tag}`}
+              >
+                #{tag}
+              </button>
+            ) : (
+              <span key={tag} className={`sk-text-body-small-medium ${styles.tag}`}>
+                #{tag}
+              </span>
+            ),
+          )}
         </div>
       ) : null}
     </div>

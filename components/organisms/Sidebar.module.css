@@ -102,6 +102,7 @@
   min-width: 280px;
   max-width: 400px;
   flex-shrink: 0;
+  /* Radius/card, as the content card beside it (ICP Sidebar instance: Radius/card). */
   border-radius: var(--sk-radius-card);
   border-width: 1px;
   border-color: var(--color-border-subtle);
@@ -151,7 +152,9 @@
   gap: 12px;
   border-bottom-width: 1px;
   border-color: var(--color-border-subtle);
-  padding: 4px 16px 12px;
+  /* Spacing/xs, xl, md. Bottom is md (8), not 12: with the 1px card border the module
+     list, and its bar, starts at the sidebar top + 188, where Figma places it. */
+  padding: var(--sk-space-xs) var(--sk-space-xl) var(--sk-space-md);
 }
 .progressText {
   display: flex;
@@ -160,9 +163,34 @@
   flex-direction: column;
   gap: 2px;
 }
+/* Fills the panel under the header. The faint ground lives here so the bar's inset
+   (the list's margin) stays the same colour as the list. */
+.listFrame {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  background-color: var(--color-bg-faint);
+}
 .list {
+  min-height: 0;
   flex: 1 1 0%;
   overflow-y: auto;
+  /* Desktop and tablet: the panel's 1px border already insets the bar by 1, so the
+     margin is Spacing/md minus that border. The bar then ends 8px above the sidebar edge.
+     Right inset stays the border's 1px (Figma: sidebar right − 7). */
+  margin-bottom: calc(var(--sk-space-md) - 1px);
+}
+/* The drawer has no border. Bar inset is Spacing/xs (4) on the right and Spacing/md (8)
+   at the bottom. padding-right gives the module cards the width the margin took, so they
+   stay put. Doubled so this wins over a skin's `[data-skin] [data-module-list]` padding.
+   The bar's top is the list's top. In Figma that is 128; here the drawer header, the course
+   header and Overall Progress stack to about 207, and the bar cannot start higher without
+   covering that block. */
+.panelMobile .list.list {
+  margin-right: var(--sk-space-xs);
+  margin-bottom: var(--sk-space-md);
+  padding-right: calc(var(--sk-module-list-pad, var(--sk-space-md)) - var(--sk-space-xs));
 }
 .implicitModule {
   border-bottom-width: 1px;
@@ -196,6 +224,11 @@
   border-radius: var(--sk-radius-control);
 }
 :global([data-direction="studio"]) .rail {
+  border-color: transparent;
+  box-shadow: var(--sk-shadow-studio);
+}
+/* Studio drops the card border on the expanded panel too (decision 030). The default skin keeps it. */
+:global([data-direction="studio"]) .panelDesktop {
   border-color: transparent;
   box-shadow: var(--sk-shadow-studio);
 }

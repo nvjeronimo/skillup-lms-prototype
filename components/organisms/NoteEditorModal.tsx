@@ -187,7 +187,7 @@ export function NoteEditorModal({
                     addTag();
                   }
                 }}
-                placeholder="Add tag…"
+                placeholder="Type to add tag…"
                 className={`sk-text-body-medium-regular ${styles.tagInput}`}
               />
             </div>

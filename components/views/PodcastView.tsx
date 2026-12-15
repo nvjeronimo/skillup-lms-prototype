@@ -1,248 +1,122 @@
 import * as React from "react";
-import { Play, Pause, SkipBack, SkipForward, Headphones, Download } from "lucide-react";
-import { Badge } from "@/components/atoms/Badge";
-import { Button } from "@/components/atoms/Button";
+import { Mic } from "lucide-react";
+import { Icon } from "@/lib/icons";
 import { ResumeBanner } from "@/components/molecules/ResumeBanner";
+import { VideoPlayer } from "@/components/organisms/VideoPlayer";
 import { getPodcast } from "@/lib/content";
 import { getTopic } from "@/lib/data";
 import { useLmsStore } from "@/lib/store";
 import { cn, secondsToTs } from "@/lib/utils";
-import { usePlaybackClock } from "@/lib/playback/usePlaybackClock";
 import { usePlaybackRecorder } from "@/lib/playback/usePlaybackRecorder";
 import { track } from "@/lib/analytics";
 import styles from "./PodcastView.module.css";
 
-const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
-
 /**
- * Podcast — the same chrome as Video with the video surface replaced by a
- * waveform. Per the Topic Content Types model this is an Audio asset, so the
- * completion rule and the transcript/chapter affordances match Video: measured playback
- * completes the topic at 90% played (BR-01 "Audio reaches ≥ 90%", P1-46).
+ * Podcast, as the ICP template "Podcast — full (canonical)" (4947:3085): a lead line, the DS
+ * `Podcast-Player` (20328:3337) at the full content width, its caption line, "In this episode"
+ * (the chapters) and the show notes. The player IS the Video player with the episode artwork in
+ * the frame, so the controls, speed, captions and the completion rule match Video: measured
+ * playback completes the topic at 90% played (BR-01 "Audio reaches ≥ 90%", P1-46). The type is
+ * shown once, by the Topic Header badge (decision 045): no badge row in the body.
  */
 export function PodcastView({ topicId }: { topicId: string }) {
   const topic = getTopic(topicId);
   const podcast = React.useMemo(() => (topic ? getPodcast(topic) : null), [topicId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const showToast = useLmsStore((s) => s.showToast);
   const resumePositions = useLmsStore((s) => s.resumePositions);
   const saveResumePosition = useLmsStore((s) => s.saveResumePosition);
   const clearResumePosition = useLmsStore((s) => s.clearResumePosition);
   // The demo menu ("Mark 85% watched") moves the playhead through the store's timestamp; the
-  // podcast keeps its own time otherwise, so only a jump after mount is followed. `seekSeq`
-  // changes on every jump, so the same 85% pressed twice applies twice.
+  // podcast keeps its own time otherwise, so only a jump after mount is followed.
   const storePlayhead = useLmsStore((s) => s.currentVideoTimestamp);
   const seekSeq = useLmsStore((s) => s.seekSeq);
   const mountedSeq = React.useRef<number | null>(seekSeq);
 
-  const [playing, setPlaying] = React.useState(false);
-  const [speedIdx, setSpeedIdx] = React.useState(1);
-  // Start at zero and OFFER the stored position, rather than silently jumping —
-  // matching how Video behaves. Same family, same expectation.
+  // `t` follows playback (chapter highlight); `jump` is the controlled time the player moves to
+  // on a chapter, the resume banner or the demo menu, and `jumpKey` makes the same jump apply twice.
   const [t, setT] = React.useState(0);
+  const [jump, setJump] = React.useState(0);
+  const [jumpKey, setJumpKey] = React.useState(0);
   const [resumeHandled, setResumeHandled] = React.useState(false);
   const storedResume = resumePositions[topicId];
   const showResume = !resumeHandled && typeof storedResume === "number" && storedResume > 0;
   const durationSeconds = podcast?.durationSeconds ?? 0;
-  // Played time goes to the store in a few writes, not on every tick.
   const playback = usePlaybackRecorder(topicId, durationSeconds);
   const playEvent = { topicId, topicType: "podcast" };
+
+  function jumpTo(seconds: number) {
+    const clamped = Math.max(0, Math.min(durationSeconds, seconds));
+    setT(clamped);
+    setJump(clamped);
+    setJumpKey((k) => k + 1);
+  }
 
   React.useEffect(() => {
     if (mountedSeq.current === seekSeq) return;
     mountedSeq.current = null;
-    setT(Math.max(0, Math.min(durationSeconds, storePlayhead)));
-  }, [seekSeq, storePlayhead, durationSeconds]);
-
-  function stop(seconds: number, ended = false) {
-    setPlaying(false);
-    playback.flush();
-    // At the end there is nothing to resume: the next visit starts at 00:00.
-    if (ended) clearResumePosition(topicId);
-    else saveResumePosition(topicId, seconds);
-    track(ended ? "video_complete" : "video_pause", { ...playEvent, at: seconds });
-  }
-  // The simulated clock (no audio file): advances while playing, at the selected speed. Played
-  // time counts towards the 90% (recordPlayback); a seek does not.
-  usePlaybackClock({
-    playing,
-    time: t,
-    duration: durationSeconds,
-    speed: SPEEDS[speedIdx],
-    onAdvance: (from, to) => {
-      setT(to);
-      playback.advance(from, to);
-    },
-    onEnd: () => stop(durationSeconds, true),
-    onHidden: () => stop(t),
-  });
-  const stopOnUnmount = React.useRef<() => void>(() => {});
-  stopOnUnmount.current = () => {
-    if (!playing) return;
-    playback.flush();
-    saveResumePosition(topicId, t);
-  };
-  React.useEffect(() => () => stopOnUnmount.current(), []);
+    jumpTo(storePlayhead);
+  }, [seekSeq, storePlayhead]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!topic || !podcast) return null;
-  const pct = Math.min(100, (t / durationSeconds) * 100);
-
-  function togglePlay() {
-    if (playing) {
-      stop(t);
-      return;
-    }
-    // Play at the end starts again from the top: a restart, not a seek.
-    const restart = t >= durationSeconds;
-    if (restart) {
-      setT(0);
-      track("video_restart", { topicId, from: durationSeconds });
-    }
-    // Pressing Play answers the resume banner: it must not reappear as the position saves.
-    setResumeHandled(true);
-    setPlaying(true);
-    track("video_play", { ...playEvent, at: restart ? 0 : t });
-  }
-
-  function seek(next: number) {
-    const clamped = Math.max(0, Math.min(durationSeconds, next));
-    setT(clamped);
-    saveResumePosition(topicId, clamped);
-  }
 
   return (
     <div className={styles.root}>
-      <div className={styles.badges}>
-        <Badge tone="brand" leftIcon={Headphones}>
-          Podcast
-        </Badge>
-        <Badge tone="neutral">{podcast.episodeLabel}</Badge>
-      </div>
+      <p className={`sk-text-body-medium-regular ${styles.lead}`}>{podcast.summary}</p>
 
-      {/* Audio surface — a waveform stands in for the video frame. */}
-      <section className={styles.player}>
-        {/* A flat brand tint (no gradients: they are not part of the SkillUp brand, Nelson 21 Oct 2026). */}
-        <div
-          data-invented="waveform: no waveform in the Open edX player"
-          className={styles.waveform}
-          aria-hidden
-        >
-          {Array.from({ length: 64 }).map((_, i) => {
-            // Deterministic pseudo-waveform so it never shifts between renders.
-            const h = 20 + ((i * 37) % 60);
-            const played = (i / 64) * 100 <= pct;
-            return (
-              <span
-                key={i}
-                className={cn(
-                  styles.bar,
-                  // Progress fill is bg/info, never bg/primary; the unplayed track is bg/muted.
-                  played ? styles.barPlayed : styles.barUnplayed,
-                )}
-                style={{ height: `${h}%` }}
-              />
-            );
-          })}
-        </div>
-
-        {/* Scrubber + controls, mirroring the video player's control set. */}
-        <input
-          type="range"
-          min={0}
-          max={durationSeconds}
-          value={t}
-          onChange={(e) => seek(Number(e.target.value))}
-          aria-label="Seek"
-          aria-valuetext={`${secondsToTs(t)} of ${secondsToTs(durationSeconds)}`}
-          // With larger touch targets on (the mobile default) the slider is 44 high.
-          className={styles.scrubber}
+      <figure className={styles.figure}>
+        <VideoPlayer
+          className={styles.player}
+          durationSeconds={durationSeconds}
+          currentTime={jump}
+          seekKey={jumpKey}
+          artwork={<PodcastArtwork title={topic.title} episode={podcast.episodeLabel} />}
+          onSeek={(s) => {
+            setT(s);
+            saveResumePosition(topicId, s);
+          }}
+          onPlaybackAdvance={(from, to) => {
+            setT(to);
+            playback.advance(from, to);
+          }}
+          onPlay={(at) => {
+            // Pressing Play answers the resume banner: it must not reappear as the position saves.
+            setResumeHandled(true);
+            track("video_play", { ...playEvent, at });
+          }}
+          onPause={(at, reason) => {
+            playback.flush();
+            if (reason === "end") clearResumePosition(topicId);
+            else saveResumePosition(topicId, at);
+            track(reason === "end" ? "video_complete" : "video_pause", { ...playEvent, at });
+          }}
+          onRestart={() => track("video_restart", { topicId, from: durationSeconds })}
         />
-
-        <div className={styles.controls}>
-          <div className={styles.controlGroup}>
-            <Button
-              variant="secondary"
-              size="sm"
-              aria-label="Back 15s"
-              data-invented="skip: the stock Open edX player has no skip buttons"
-              leftIcon={SkipBack}
-              onClick={() => seek(t - 15)}
-            >
-              15s
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              aria-label={playing ? "Pause" : "Play"}
-              leftIcon={playing ? Pause : Play}
-              onClick={togglePlay}
-            >
-              {playing ? "Pause" : "Play"}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              aria-label="Forward 15s"
-              data-invented="skip: the stock Open edX player has no skip buttons"
-              rightIcon={SkipForward}
-              onClick={() => seek(t + 15)}
-            >
-              15s
-            </Button>
-            <span className={`sk-text-body-small-regular ${styles.time}`}>
-              {secondsToTs(t)} / {secondsToTs(durationSeconds)}
-            </span>
-          </div>
-
-          <div className={styles.controlGroup}>
-            <Button
-              variant="secondary"
-              size="sm"
-              aria-label={`Playback speed, ${SPEEDS[speedIdx]}×`}
-              onClick={() => setSpeedIdx((i) => (i + 1) % SPEEDS.length)}
-            >
-              {SPEEDS[speedIdx]}×
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={Download}
-              onClick={() => showToast("Downloading episode audio…")}
-            >
-              Audio
-            </Button>
-          </div>
-        </div>
-      </section>
+        <figcaption className={`sk-text-body-small-regular ${styles.caption}`}>
+          {podcast.episodeLabel} · {secondsToTs(durationSeconds)} · {podcast.host}
+          {podcast.guest ? ` with ${podcast.guest}` : ""}
+        </figcaption>
+      </figure>
 
       {showResume ? (
         <ResumeBanner
           seconds={storedResume}
           onResume={() => {
-            setT(storedResume);
+            jumpTo(storedResume);
             setResumeHandled(true);
           }}
           onStartOver={() => {
-            setT(0);
+            jumpTo(0);
             clearResumePosition(topicId);
             setResumeHandled(true);
           }}
         />
       ) : null}
 
-      <div className={styles.meta}>
-        <span className={`sk-text-body-medium-medium ${styles.host}`}>
-          {podcast.host}
-          {podcast.guest ? ` with ${podcast.guest}` : ""}
-        </span>
-        <p className={`sk-text-body-large-regular ${styles.summary}`}>{podcast.summary}</p>
-      </div>
-
       {/* Chapters behave like transcript lines: click to seek. */}
       <section
         data-invented="chapters: no chapter field or click-to-seek on the Open edX video block"
         className={styles.chapters}
       >
-        <h2 className={`sk-text-body-large-semibold ${styles.chaptersTitle}`}>Chapters</h2>
+        <h2 className={`sk-text-title-medium-semibold ${styles.chaptersTitle}`}>In this episode</h2>
         <ul className={styles.chapterList}>
           {podcast.chapters.map((c) => {
             const [m, sec] = c.ts.split(":").map(Number);
@@ -252,7 +126,7 @@ export function PodcastView({ topicId }: { topicId: string }) {
               <li key={c.ts}>
                 <button
                   type="button"
-                  onClick={() => seek(at)}
+                  onClick={() => jumpTo(at)}
                   className={cn(styles.chapter, active ? styles.chapterActive : styles.chapterIdle)}
                 >
                   <span
@@ -275,6 +149,20 @@ export function PodcastView({ topicId }: { topicId: string }) {
       {/* No "completes at 90%" line and no Mark as Complete: the podcast completes by itself once
           90% has been played, and the toast says so (BR-01; the button only when playback isn't
           measured, Nelson 21 Oct 2026). */}
+    </div>
+  );
+}
+
+/** The episode artwork of the DS Podcast-Player: "Podcast", the episode title and the episode tile. */
+function PodcastArtwork({ title, episode }: { title: string; episode: string }) {
+  return (
+    <div className={styles.art}>
+      <span className={`sk-text-headline-small-semibold ${styles.artKicker}`}>Podcast</span>
+      <span className={`sk-text-body-medium-regular ${styles.artTitle}`}>{title}</span>
+      <span className={styles.artTile}>
+        <Icon icon={Mic} size={40} />
+        <span className="sk-text-body-medium-semibold">{episode}</span>
+      </span>
     </div>
   );
 }

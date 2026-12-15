@@ -7,7 +7,7 @@ import { flattenOutline } from "@/lib/courses/outline";
 import { topicTypeIcon } from "@/lib/icons";
 import { SIX_SIGMA } from "@/lib/courses/sample-page";
 import type { CourseDetail } from "@/lib/platform/course-detail";
-import { hasGluedTypePrefix, hasQuestionCountSuffix } from "./topic-title";
+import { hasGluedTypePrefix, hasQuestionCountSuffix, stripTypePrefix } from "./topic-title";
 
 describe("topic title vs content-type badge", () => {
   it("treats a colon after the type label as a glued prefix", () => {
@@ -26,6 +26,15 @@ describe("topic title vs content-type badge", () => {
     expect(hasGluedTypePrefix("What is Six Sigma?")).toBe(false);
     expect(hasGluedTypePrefix("Final project brief: an integrated campaign plan")).toBe(false);
     expect(hasGluedTypePrefix("Capstone Project: AI-First Marketing System")).toBe(false);
+  });
+
+  it("strips a glued type prefix and a question-count suffix, and leaves a real title", () => {
+    expect(stripTypePrefix("Graded Quiz: Research foundations")).toBe("Research foundations");
+    expect(stripTypePrefix("Reading a threat report critically")).toBe("Reading a threat report critically");
+    expect(stripTypePrefix("Capstone Project: AI-First Marketing System")).toBe(
+      "Capstone Project: AI-First Marketing System",
+    );
+    expect(stripTypePrefix("Quiz (2 Questions)")).toBe("Quiz");
   });
 
   it("flags a question-count suffix on the title", () => {

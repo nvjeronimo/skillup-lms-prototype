@@ -1,50 +1,39 @@
-.root { display: flex; flex-direction: column; gap: 32px; padding-top: 24px; padding-bottom: 24px; }
-.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.root { display: flex; flex-direction: column; gap: 24px; padding-top: 24px; padding-bottom: 24px; }
+.lead { max-width: var(--sk-container-text-max-width, 1200px); color: var(--color-text-default); }
 
-/* Audio surface: a waveform stands in for the video frame. */
-.player {
+/* DS Podcast-Player: the Video player at the full content width, 16:9 (no 34vh cap). The class is
+   doubled to win over the player's own capped band. */
+.figure { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.player.player { max-height: none; }
+.caption { color: var(--color-text-subtle); }
+
+/* The artwork in the frame: kicker, episode title and the episode tile (flat, no gradients). */
+.art { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 8px; padding: 16px; text-align: center; }
+/* The frame is bg/primary (light in dark mode): its own text-on-primary pair holds 4.5:1 in both themes. */
+.artKicker, .artTitle { color: var(--color-text-on-primary); }
+.artTile {
   display: flex;
+  aspect-ratio: 1;
+  width: clamp(96px, 22%, 200px);
   flex-direction: column;
-  gap: 16px;
-  border-radius: var(--sk-radius-card);
-  border-width: 1px;
-  border-color: var(--color-border-subtle);
-  background-color: var(--color-bg-page);
-  box-shadow: var(--sk-shadow-card);
-  padding: 20px;
-}
-/* A flat brand tint (no gradients). */
-.waveform {
-  display: flex;
-  height: 96px;
-  align-items: flex-end;
-  gap: 3px;
-  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
   border-radius: var(--sk-radius-control);
-  background-color: var(--color-bg-primary-soft);
-  padding: 12px 16px;
+  background-color: var(--color-bg-overlay);
+  box-shadow: inset 0 0 0 1px var(--color-bg-on-media-soft);
+  color: var(--color-text-on-media);
 }
-.bar { flex: 1 1 0%; border-radius: var(--sk-radius-inner); }
-/* Progress fill is bg/info, never bg/primary; the unplayed track is bg/track. */
-.barPlayed { background-color: var(--color-bg-info); }
-.barUnplayed { background-color: var(--color-bg-track); }
-
-.scrubber { width: 100%; accent-color: var(--color-bg-info); }
-/* With larger touch targets on (the mobile default) the slider is 44 high. */
-[data-large-targets] .scrubber { min-height: 44px; }
-
-.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.controlGroup { display: flex; align-items: center; gap: 8px; }
-.time { margin-left: 4px; color: var(--color-text-subtle); }
-
-.meta { display: flex; flex-direction: column; gap: 4px; }
-.host { color: var(--color-text-muted); }
-.summary { color: var(--color-text-muted); }
+/* A phone-size player has room for the controls only: the artwork steps aside for the play button. */
+@container (max-width: 479px) {
+  .art { display: none; }
+}
 
 /* Chapters behave like transcript lines: click to seek. */
-.chapters { display: flex; flex-direction: column; gap: 8px; }
+.chapters { display: flex; flex-direction: column; gap: 12px; }
 .chaptersTitle { color: var(--color-text-default); }
-.chapterList { display: flex; flex-direction: column; gap: 4px; }
+.chapterList { display: flex; flex-direction: column; gap: 4px; border-radius: var(--sk-radius-card); background-color: var(--color-bg-muted); padding: 8px; }
 .chapter {
   display: flex;
   width: 100%;
@@ -77,7 +66,6 @@
    doubled so the skin still wins over this module's own state rules, as it did over utilities. */
 /* Studio: a card inside a card (all of these sit in the player's content card) takes the
    control radius. */
-:global([data-direction="studio"]) .player.player { border-radius: var(--sk-radius-control); border-color: transparent; box-shadow: var(--sk-shadow-studio); }
 /* Studio and Harbor: a one-line control is a pill. */
 :global([data-direction="studio"]) .chapter.chapter { border-radius: 9999px; }
 :global([data-skin="harbor"]) .chapter.chapter { border-radius: 9999px; }

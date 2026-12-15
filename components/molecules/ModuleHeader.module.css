@@ -14,6 +14,8 @@
   border-color: var(--color-border-subtle);
 }
 .labels {
+  /* ModuleInfo shortens its eyebrow when this column is narrow. */
+  container: module-labels / inline-size;
   display: flex;
   min-width: 0;
   flex: 1 1 0%;

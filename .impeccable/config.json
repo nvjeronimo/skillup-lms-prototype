@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "components/molecules/StaffBar.module.css"
+        ],
+        "createdAt": "2026-12-12T10:22:24.687Z",
+        "reason": "Nelson's 14 Oct rule (ds-patterns-over-detector): DS side stripes stay; Staff Bar quiet/masquerade stripe mirrors the DS LMS / Staff Bar and Inline Alert"
+      }
+    ]
+  }
+}
