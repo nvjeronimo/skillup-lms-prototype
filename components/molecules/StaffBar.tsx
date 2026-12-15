@@ -28,7 +28,7 @@ import styles from "./StaffBar.module.css";
  *
  * v2 (Nelson, 12 Dec 2026), three changes:
  * - Staff view: a 64 bar in Color=Brand (bg/primary, a bg/inverse stripe; no tag since 14 Dec 2026, as the bar also shows to beta testers and forum roles), one row:
- *   View as, then "Open unit in Studio" in the player or "Open course in Studio" elsewhere.
+ *   View as, then "View unit in Studio" in the player or "View course in Studio" elsewhere (Open edX default).
  * - Masquerading (a specific learner or Audit): the bar turns warning-soft and says who you are
  *   viewing as, with one "Stop viewing as" button (14 Dec 2026: Change and "Back to staff view" led to
  *   the same picker, so one button stays, as Open edX has one "View this course as" control; it is
@@ -131,7 +131,10 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
 
   const masquerading = staffView.as === "audit" || (staffView.as === "specific" && Boolean(staffView.user));
   const entering = staffView.as === "specific" && !staffView.user;
-  const studioLabel = context === "player" ? "Open unit in Studio" : "Open course in Studio";
+  // Open edX default (Nelson, 15 Dec 2026; label to confirm with Navdeep): in the player the link opens
+  // the current unit in Studio (/container/{unitId}), elsewhere the course outline (/course/{courseId}).
+  // Same tab, under the staff member's own login, whoever they are viewing as.
+  const studioLabel = context === "player" ? "View unit in Studio" : "View course in Studio";
   const who = staffView.as === "audit" ? "an audit learner" : staffView.user;
 
   const suggestions = !edxOnly && lookup === "suggest" ? suggestLearners(draft) : [];
@@ -184,7 +187,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
       }
     }, LOOKUP_MS);
   };
-  const openStudio = () => showToast("Studio opens in a new tab (not in the prototype)");
+  const openStudio = () => showToast("Studio opens in this tab (not in the prototype)");
 
   const viewAsSelect = (id: string, label: string) => (
     <SelectField
