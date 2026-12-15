@@ -22,13 +22,13 @@ import styles from "./StaffBar.module.css";
 /**
  * DS `LMS / MasqueradeWidget` (SKO DS, LMS · Shared components; was "LMS / Staff Bar"): the
  * Open edX masquerade bar (frontend-base MasqueradeBar + MasqueradeWidget, "View this course as")
- * plus View in Studio, under the top bar of the platform pages and of the player.
+ * plus View course in Studio, under the top bar of the platform pages and of the player.
  * Only users with staff access on the course see it; in the prototype the "Staff access"
  * switch in the demo menu stands in for that role.
  *
  * v2 (Nelson, 12 Dec 2026), three changes:
  * - Staff view: a 64 bar in Color=Brand (bg/primary, a bg/inverse stripe; no tag since 14 Dec 2026, as the bar also shows to beta testers and forum roles), one row:
- *   View as, then "Open unit in Studio" in the player or "Open course in Studio" elsewhere.
+ *   View as, then "View course in Studio" (the same label in the player and elsewhere).
  * - Masquerading (a specific learner or Audit): the bar turns warning-soft and says who you are
  *   viewing as, with one "Stop viewing as" button (14 Dec 2026: Change and "Back to staff view" led to
  *   the same picker, so one button stays, as Open edX has one "View this course as" control; it is
@@ -131,7 +131,9 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
 
   const masquerading = staffView.as === "audit" || (staffView.as === "specific" && Boolean(staffView.user));
   const entering = staffView.as === "specific" && !staffView.user;
-  const studioLabel = context === "player" ? "Open unit in Studio" : "Open course in Studio";
+  // One label everywhere (Navdeep, 15 Dec 2026): Studio always opens the course, in a new tab, under
+  // the staff member's own login, whoever they are viewing as; "unit" confused people.
+  const studioLabel = "View course in Studio";
   const who = staffView.as === "audit" ? "an audit learner" : staffView.user;
 
   const suggestions = !edxOnly && lookup === "suggest" ? suggestLearners(draft) : [];
