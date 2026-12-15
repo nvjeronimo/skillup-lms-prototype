@@ -21,6 +21,22 @@
   padding-right: 20px;
   color: var(--color-text-default);
 }
+/* Desktop and tablet: SemiBold 13/18. Label is text-default, the value is text-muted.
+   Phone keeps body-medium, which the type ramp raises to 16/24. */
+@media (min-width: 768px) {
+  .controls .language {
+    font-weight: 600;
+    font-size: calc(var(--sk-type-size-text-xs) * var(--sk-font-scale, 1));
+    line-height: calc(var(--sk-type-line-height-text-xs) * var(--sk-font-scale, 1));
+    color: var(--color-text-default);
+  }
+  .language .select {
+    font-weight: 600;
+    font-size: calc(var(--sk-type-size-text-xs) * var(--sk-font-scale, 1));
+    line-height: calc(var(--sk-type-line-height-text-xs) * var(--sk-font-scale, 1));
+    color: var(--color-text-muted);
+  }
+}
 .selectChevron {
   pointer-events: none;
   position: absolute;
