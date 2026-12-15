@@ -23,3 +23,10 @@ export function hasGluedTypePrefix(title: string): boolean {
 export function hasQuestionCountSuffix(title: string): boolean {
   return QUESTION_SUFFIX.test(title.trim());
 }
+
+/** Title with a leading type label and a trailing question count removed. */
+export function stripTypePrefix(title: string): string {
+  const trimmed = title.trim();
+  if (trimmed === COURSE_NAME) return trimmed;
+  return trimmed.replace(TYPE_PREFIX, "").replace(QUESTION_SUFFIX, "").trim();
+}
