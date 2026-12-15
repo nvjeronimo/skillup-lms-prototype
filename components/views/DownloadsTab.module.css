@@ -2,9 +2,13 @@
 /* The file list scrolls. "Download all" stays at the bottom of the panel, the same way the
    transcript's like/dislike row does. */
 /* The 16px under Download all is the panel's own gap (PlayerShell .videoActionsGap). */
-.list { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; gap: 8px; padding-top: 12px; }
-/* The bar is this list's native bar. Spacing/xs (4) insets it inside the list frame
-   on the right, top and bottom. The left edge stays with the rows. */
+.list { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
+/* The list frame, the same job as the transcript's lines frame. Download all stays outside it. */
+.filesFrame { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; }
+/* The bar is this list's native bar, so it sits on the scroll box. Spacing/xs (4) on the
+   top, right and bottom insets it inside the frame. The 12px that used to pad the list
+   (Spacing/lg) is padding on the scroller: the first row stays put, and the bar does not
+   start 12px lower. No gap under the frame, or the bar ends short of Download all. */
 .files {
   display: flex;
   min-height: 0;
@@ -15,10 +19,10 @@
   margin-top: var(--sk-space-xs);
   margin-right: var(--sk-space-xs);
   margin-bottom: var(--sk-space-xs);
+  padding-top: var(--sk-space-lg);
 }
 .footer {
   flex-shrink: 0;
-  margin-top: 8px;
   display: flex;
   justify-content: center;
   border-top-width: 1px;
