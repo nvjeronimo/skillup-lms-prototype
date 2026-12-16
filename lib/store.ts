@@ -48,7 +48,15 @@ export type CompletionFlow = "ask-on-next" | "mark-as-complete";
  * steps"). Staff only is SkillUp's configuration today (28 Oct 2026) and stays the default; the
  * others are proposals for Rashid's review request (11 Dec 2026).
  */
-export type OraFlow = "staff" | "peer" | "self" | "self-peer" | "self-staff";
+export type OraFlow = "staff" | "peer-staff" | "peer" | "self" | "self-peer" | "self-staff";
+/**
+ * How the ORA lays out its steps (Nelson, 16 Dec 2026): the accordion is Open edX's own ORA view,
+ * what SkillUp shows today, and the default; the stepper is option B (extra development, still to
+ * be reviewed and approved).
+ */
+export type OraLayout = "accordion" | "stepper";
+/** Open edX's availability states of an ORA, for the demo (top message of the ORA). */
+export type OraAvailability = "open" | "not-open" | "closed" | "cancelled";
 
 /** Toast payload — supports an optional inline action (e.g. Undo). */
 export interface ToastModel {
@@ -84,6 +92,8 @@ interface LmsState {
     {
       submitted: boolean;
       fileName?: string;
+      /** The text answers, one per prompt, as submitted. */
+      answers?: string[];
       reviewsGiven: number;
       /** Peers who have reviewed the learner's own work. */
       reviewsReceived: number;
@@ -182,6 +192,8 @@ interface LmsState {
    */
   completionFlow: CompletionFlow;
   oraFlow: OraFlow;
+  oraLayout: OraLayout;
+  oraAvailability: OraAvailability;
 
   setSidebarExpanded: (v: boolean) => void;
   toggleSidebar: () => void;
@@ -210,7 +222,7 @@ interface LmsState {
   /** Demo menu: forget a topic's coverage. Its completion, if any, stays. */
   resetWatched: (topicId: string) => void;
   /** Submit the learner's own ORA response. */
-  oraSubmit: (topicId: string, fileName: string) => void;
+  oraSubmit: (topicId: string, fileName: string, answers?: string[]) => void;
   /** Record one completed peer review; releases the grade once the quota is met. */
   oraGivePeerReview: (topicId: string) => void;
   oraSelfAssess: (topicId: string, score: number) => void;
@@ -248,6 +260,8 @@ interface LmsState {
   setCompletionFlow: (v: CompletionFlow) => void;
   /** Switches the ORA template and clears ORA progress and completion, so the new flow starts from the response. */
   setOraFlow: (v: OraFlow) => void;
+  setOraLayout: (v: OraLayout) => void;
+  setOraAvailability: (v: OraAvailability) => void;
   /** The learner left for the partner's platform to take a hosted course. */
   hostedCourseStarted: (slug: string) => void;
   setSkipLeavingDialog: (v: boolean) => void;
@@ -362,6 +376,8 @@ export const useLmsStore = create<LmsState>()(
   labLaunch: "new-tab",
   completionFlow: "ask-on-next",
   oraFlow: "staff",
+  oraLayout: "accordion",
+  oraAvailability: "open",
   hostedCoursesStarted: {},
   skipLeavingDialog: false,
 
@@ -407,7 +423,7 @@ export const useLmsStore = create<LmsState>()(
       delete next[topicId];
       return { watched: next };
     }),
-  oraSubmit: (topicId, fileName) =>
+  oraSubmit: (topicId, fileName, answers) =>
     set((s) => ({
       oraState: {
         ...s.oraState,
@@ -415,6 +431,7 @@ export const useLmsStore = create<LmsState>()(
           ...(s.oraState[topicId] ?? { reviewsGiven: 0, reviewsReceived: 0 }),
           submitted: true,
           fileName,
+          answers,
         },
       },
     })),
@@ -647,6 +664,14 @@ export const useLmsStore = create<LmsState>()(
       };
     });
   },
+  setOraLayout: (oraLayout) => {
+    track("preview_toggle", { feature: "ora_layout", value: oraLayout });
+    set({ oraLayout });
+  },
+  setOraAvailability: (oraAvailability) => {
+    track("preview_toggle", { feature: "ora_availability", value: oraAvailability });
+    set({ oraAvailability });
+  },
   setCompletionFlow: (completionFlow) => {
     track("preview_toggle", { feature: "completion_flow", value: completionFlow });
     set({ completionFlow });
@@ -766,6 +791,7 @@ export const useLmsStore = create<LmsState>()(
         labLaunch: s.labLaunch,
         completionFlow: s.completionFlow,
         oraFlow: s.oraFlow,
+        oraLayout: s.oraLayout,
       }),
     },
   ),

@@ -15,7 +15,15 @@ import {
 } from "@/lib/content";
 import { watchedFraction } from "@/lib/playback/coverage";
 import { lineAt } from "@/lib/playback/lineAt";
-import { useLmsStore, type CompletionFlow, type DeviceMode, type LabLaunch, type OraFlow } from "@/lib/store";
+import {
+  useLmsStore,
+  type CompletionFlow,
+  type DeviceMode,
+  type LabLaunch,
+  type OraAvailability,
+  type OraFlow,
+  type OraLayout,
+} from "@/lib/store";
 import {
   AccessibilitySection,
   AppearanceSection,
@@ -75,8 +83,21 @@ const LAB_LAUNCHES: { value: LabLaunch; label: string }[] = [
 ];
 
 /** The five Studio ORA templates, in Studio's own words. */
+const ORA_LAYOUTS: { value: OraLayout; label: string }[] = [
+  { value: "accordion", label: "Accordion" },
+  { value: "stepper", label: "Stepper (option B)" },
+];
+
+const ORA_AVAILABILITY: { value: OraAvailability; label: string }[] = [
+  { value: "open", label: "Open" },
+  { value: "not-open", label: "Not open yet" },
+  { value: "closed", label: "Closed" },
+  { value: "cancelled", label: "Cancelled" },
+];
+
 const ORA_FLOWS: { value: OraFlow; label: string }[] = [
   { value: "staff", label: "Staff only" },
+  { value: "peer-staff", label: "Peer + Staff" },
   { value: "peer", label: "Peer only" },
   { value: "self", label: "Self only" },
   { value: "self-peer", label: "Self → Peer" },
@@ -180,6 +201,10 @@ export function DemoControlsMenu({
   const onOra = activeTopic ? topicFamily(activeTopic.type) === "ora" : false;
   const oraFlow = useLmsStore((s) => s.oraFlow);
   const setOraFlow = useLmsStore((s) => s.setOraFlow);
+  const oraLayout = useLmsStore((s) => s.oraLayout);
+  const setOraLayout = useLmsStore((s) => s.setOraLayout);
+  const oraAvailability = useLmsStore((s) => s.oraAvailability);
+  const setOraAvailability = useLmsStore((s) => s.setOraAvailability);
   const completionFlow = useLmsStore((s) => s.completionFlow);
   const setCompletionFlow = useLmsStore((s) => s.setCompletionFlow);
   // A video or podcast that completes at 90% played (BR-01): the shortcuts to test it.
@@ -346,33 +371,87 @@ export function DemoControlsMenu({
               ) : null}
 
               {onOra ? (
-                <Section title="ORA assessment">
-                  <div className={styles.stackLoose}>
-                    <div className={cn(styles.switch, styles.switchColumn)}>
-                      {ORA_FLOWS.map((f) => (
-                        <button
-                          key={f.value}
-                          type="button"
-                          aria-pressed={oraFlow === f.value}
-                          onClick={() => setOraFlow(f.value)}
-                          className={cn(
-                            "sk-text-body-small-semibold",
-                            styles.switchOption,
-                            styles.switchFill,
-                            oraFlow === f.value ? styles.switchOn : styles.switchOff,
-                          )}
-                        >
-                          {f.label}
-                        </button>
-                      ))}
+                <>
+                  <Section title="ORA assessment">
+                    <div className={styles.stackLoose}>
+                      <div className={cn(styles.switch, styles.switchColumn)}>
+                        {ORA_FLOWS.map((f) => (
+                          <button
+                            key={f.value}
+                            type="button"
+                            aria-pressed={oraFlow === f.value}
+                            onClick={() => setOraFlow(f.value)}
+                            className={cn(
+                              "sk-text-body-small-semibold",
+                              styles.switchOption,
+                              styles.switchFill,
+                              oraFlow === f.value ? styles.switchOn : styles.switchOff,
+                            )}
+                          >
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
+                      <p className={`sk-text-body-small-regular ${styles.note}`}>
+                        SkillUp uses Staff only (most ORAs), Peer + Staff (Final Projects) and Self
+                        only. The others are available in Studio, not used today. Switching starts
+                        the project again from the response.
+                      </p>
                     </div>
-                    <p className={`sk-text-body-small-regular ${styles.note}`}>
-                      Staff only is how SkillUp courses are set up today. The other four are the
-                      Studio templates, for review. Switching starts the project again from the
-                      response.
-                    </p>
-                  </div>
-                </Section>
+                  </Section>
+                  <Section title="ORA layout">
+                    <div className={styles.stackLoose}>
+                      <div className={styles.switch}>
+                        {ORA_LAYOUTS.map((o) => (
+                          <button
+                            key={o.value}
+                            type="button"
+                            aria-pressed={oraLayout === o.value}
+                            onClick={() => setOraLayout(o.value)}
+                            className={cn(
+                              "sk-text-body-small-semibold",
+                              styles.switchOption,
+                              styles.switchFill,
+                              oraLayout === o.value ? styles.switchOn : styles.switchOff,
+                            )}
+                          >
+                            {o.label}
+                          </button>
+                        ))}
+                      </div>
+                      <p className={`sk-text-body-small-regular ${styles.note}`}>
+                        Accordion is Open edX&apos;s own ORA view, what SkillUp shows today. The
+                        stepper needs extra development and is still to be reviewed.
+                      </p>
+                    </div>
+                  </Section>
+                  <Section title="ORA availability">
+                    <div className={styles.stackLoose}>
+                      <div className={cn(styles.switch, styles.switchColumn)}>
+                        {ORA_AVAILABILITY.map((o) => (
+                          <button
+                            key={o.value}
+                            type="button"
+                            aria-pressed={oraAvailability === o.value}
+                            onClick={() => setOraAvailability(o.value)}
+                            className={cn(
+                              "sk-text-body-small-semibold",
+                              styles.switchOption,
+                              styles.switchFill,
+                              oraAvailability === o.value ? styles.switchOn : styles.switchOff,
+                            )}
+                          >
+                            {o.label}
+                          </button>
+                        ))}
+                      </div>
+                      <p className={`sk-text-body-small-regular ${styles.note}`}>
+                        Open edX&apos;s messages when the ORA has not started, has closed, or the
+                        course team cancelled the submission.
+                      </p>
+                    </div>
+                  </Section>
+                </>
               ) : null}
 
               {onHandCompleted ? (
