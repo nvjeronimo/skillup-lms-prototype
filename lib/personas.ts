@@ -73,6 +73,7 @@ export const PERSONAS: Persona[] = [
       "leadership-in-remote-teams": null,
       "intro-to-product-analytics": 100,
       "business-analytics-with-python": null,
+      "six-sigma": null,
     },
   },
   {
@@ -93,6 +94,7 @@ export const PERSONAS: Persona[] = [
       "leadership-in-remote-teams": 100,
       "intro-to-product-analytics": null,
       "business-analytics-with-python": null,
+      "six-sigma": null,
     },
   },
   {
@@ -113,6 +115,7 @@ export const PERSONAS: Persona[] = [
       "leadership-in-remote-teams": null,
       "intro-to-product-analytics": 100,
       "business-analytics-with-python": 35,
+      "six-sigma": null,
     },
   },
   {
@@ -133,6 +136,7 @@ export const PERSONAS: Persona[] = [
       "leadership-in-remote-teams": 100,
       "intro-to-product-analytics": 100,
       "business-analytics-with-python": 20,
+      "six-sigma": null,
     },
   },
   {
@@ -153,6 +157,7 @@ export const PERSONAS: Persona[] = [
       "leadership-in-remote-teams": null,
       "intro-to-product-analytics": 100,
       "business-analytics-with-python": null,
+      "six-sigma": null,
     },
   },
   {
@@ -173,6 +178,7 @@ export const PERSONAS: Persona[] = [
       "leadership-in-remote-teams": null,
       "intro-to-product-analytics": 100,
       "business-analytics-with-python": null,
+      "six-sigma": null,
     },
   },
   {
@@ -193,6 +199,7 @@ export const PERSONAS: Persona[] = [
       "leadership-in-remote-teams": 18,
       "intro-to-product-analytics": 100,
       "business-analytics-with-python": null,
+      "six-sigma": null,
     },
   },
 ];
