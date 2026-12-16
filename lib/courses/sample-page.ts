@@ -161,7 +161,7 @@ export const GRAY: BadgeColor = "gray";
 
 export const SIX_SIGMA: CourseDetail = {
   slug: "six-sigma",
-  title: "Six Sigma for process improvement",
+  title: "Six Sigma for Process Improvement",
   imageSrc: "/platform/course-six-sigma.jpg",
   partners: ["Microsoft", "IBM"],
   deliveryMode: "Flexible Learning",
@@ -220,7 +220,7 @@ export const SIX_SIGMA: CourseDetail = {
   certificate: {
     status: "not-earned",
     courseId: "six-sigma",
-    courseLabel: "Six Sigma for process improvement",
+    courseLabel: "Six Sigma for Process Improvement",
     title: "Not earned yet, keep on track!",
     requirements: [
       { title: "Reach the passing grade", detail: "15% now · 70% needed", percent: 15 },
