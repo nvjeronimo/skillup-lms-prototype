@@ -97,7 +97,7 @@
       "css": [
         "--color-bg-hover"
       ],
-      "files": 25,
+      "files": 26,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/info": {
@@ -391,7 +391,7 @@
       "css": [
         "--color-border-success"
       ],
-      "files": 10,
+      "files": 11,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/success-soft": {
@@ -545,7 +545,7 @@
       "css": [
         "--color-icon-subtle"
       ],
-      "files": 22,
+      "files": 23,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/icon/success": {
@@ -1315,7 +1315,7 @@
       "css": [
         "--motion-duration-short4"
       ],
-      "files": 21,
+      "files": 22,
       "from": "web"
     },
     "3. Motion/easing/emphasized": {
