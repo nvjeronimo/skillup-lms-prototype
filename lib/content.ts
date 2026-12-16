@@ -1246,14 +1246,14 @@ export function getPodcast(topic: FlatTopic): PodcastContent {
 /* ----------------------------------------------------------------- ORA --- */
 
 /**
- * Open Response Assessment. SkillUp courses enable the staff step only today (Response → Grade
- * by the course team on a rubric; OR1, 28 Oct 2026); the other Studio templates run in the
- * prototype through the Demo control (`oraFlow`, ORA_FLOW_STEPS below). No Learner Training
- * step. `dueLabel` stays in the data but the player never shows it (no due dates, decision 036).
- * `requiredReviews` is the peer reviews the learner gives (and, in the demo, the reviews they
- * wait for); `overallCommentPrompt` heads the comment of the self and peer rubric forms. This is
- * the only topic type where the learner returns over days or weeks, so waiting and empty states
- * matter as much as the forms.
+ * Open Response Assessment, as SkillUp runs it (production, checked 16 Dec 2026): most ORAs are
+ * Staff only; the Final Projects are Peer + Staff, with several written prompts (one rubric
+ * criterion each), the text response required and an optional file (the "PDF and images"
+ * preset). The other Studio templates run through the Demo control (`oraFlow`, ORA_FLOW_STEPS).
+ * No Learner Training step. Open edX shows each step's due date; SkillUp leaves the Studio default
+ * (ORA_DEFAULT_DUE), which the accordion shows as Open edX does. `requiredReviews` is the peer
+ * reviews the learner gives (and, in the demo, the reviews they wait for); `overallCommentPrompt`
+ * heads the comment of the self and peer rubric forms.
  */
 export type OraStep = "response" | "self" | "peer" | "grade";
 
@@ -1261,11 +1261,17 @@ export type OraStep = "response" | "self" | "peer" | "grade";
 export type OraAssessment = "self" | "peer" | "staff";
 
 /**
- * The assessment steps of each Studio ORA template (Open edX "Assessment steps"). Staff only is
- * SkillUp's configuration today; the other four are proposals (Rashid, 11 Dec 2026).
+ * The assessment steps of each Studio ORA template (Open edX "Assessment steps"). SkillUp uses
+ * Staff only (about 90% of ORAs), Peer + Staff (the Final Projects; Studio has no template for it,
+ * the course team ticks both steps) and Self only (some courses). The rest are available in Studio
+ * and not used by SkillUp today.
  */
-export const ORA_FLOW_STEPS: Record<"staff" | "peer" | "self" | "self-peer" | "self-staff", OraAssessment[]> = {
+export const ORA_FLOW_STEPS: Record<
+  "staff" | "peer-staff" | "peer" | "self" | "self-peer" | "self-staff",
+  OraAssessment[]
+> = {
   staff: ["staff"],
+  "peer-staff": ["peer", "staff"],
   peer: ["peer"],
   self: ["self"],
   "self-peer": ["self", "peer"],
@@ -1289,6 +1295,21 @@ export interface OraCriterion {
   options: { points: number; label: string }[];
 }
 
+/** Studio's three choices for the text response and for file uploads. */
+export type OraResponseRule = "required" | "optional" | "none";
+
+/** One prompt of the ORA, with its own answer box. */
+export interface OraPrompt {
+  title: string;
+  text: string;
+}
+
+/** Studio's "PDF and images" file-type preset, what SkillUp's ORAs accept (16 Dec 2026). */
+export const ORA_PDF_AND_IMAGES = [".pdf", ".gif", ".jpg", ".jpeg", ".jfif", ".pjpeg", ".pjp", ".png"];
+
+/** The Studio default due date of every ORA step, which SkillUp leaves as is. */
+export const ORA_DEFAULT_DUE = "Jan 1, 2029";
+
 export interface OraContent {
   brief: string;
   deliverable: string;
@@ -1298,6 +1319,30 @@ export interface OraContent {
   criteria: OraCriterion[];
   /** Overall comment prompt of the self and peer rubric forms. */
   overallCommentPrompt: string;
+  /** The prompts; default one per rubric criterion, as in SkillUp's Final Projects. */
+  prompts?: OraPrompt[];
+  /** Text response: SkillUp sets Required. */
+  textResponse?: OraResponseRule;
+  /** File upload: SkillUp sets Optional. */
+  fileUpload?: OraResponseRule;
+}
+
+/** The response settings with SkillUp's defaults filled in. */
+export function oraResponse(ora: OraContent): {
+  prompts: OraPrompt[];
+  textResponse: OraResponseRule;
+  fileUpload: OraResponseRule;
+} {
+  return {
+    prompts:
+      ora.prompts ??
+      ora.criteria.map((c, i) => ({
+        title: `Prompt ${i + 1}`,
+        text: `${c.label.replace(/^Task \d+ · /, "")} (${c.maxPoints} pts)`,
+      })),
+    textResponse: ora.textResponse ?? "required",
+    fileUpload: ora.fileUpload ?? "optional",
+  };
 }
 
 export function getOra(topic: FlatTopic): OraContent {
@@ -1310,7 +1355,7 @@ export function getOra(topic: FlatTopic): OraContent {
       "Submit your plan as a PDF or DOCX, 1–2 pages, including at least one control chart sketch.",
     dueLabel: "Due 25 Oct 2026",
     requiredReviews: 1,
-    acceptedTypes: [".pdf", ".docx", ".png", ".jpg"],
+    acceptedTypes: ORA_PDF_AND_IMAGES,
     overallCommentPrompt: "What should the learner keep, and what should they change?",
     criteria: [
       {
