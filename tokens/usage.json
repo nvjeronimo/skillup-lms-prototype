@@ -1000,7 +1000,7 @@
       "css": [
         "--sk-space-3xl"
       ],
-      "files": 1,
+      "files": 2,
       "from": "name"
     },
     "2. Responsive 📐/Spacing/4xl": {
@@ -1371,6 +1371,7 @@
     "--font-open-sans",
     "--font-plus-jakarta",
     "--mod",
+    "--ora-prompt-sep",
     "--ring-color",
     "--row",
     "--sk-arrive-delay",
