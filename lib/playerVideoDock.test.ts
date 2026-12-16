@@ -6,6 +6,9 @@ import {
   dockAfterTouch,
   dockAfterWheel,
   nextTopicHeaderHide,
+  transcriptMinHeight,
+  TRANSCRIPT_MIN_TEXT_LINES,
+  undockedVideoCap,
 } from "./playerVideoDock";
 
 describe("dockAfterScroll", () => {
@@ -187,5 +190,42 @@ describe("nextTopicHeaderHide", () => {
     expect(
       nextTopicHeaderHide({ hide: 80, full: 80, deltaY: Number.NEGATIVE_INFINITY, atTop: false }),
     ).toEqual({ hide: 80, consumed: false });
+  });
+});
+
+describe("undockedVideoCap", () => {
+  it("leaves the 50dvh player alone when the list already has two lines", () => {
+    expect(undockedVideoCap({ playerHeight: 500, linesHeight: 120, minLines: 60, floor: 240 })).toBeGreaterThan(500);
+  });
+
+  it("takes from the player only what the list lacks (1280×800: 400 player, 8 list)", () => {
+    expect(undockedVideoCap({ playerHeight: 400, linesHeight: 8, minLines: 60, floor: 240 })).toBe(348);
+  });
+
+  it("never goes below the docked height", () => {
+    expect(undockedVideoCap({ playerHeight: 250, linesHeight: 0, minLines: 60, floor: 240 })).toBe(240);
+  });
+});
+
+describe("transcriptMinHeight", () => {
+  it("reaches the second cue's first line when the first cue is one line", () => {
+    expect(TRANSCRIPT_MIN_TEXT_LINES).toBe(2);
+    expect(
+      transcriptMinHeight({
+        cues: [{ top: 8, height: 24 }, { top: 52, height: 48 }],
+        lineHeight: 24,
+        paddingBottom: 4,
+      }),
+    ).toBe(52 + 24 + 4);
+  });
+
+  it("stops inside the first cue when it wraps onto two lines", () => {
+    expect(
+      transcriptMinHeight({
+        cues: [{ top: 8, height: 48 }, { top: 76, height: 24 }],
+        lineHeight: 24,
+        paddingBottom: 4,
+      }),
+    ).toBe(8 + 48 + 4);
   });
 });
