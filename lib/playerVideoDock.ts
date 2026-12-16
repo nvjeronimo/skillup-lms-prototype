@@ -102,3 +102,26 @@ export function nextTopicHeaderHide(s: HeaderHideInput): HeaderHideResult {
   }
   return { hide, consumed: false };
 }
+
+/**
+ * The tab panel under an undocked player keeps at least this much height: the Language row,
+ * about three transcript lines and the like/dislike row. Without it a 50dvh player on a short
+ * screen (1280×800) left the transcript list 8px tall until the learner scrolled (16 Dec 2026).
+ */
+export const VIDEO_PANEL_MIN_PX = 192;
+
+/**
+ * Height cap (px) for the undocked player so the panel under it keeps `minPanel`. The player
+ * and the panel share one fixed column, so the player gives up exactly what the panel lacks,
+ * never below `floor` (the docked height). A tall screen gets a cap above the player's own
+ * height, which the full-height rule (50dvh, 16:9) then wins.
+ */
+export function undockedVideoCap(s: {
+  playerHeight: number;
+  panelHeight: number;
+  minPanel?: number;
+  floor: number;
+}): number {
+  const min = s.minPanel ?? VIDEO_PANEL_MIN_PX;
+  return Math.max(s.floor, Math.round(s.playerHeight + s.panelHeight - min));
+}

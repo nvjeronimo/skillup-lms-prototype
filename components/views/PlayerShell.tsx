@@ -42,6 +42,7 @@ import {
   dockAfterWheel,
   headerKeyDelta,
   nextTopicHeaderHide,
+  undockedVideoCap,
   VIDEO_DOCK_AFTER_PX,
 } from "@/lib/playerVideoDock";
 import { useDialog } from "@/lib/useDialog";
@@ -100,6 +101,9 @@ export interface PlayerShellProps {
   topicId: string;
   children: React.ReactNode;
 }
+
+/** Docked player heights per viewport (DS Phase-1 §0). Also the floor of the undocked cap. */
+const VIDEO_DOCK = { mobile: 160, tablet: 180, desktop: 240 } as const;
 
 export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps) {
   const router = useRouter();
@@ -220,6 +224,34 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
     ro.observe(inner);
     return () => ro.disconnect();
   }, [topicId, applyHeaderHide]);
+  // A 50dvh player on a short screen left the tab panel under it a few px tall: at 1280×800 the
+  // transcript list was 8px until the learner scrolled (QA, 16 Dec 2026). While undocked, the
+  // player gives up what the panel lacks to keep VIDEO_PANEL_MIN_PX, down to the docked height.
+  const tabPanelRef = React.useRef<HTMLDivElement>(null);
+  const [videoCap, setVideoCap] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    setVideoCap(null);
+  }, [topicId]);
+  React.useEffect(() => {
+    const panel = tabPanelRef.current;
+    const band = bodyRef.current?.querySelector<HTMLElement>("[data-video-band]");
+    if (!panel || !band || videoDocked || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const player = band.firstElementChild as HTMLElement | null;
+      if (!player) return;
+      const cap = undockedVideoCap({
+        playerHeight: player.offsetHeight,
+        panelHeight: panel.offsetHeight,
+        floor: VIDEO_DOCK[bp],
+      });
+      setVideoCap((prev) => (prev === cap ? prev : cap));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(panel);
+    ro.observe(band);
+    return () => ro.disconnect();
+  }, [topicId, bp, videoDocked]);
   React.useEffect(() => {
     const root = bodyRef.current;
     if (!root || !innerVideoScroll) return;
@@ -428,8 +460,12 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
     tablet: "min(50dvh, 56.25cqi)",
     desktop: "min(50dvh, 56.25cqi)",
   } as const;
-  const VIDEO_DOCK = { mobile: 160, tablet: 180, desktop: 240 } as const;
-  const videoHeight = videoDocked ? VIDEO_DOCK[bp] : VIDEO_FULL[bp];
+  const videoFull = VIDEO_FULL[bp];
+  const videoHeight = videoDocked
+    ? VIDEO_DOCK[bp]
+    : videoCap == null
+      ? videoFull
+      : `min(${typeof videoFull === "number" ? `${videoFull}px` : videoFull}, ${videoCap}px)`;
 
   // Option A — Nav in footer · action in content.
   // Quiz / Practice / Activity carry their OWN action inside the content frame
@@ -919,7 +955,7 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
                         ) : null}
                         {/* The tab fills what is left under the player. Its own text scrolls; a footer
                         in the tab (like/dislike, download all, the notes hint) stays at the bottom. */}
-                        <div className={styles.tabPanel}>
+                        <div ref={tabPanelRef} className={styles.tabPanel}>
                           <TopicEndActionContext.Provider value={endAction}>
                             {children}
                           </TopicEndActionContext.Provider>

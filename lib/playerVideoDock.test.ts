@@ -6,6 +6,8 @@ import {
   dockAfterTouch,
   dockAfterWheel,
   nextTopicHeaderHide,
+  undockedVideoCap,
+  VIDEO_PANEL_MIN_PX,
 } from "./playerVideoDock";
 
 describe("dockAfterScroll", () => {
@@ -187,5 +189,23 @@ describe("nextTopicHeaderHide", () => {
     expect(
       nextTopicHeaderHide({ hide: 80, full: 80, deltaY: Number.NEGATIVE_INFINITY, atTop: false }),
     ).toEqual({ hide: 80, consumed: false });
+  });
+});
+
+describe("undockedVideoCap", () => {
+  it("1280×800 (400 player, 12 panel): the floor wins, the panel gets 172", () => {
+    expect(undockedVideoCap({ playerHeight: 400, panelHeight: 12, floor: 240 })).toBe(240);
+  });
+
+  it("gives the panel its minimum when the player can spare it", () => {
+    expect(undockedVideoCap({ playerHeight: 450, panelHeight: 126, floor: 240 })).toBe(450 + 126 - VIDEO_PANEL_MIN_PX);
+  });
+
+  it("never goes below the docked height", () => {
+    expect(undockedVideoCap({ playerHeight: 360, panelHeight: 36, floor: 240 })).toBe(240);
+  });
+
+  it("is above the player when the panel already has room, so 50dvh still wins", () => {
+    expect(undockedVideoCap({ playerHeight: 400, panelHeight: 400, floor: 240 })).toBeGreaterThan(400);
   });
 });
