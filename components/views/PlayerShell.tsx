@@ -42,6 +42,7 @@ import {
   dockAfterWheel,
   headerKeyDelta,
   nextTopicHeaderHide,
+  transcriptMinHeight,
   undockedVideoCap,
   VIDEO_DOCK_AFTER_PX,
 } from "@/lib/playerVideoDock";
@@ -224,9 +225,10 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
     ro.observe(inner);
     return () => ro.disconnect();
   }, [topicId, applyHeaderHide]);
-  // A 50dvh player on a short screen left the tab panel under it a few px tall: at 1280×800 the
-  // transcript list was 8px until the learner scrolled (QA, 16 Dec 2026). While undocked, the
-  // player gives up what the panel lacks to keep VIDEO_PANEL_MIN_PX, down to the docked height.
+  // A 50dvh player on a short screen left the transcript list a few px tall: at 1280×800 it was
+  // 8px until the learner scrolled (QA, 16 Dec 2026). The player still opens at half the screen
+  // (Nelson, 22 Oct 2026); while undocked it gives up only what the list needs to show two lines
+  // of text (Nelson, 16 Dec 2026), and never goes below the docked height. Other tabs: no cap.
   const tabPanelRef = React.useRef<HTMLDivElement>(null);
   const [videoCap, setVideoCap] = React.useState<number | null>(null);
   React.useEffect(() => {
@@ -238,10 +240,27 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
     if (!panel || !band || videoDocked || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       const player = band.firstElementChild as HTMLElement | null;
-      if (!player) return;
+      const lines = panel.querySelector<HTMLElement>("[data-transcript-lines]");
+      const texts = lines ? [...lines.querySelectorAll<HTMLElement>(".sk-text-body-medium-regular")] : [];
+      const text = texts[0];
+      if (!player || !lines || !text) {
+        setVideoCap(null);
+        return;
+      }
+      const listStyle = window.getComputedStyle(lines);
+      const listTop = lines.getBoundingClientRect().top - lines.scrollTop;
+      const minLines = transcriptMinHeight({
+        cues: texts.slice(0, 2).map((t) => {
+          const r = t.getBoundingClientRect();
+          return { top: r.top - listTop, height: r.height };
+        }),
+        lineHeight: parseFloat(window.getComputedStyle(text).lineHeight) || 24,
+        paddingBottom: parseFloat(listStyle.paddingBottom) || 0,
+      });
       const cap = undockedVideoCap({
         playerHeight: player.offsetHeight,
-        panelHeight: panel.offsetHeight,
+        linesHeight: lines.offsetHeight,
+        minLines,
         floor: VIDEO_DOCK[bp],
       });
       setVideoCap((prev) => (prev === cap ? prev : cap));
@@ -250,7 +269,12 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
     const ro = new ResizeObserver(measure);
     ro.observe(panel);
     ro.observe(band);
-    return () => ro.disconnect();
+    const mo = new MutationObserver(measure);
+    mo.observe(panel, { childList: true, subtree: true });
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
   }, [topicId, bp, videoDocked]);
   React.useEffect(() => {
     const root = bodyRef.current;

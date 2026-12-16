@@ -6,8 +6,9 @@ import {
   dockAfterTouch,
   dockAfterWheel,
   nextTopicHeaderHide,
+  transcriptMinHeight,
+  TRANSCRIPT_MIN_TEXT_LINES,
   undockedVideoCap,
-  VIDEO_PANEL_MIN_PX,
 } from "./playerVideoDock";
 
 describe("dockAfterScroll", () => {
@@ -193,19 +194,38 @@ describe("nextTopicHeaderHide", () => {
 });
 
 describe("undockedVideoCap", () => {
-  it("1280×800 (400 player, 12 panel): the floor wins, the panel gets 172", () => {
-    expect(undockedVideoCap({ playerHeight: 400, panelHeight: 12, floor: 240 })).toBe(240);
+  it("leaves the 50dvh player alone when the list already has two lines", () => {
+    expect(undockedVideoCap({ playerHeight: 500, linesHeight: 120, minLines: 60, floor: 240 })).toBeGreaterThan(500);
   });
 
-  it("gives the panel its minimum when the player can spare it", () => {
-    expect(undockedVideoCap({ playerHeight: 450, panelHeight: 126, floor: 240 })).toBe(450 + 126 - VIDEO_PANEL_MIN_PX);
+  it("takes from the player only what the list lacks (1280×800: 400 player, 8 list)", () => {
+    expect(undockedVideoCap({ playerHeight: 400, linesHeight: 8, minLines: 60, floor: 240 })).toBe(348);
   });
 
   it("never goes below the docked height", () => {
-    expect(undockedVideoCap({ playerHeight: 360, panelHeight: 36, floor: 240 })).toBe(240);
+    expect(undockedVideoCap({ playerHeight: 250, linesHeight: 0, minLines: 60, floor: 240 })).toBe(240);
+  });
+});
+
+describe("transcriptMinHeight", () => {
+  it("reaches the second cue's first line when the first cue is one line", () => {
+    expect(TRANSCRIPT_MIN_TEXT_LINES).toBe(2);
+    expect(
+      transcriptMinHeight({
+        cues: [{ top: 8, height: 24 }, { top: 52, height: 48 }],
+        lineHeight: 24,
+        paddingBottom: 4,
+      }),
+    ).toBe(52 + 24 + 4);
   });
 
-  it("is above the player when the panel already has room, so 50dvh still wins", () => {
-    expect(undockedVideoCap({ playerHeight: 400, panelHeight: 400, floor: 240 })).toBeGreaterThan(400);
+  it("stops inside the first cue when it wraps onto two lines", () => {
+    expect(
+      transcriptMinHeight({
+        cues: [{ top: 8, height: 48 }, { top: 76, height: 24 }],
+        lineHeight: 24,
+        paddingBottom: 4,
+      }),
+    ).toBe(8 + 48 + 4);
   });
 });

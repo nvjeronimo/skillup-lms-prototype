@@ -104,24 +104,47 @@ export function nextTopicHeaderHide(s: HeaderHideInput): HeaderHideResult {
 }
 
 /**
- * The tab panel under an undocked player keeps at least this much height: the Language row,
- * about three transcript lines and the like/dislike row. Without it a 50dvh player on a short
- * screen (1280×800) left the transcript list 8px tall until the learner scrolled (16 Dec 2026).
+ * How many lines of transcript text stay visible under an undocked player (Nelson, 16 Dec 2026).
+ * Without a minimum, a 50dvh player on a short screen (1280×800) left the transcript list 8px
+ * tall until the learner scrolled.
  */
-export const VIDEO_PANEL_MIN_PX = 192;
+export const TRANSCRIPT_MIN_TEXT_LINES = 2;
 
 /**
- * Height cap (px) for the undocked player so the panel under it keeps `minPanel`. The player
- * and the panel share one fixed column, so the player gives up exactly what the panel lacks,
- * never below `floor` (the docked height). A tall screen gets a cap above the player's own
- * height, which the full-height rule (50dvh, 16:9) then wins.
+ * Height cap (px) for the undocked player so the transcript list under it keeps `minLines` px.
+ * The player and the list share one fixed column, so the player gives up exactly what the list
+ * lacks, never below `floor` (the docked height). When the list already has room the cap is
+ * above the player's own height, and the full-height rule (50dvh, decision of 22 Oct) wins.
  */
 export function undockedVideoCap(s: {
   playerHeight: number;
-  panelHeight: number;
-  minPanel?: number;
+  linesHeight: number;
+  minLines: number;
   floor: number;
 }): number {
-  const min = s.minPanel ?? VIDEO_PANEL_MIN_PX;
-  return Math.max(s.floor, Math.round(s.playerHeight + s.panelHeight - min));
+  return Math.max(s.floor, Math.round(s.playerHeight + s.linesHeight - s.minLines));
+}
+
+/**
+ * Height the transcript list needs to show `lines` lines of text. `cues` are the text blocks in
+ * order, each with its top (relative to the list's top, scroll and padding included) and its
+ * height; a cue can wrap onto several lines, and cues sit apart (gap, row padding), so the list
+ * has to reach the bottom of the nth real text line, not n line-heights. Then its bottom padding.
+ */
+export function transcriptMinHeight(s: {
+  cues: { top: number; height: number }[];
+  lineHeight: number;
+  paddingBottom: number;
+  lines?: number;
+}): number {
+  let need = s.lines ?? TRANSCRIPT_MIN_TEXT_LINES;
+  let bottom = 0;
+  for (const cue of s.cues) {
+    const cueLines = Math.max(1, Math.round(cue.height / s.lineHeight));
+    const take = Math.min(need, cueLines);
+    bottom = cue.top + take * s.lineHeight;
+    need -= take;
+    if (need <= 0) break;
+  }
+  return Math.ceil(bottom + s.paddingBottom);
 }

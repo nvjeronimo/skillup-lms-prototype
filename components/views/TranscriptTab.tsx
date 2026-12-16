@@ -264,7 +264,7 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
       </div>
 
       <div className={styles.linesFrame}>
-        <div className={cn("sk-scroll", styles.lines, CONTENT_BLEED[bp])}>
+        <div data-transcript-lines="" className={cn("sk-scroll", styles.lines, CONTENT_BLEED[bp])}>
           {transcript.map((line) => {
             const note = notes.find((n) => n.transcriptLineId === line.id && n.topicId === topicId);
             const hasNote = Boolean(note);
