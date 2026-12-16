@@ -1,14 +1,17 @@
 import * as React from "react";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
+import { Collapse } from "@/components/atoms/Collapse";
 import { InlineAlert } from "@/components/atoms/InlineAlert";
 import { OptionRadio } from "@/components/views/LessonBlocks";
 import {
   getOra,
   oraGrader,
   oraMaxPoints,
+  oraResponse,
+  ORA_DEFAULT_DUE,
   ORA_FLOW_STEPS,
   type OraAssessment,
   type OraContent,
@@ -16,29 +19,36 @@ import {
   type ReadingOpenResponse,
 } from "@/lib/content";
 import { getTopic } from "@/lib/data";
-import { useLmsStore } from "@/lib/store";
+import { useLmsStore, type OraAvailability } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import styles from "./OraView.module.css";
 
 /**
  * ORA — the only topic type the learner returns to over days or weeks.
- * One pipeline, Open edX order: Your response → [Assess yourself] → [Review peers] → Your grade.
- * Which steps run is the Studio template (Demo menu › ORA assessment; store `oraFlow`):
- * Staff only (SkillUp's configuration today, OR1 of Nelson's SKO match review, 28 Oct 2026, and
- * the default), Peer only, Self only, Self → Peer, Self → Staff (proposals, 11 Dec 2026).
+ * One pipeline, Open edX order: Your response → [Assess yourself] → [Review peers] → [Staff grade]
+ * → Your grade. Which steps run is the Studio template (Demo menu › ORA assessment; store
+ * `oraFlow`): Staff only (most SkillUp ORAs, the default), Peer + Staff (SkillUp's Final Projects),
+ * Self only, and the templates SkillUp does not use (Peer only, Self → Peer, Self → Staff).
  * Grading follows Open edX: staff overrides everything; with self and peer only the peer score
- * counts (median per criterion); self counts only in Self only. No Learner Training step and no
- * due dates (SkillUp configures only the course start and end dates, decision 036).
+ * counts (median per criterion); self counts only in Self only. No Learner Training step.
  *
- * Completion is the platform's, not the learner's: the topic completes by itself once every step
- * the learner owns is done (response submitted, self-assessment given, required peer reviews
- * given; footer-contract.md row 8). It never waits for the grade, and there is no Mark as Complete
- * button anywhere in the journey.
+ * Layout (Nelson, 16 Dec 2026; store `oraLayout`): the ACCORDION is the default. It is Open edX's
+ * own ORA view, what SkillUp shows today, so it needs no extra development: numbered step rows that
+ * fold open, each with its due date and status, the current step open, Your grade last. The
+ * STEPPER is option B: extra development, still to be reviewed and approved.
+ *
+ * Completion follows Open edX: an ORA is a scored block, so it completes when its score is
+ * published (openedx completion `scorable_block_completion`): after the staff grade (Staff only,
+ * Peer + Staff, Self → Staff), the peer grade (Peer only, Self → Peer) or the self-assessment
+ * (Self only). There is no Mark as Complete button anywhere in the journey. In Peer + Staff the
+ * staff grade can come before any peer review; the peer step then counts as done ("0 completed").
  */
 export function OraView({ topicId }: { topicId: string }) {
   const topic = getTopic(topicId);
   const ora = React.useMemo(() => (topic ? getOra(topic) : null), [topicId]); // eslint-disable-line react-hooks/exhaustive-deps
   const flow = useLmsStore((s) => s.oraFlow);
+  const layout = useLmsStore((s) => s.oraLayout);
+  const availability = useLmsStore((s) => s.oraAvailability);
   const state = useLmsStore((s) => s.oraState[topicId]);
   const oraSubmit = useLmsStore((s) => s.oraSubmit);
   const oraSelfAssess = useLmsStore((s) => s.oraSelfAssess);
@@ -53,32 +63,37 @@ export function OraView({ topicId }: { topicId: string }) {
   const grader = oraGrader(assessments);
   const hasSelf = assessments.includes("self");
   const hasPeer = assessments.includes("peer");
+  const hasStaff = assessments.includes("staff");
   const required = ora?.requiredReviews ?? 1;
 
   const submitted = state?.submitted ?? false;
   const selfDone = typeof state?.selfScore === "number";
   const reviewsGiven = state?.reviewsGiven ?? 0;
-  const quotaMet = reviewsGiven >= required;
-  const learnerDone = submitted && (!hasSelf || selfDone) && (!hasPeer || quotaMet);
-
-  // Every learner-owned step done: the topic is complete, whatever the grade does next.
-  React.useEffect(() => {
-    if (ora && learnerDone && !isCompleted) markComplete(topicId, { silent: true });
-  }, [ora, learnerDone, isCompleted, markComplete, topicId]);
-
-  if (!topic || !ora) return null;
 
   // Self only: the learner's own score is the grade, released at once.
   const score = grader === "self" ? state?.selfScore : state?.score;
   const graded = typeof score === "number";
+  // A staff grade closes every learner step (Open edX: the peer step then reads "0 completed" and
+  // counts as done).
+  const staffGraded = graded && Boolean(state?.staffOverride);
+  const quotaMet = reviewsGiven >= required || staffGraded;
+
+  // Open edX: the ORA completes when its score is published.
+  React.useEffect(() => {
+    if (ora && graded && !isCompleted) markComplete(topicId, { silent: true });
+  }, [ora, graded, isCompleted, markComplete, topicId]);
+
+  if (!topic || !ora) return null;
 
   const step: OraStep = !submitted
     ? "response"
-    : hasSelf && !selfDone
-      ? "self"
-      : hasPeer && !quotaMet
-        ? "peer"
-        : "grade";
+    : staffGraded
+      ? "grade"
+      : hasSelf && !selfDone
+        ? "self"
+        : hasPeer && !quotaMet
+          ? "peer"
+          : "grade";
 
   const steps: StepItem[] = [
     { id: "response", label: "Your response", done: submitted },
@@ -100,58 +115,464 @@ export function OraView({ topicId }: { topicId: string }) {
     return "The course team will grade it.";
   };
 
+  const simulateGrade = (staff: boolean) =>
+    oraReceiveGrade(topicId, demoGradeScore(ora, staff ? 1 : 2), staff);
+
+  const bodies: Record<OraStep, React.ReactNode> = {
+    response: (
+      <ResponseStep
+        ora={ora}
+        assessments={assessments}
+        bare={layout === "accordion"}
+        onSubmit={(name, answers) => {
+          oraSubmit(topicId, name, answers);
+          showToast(`Response submitted. ${nextAfter("response")}`);
+        }}
+      />
+    ),
+    self: (
+      <SelfStep
+        ora={ora}
+        grader={grader}
+        fileName={state?.fileName}
+        onSubmit={(points) => {
+          oraSelfAssess(topicId, points);
+          showToast(`Self-assessment submitted. ${nextAfter("self")}`);
+        }}
+      />
+    ),
+    peer: (
+      <PeerStep
+        ora={ora}
+        reviewsGiven={reviewsGiven}
+        onSimulateStaffGrade={hasStaff ? () => simulateGrade(true) : undefined}
+        onSubmitReview={() => {
+          oraGivePeerReview(topicId);
+          showToast(
+            reviewsGiven + 1 >= required
+              ? hasStaff
+                ? "Review submitted. The course team will grade your response."
+                : "Review submitted. Your grade arrives once your peers have reviewed you."
+              : "Review submitted. One more to go.",
+          );
+        }}
+      />
+    ),
+    grade: graded ? (
+      <GradeStep
+        ora={ora}
+        score={score!}
+        grader={state?.staffOverride ? "staff" : grader}
+        replacedPeer={Boolean(state?.staffOverride) && grader === "peer"}
+        peerPending={hasPeer && hasStaff}
+        selfScore={grader !== "self" ? state?.selfScore : undefined}
+      />
+    ) : (
+      <WaitingStep
+        grader={grader}
+        required={required}
+        reviewsReceived={state?.reviewsReceived ?? 0}
+        onSimulate={simulateGrade}
+      />
+    ),
+  };
+
+  // Availability as Open edX applies it: before the start nothing has happened yet; a cancelled
+  // submission has no grade (zero); an ORA that closes after it was graded still reads complete.
+  const avail: OraAvailability = availability === "closed" && graded ? "open" : availability;
+  const notOpen = avail === "not-open";
+  const cancelled = avail === "cancelled";
+
+  if (layout === "accordion") {
+    return (
+      <div className={styles.root}>
+        <OraAccordion
+          ora={ora}
+          availability={avail}
+          step={notOpen ? "response" : step}
+          submitted={!notOpen && submitted}
+          selfDone={!notOpen && selfDone}
+          selfScore={state?.selfScore}
+          reviewsGiven={notOpen ? 0 : reviewsGiven}
+          quotaMet={!notOpen && !cancelled && quotaMet}
+          graded={!notOpen && !cancelled && graded}
+          score={score}
+          hasSelf={hasSelf}
+          hasPeer={hasPeer}
+          hasStaff={hasStaff}
+          fileName={state?.fileName}
+          answers={state?.answers}
+          bodies={bodies}
+        />
+      </div>
+    );
+  }
+
+  // Option B: the stepper, one step at a time.
   return (
     <div className={styles.root}>
       <Stepper steps={steps} step={step} />
+      {avail !== "open" ? <AvailabilityNotice availability={avail} /> : bodies[step]}
+    </div>
+  );
+}
 
-      {step === "response" ? (
-        <ResponseStep
-          ora={ora}
-          assessments={assessments}
-          onSubmit={(name) => {
-            oraSubmit(topicId, name);
-            showToast(`Response submitted. ${nextAfter("response")}`);
-          }}
-        />
-      ) : step === "self" ? (
-        <SelfStep
-          ora={ora}
-          grader={grader}
-          fileName={state?.fileName}
-          onSubmit={(points) => {
-            oraSelfAssess(topicId, points);
-            showToast(`Self-assessment submitted. ${nextAfter("self")}`);
-          }}
-        />
-      ) : step === "peer" ? (
-        <PeerStep
-          ora={ora}
-          reviewsGiven={reviewsGiven}
-          onSubmitReview={() => {
-            oraGivePeerReview(topicId);
-            showToast(
-              reviewsGiven + 1 >= required
-                ? "Review submitted. This topic is complete; your grade arrives once your peers have reviewed you."
-                : "Review submitted. One more to go.",
-            );
-          }}
-        />
-      ) : graded ? (
-        <GradeStep
-          ora={ora}
-          score={score!}
-          grader={state?.staffOverride ? "staff" : grader}
-          replacedPeer={Boolean(state?.staffOverride) && grader === "peer"}
-          selfScore={grader !== "self" ? state?.selfScore : undefined}
-        />
+/* ---- Open edX's top messages when the ORA is not open ---- */
+const AVAILABILITY_COPY: Record<
+  Exclude<OraAvailability, "open">,
+  { tone: "info" | "warning" | "error"; title: string; text: string }
+> = {
+  "not-open": {
+    tone: "info",
+    title: "Not available yet",
+    text: "This task is not yet available. Check back to complete the assignment once this section has opened.",
+  },
+  closed: {
+    tone: "warning",
+    title: "This assignment has closed",
+    text: "One or more deadlines for this assignment have passed. You will receive an incomplete grade for this assignment.",
+  },
+  cancelled: {
+    tone: "error",
+    title: "Your submission has been cancelled",
+    text: "You will receive a grade of zero unless the course team resets your assessment to allow you to resubmit a response.",
+  },
+};
+
+function AvailabilityNotice({ availability }: { availability: Exclude<OraAvailability, "open"> }) {
+  const c = AVAILABILITY_COPY[availability];
+  return <InlineAlert tone={c.tone} title={c.title} description={c.text} />;
+}
+
+/* ---- Accordion (default): Open edX's own ORA view, in the DS ---- */
+type AccRow = {
+  id: OraStep | "staff";
+  label: string;
+  status: { label: string; color: "green" | "brand" | "gray" | "yellow" | "red" };
+  /** Open edX shows a due date on the learner's steps (Studio default when none is set). */
+  due: boolean;
+  body: React.ReactNode | null;
+};
+
+function OraAccordion({
+  ora,
+  availability,
+  step,
+  submitted,
+  selfDone,
+  selfScore,
+  reviewsGiven,
+  quotaMet,
+  graded,
+  score,
+  hasSelf,
+  hasPeer,
+  hasStaff,
+  fileName,
+  answers,
+  bodies,
+}: {
+  ora: OraContent;
+  availability: OraAvailability;
+  step: OraStep;
+  submitted: boolean;
+  selfDone: boolean;
+  selfScore?: number;
+  reviewsGiven: number;
+  quotaMet: boolean;
+  graded: boolean;
+  score?: number;
+  hasSelf: boolean;
+  hasPeer: boolean;
+  hasStaff: boolean;
+  fileName?: string;
+  answers?: string[];
+  bodies: Record<OraStep, React.ReactNode>;
+}) {
+  const max = oraMaxPoints(ora);
+  const open = availability === "open";
+  const [expanded, setExpanded] = React.useState<Set<string>>(() => new Set([step]));
+  // The step the learner has to do next opens by itself; the others keep what the learner chose.
+  React.useEffect(() => {
+    setExpanded((prev) => new Set(prev).add(step));
+  }, [step]);
+  const toggle = (id: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const lockedText = (
+    <p className={`sk-text-body-medium-regular ${styles.muted}`}>
+      This task is not yet available. It opens once you finish the step before it.
+    </p>
+  );
+  const closedStatus =
+    availability === "closed" ? { label: "Closed", color: "red" as const } : null;
+  const cancelledStatus =
+    availability === "cancelled" ? { label: "Cancelled", color: "red" as const } : null;
+  const unavailable = { label: "Not available", color: "gray" as const };
+  const inProgress = { label: "In progress", color: "brand" as const };
+  const complete = { label: "Complete", color: "green" as const };
+
+  const rows: AccRow[] = [
+    {
+      id: "response",
+      label: "Your response",
+      status:
+        cancelledStatus ??
+        (submitted
+          ? complete
+          : (closedStatus ?? (availability === "not-open" ? unavailable : inProgress))),
+      due: true,
+      body: !open ? null : submitted ? (
+        <SubmittedSummary ora={ora} fileName={fileName} answers={answers} />
       ) : (
-        <WaitingStep
-          grader={grader}
-          required={required}
-          reviewsReceived={state?.reviewsReceived ?? 0}
-          onSimulate={(staff) => oraReceiveGrade(topicId, demoGradeScore(ora, staff ? 1 : 2), staff)}
-        />
-      )}
+        bodies.response
+      ),
+    },
+    ...(hasSelf
+      ? [
+          {
+            id: "self" as const,
+            label: "Assess your response",
+            status: selfDone
+              ? complete
+              : !open
+                ? (cancelledStatus ?? closedStatus ?? unavailable)
+                : step === "self"
+                  ? inProgress
+                  : unavailable,
+            due: true,
+            body: !open ? null : selfDone ? (
+              <p className={`sk-text-body-medium-regular ${styles.muted}`}>
+                You assessed your response: {selfScore} out of {max}.
+              </p>
+            ) : step === "self" ? (
+              bodies.self
+            ) : (
+              lockedText
+            ),
+          },
+        ]
+      : []),
+    ...(hasPeer
+      ? [
+          {
+            id: "peer" as const,
+            label: "Assess peers",
+            status: quotaMet
+              ? { label: `${reviewsGiven} completed`, color: "green" as const }
+              : !open
+                ? (cancelledStatus ?? closedStatus ?? unavailable)
+                : step === "peer"
+                  ? {
+                      label: `${reviewsGiven} of ${ora.requiredReviews} completed`,
+                      color: "brand" as const,
+                    }
+                  : unavailable,
+            due: true,
+            body: !open ? null : quotaMet ? (
+              <p className={`sk-text-body-medium-regular ${styles.muted}`}>
+                You have completed all the required peer assessments for this assignment.
+              </p>
+            ) : step === "peer" ? (
+              bodies.peer
+            ) : (
+              lockedText
+            ),
+          },
+        ]
+      : []),
+    ...(hasStaff
+      ? [
+          {
+            id: "staff" as const,
+            label: "Staff grade",
+            status: graded
+              ? complete
+              : submitted && open
+                ? { label: "Waiting", color: "yellow" as const }
+                : (cancelledStatus ?? unavailable),
+            due: false,
+            // Open edX: the staff step has no body; the grade shows under Your grade.
+            body: null,
+          },
+        ]
+      : []),
+  ];
+
+  const message = !open
+    ? null
+    : graded
+      ? "You have completed this assignment. Review your grade and your assessment details."
+      : step === "grade"
+        ? "You have completed your steps in the assignment. Your grade will be available when the assessments of your response are complete."
+        : submitted
+          ? "Your response is submitted. Complete the next step below."
+          : "This assignment has several steps. In the first step, you provide a response to the prompts. The other steps appear below.";
+
+  return (
+    <section className={styles.acc} aria-label="Open response assessment">
+      <div className={styles.accStatus}>
+        <span className={`sk-text-label-small-medium ${styles.eyebrow}`}>Status</span>
+        {open ? (
+          <p className={`sk-text-body-medium-regular ${styles.default}`}>{message}</p>
+        ) : (
+          <AvailabilityNotice availability={availability as Exclude<OraAvailability, "open">} />
+        )}
+      </div>
+
+      <ol className={styles.accList}>
+        {rows.map((r, i) => {
+          const isOpen = r.body !== null && expanded.has(r.id);
+          const panelId = `ora-step-${r.id}`;
+          return (
+            <li
+              key={r.id}
+              className={cn(styles.accItem, r.status.color === "green" && styles.accItemDone)}
+            >
+              <AccHeader
+                n={i + 1}
+                label={r.label}
+                due={r.due}
+                status={r.status}
+                expandable={r.body !== null}
+                open={isOpen}
+                controls={panelId}
+                onToggle={() => toggle(r.id)}
+              />
+              {r.body !== null ? (
+                <Collapse open={isOpen} id={panelId}>
+                  <div className={styles.accBody}>{r.body}</div>
+                </Collapse>
+              ) : null}
+            </li>
+          );
+        })}
+
+        <li className={cn(styles.accItem, graded && styles.accItemDone)}>
+          <AccHeader
+            label={
+              graded
+                ? `Your grade: ${score} out of ${max}`
+                : step === "grade" && open
+                  ? "Your grade: waiting for assessments"
+                  : availability === "cancelled"
+                    ? `Your grade: 0 out of ${max}`
+                    : "Your grade: not started"
+            }
+            expandable={open && step === "grade"}
+            open={open && step === "grade" && expanded.has("grade")}
+            controls="ora-step-grade"
+            onToggle={() => toggle("grade")}
+          />
+          {open && step === "grade" ? (
+            <Collapse open={expanded.has("grade")} id="ora-step-grade">
+              <div className={styles.accBody}>{bodies.grade}</div>
+            </Collapse>
+          ) : null}
+        </li>
+      </ol>
+    </section>
+  );
+}
+
+function AccHeader({
+  n,
+  label,
+  due,
+  status,
+  expandable,
+  open,
+  controls,
+  onToggle,
+}: {
+  n?: number;
+  label: string;
+  due?: boolean;
+  status?: AccRow["status"];
+  expandable: boolean;
+  open: boolean;
+  controls: string;
+  onToggle: () => void;
+}) {
+  const inner = (
+    <>
+      <span
+        className={cn(
+          styles.accChevron,
+          !expandable && styles.accChevronOff,
+          open && styles.accChevronOpen,
+        )}
+        aria-hidden
+      >
+        <Icon icon={ChevronDown} size={18} />
+      </span>
+      {typeof n === "number" ? (
+        <span className={`sk-text-body-medium-semibold ${styles.accNum}`}>{n}</span>
+      ) : null}
+      <span className={styles.accTitle}>
+        <span className={`sk-text-body-large-semibold ${styles.default}`}>{label}</span>
+        {due ? (
+          <span className={`sk-text-body-small-regular ${styles.subtle}`}>
+            due {ORA_DEFAULT_DUE}
+          </span>
+        ) : null}
+      </span>
+      {status ? (
+        <Badge color={status.color} className={styles.accBadge}>
+          {status.color === "green" ? <Icon icon={Check} size={14} /> : null}
+          {status.label}
+        </Badge>
+      ) : null}
+    </>
+  );
+  return expandable ? (
+    <button
+      type="button"
+      className={styles.accHead}
+      aria-expanded={open}
+      aria-controls={controls}
+      onClick={onToggle}
+    >
+      {inner}
+    </button>
+  ) : (
+    <div className={styles.accHead}>{inner}</div>
+  );
+}
+
+/** A submitted response, read only: Open edX shows it again under Your response. */
+function SubmittedSummary({
+  ora,
+  fileName,
+  answers,
+}: {
+  ora: OraContent;
+  fileName?: string;
+  answers?: string[];
+}) {
+  const { prompts } = oraResponse(ora);
+  return (
+    <div className={styles.summary}>
+      <p className={`sk-text-body-medium-regular ${styles.muted}`}>
+        Your response is submitted and can no longer be edited.
+      </p>
+      <ul className={styles.summaryList}>
+        {prompts.map((p, i) => (
+          <li key={p.title} className={styles.summaryRow}>
+            <span className={`sk-text-body-small-medium ${styles.eyebrow}`}>{p.title}</span>
+            <span className={`sk-text-body-medium-regular ${styles.default}`}>{p.text}</span>
+            {answers?.[i] ? (
+              <p className={`sk-text-body-medium-regular ${styles.answerText}`}>{answers[i]}</p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      {fileName ? <SubmissionRow name={fileName} caption="Uploaded file" /> : null}
     </div>
   );
 }
@@ -243,6 +664,14 @@ function responseCopy(ora: OraContent, assessments: OraAssessment[]) {
         description: "Your grade is released once you've reviewed your peers and they have reviewed you.",
         gate: "Your submission goes to your peers for review.",
       };
+    case "peer-staff":
+      return {
+        badge: "Graded by the course team",
+        title: `You will also review ${peers}`,
+        description:
+          "The course team grades your response; their grade is final. Reviewing your peers is part of the assignment, and it never holds up your grade.",
+        gate: "Next, you review your peers, and the course team grades your response.",
+      };
     case "self":
       return {
         badge: "Self-assessed project",
@@ -271,7 +700,7 @@ function responseCopy(ora: OraContent, assessments: OraAssessment[]) {
         badge: "Graded by the course team",
         title: "Your mentor grades this response",
         description:
-          "A member of the course team assesses your work on the rubric above. Your grade is released once they have.",
+          "A member of the course team assesses your work on the rubric. Your grade is released once they have.",
         gate: "Your submission goes to the course team for grading.",
       };
   }
@@ -280,87 +709,160 @@ function responseCopy(ora: OraContent, assessments: OraAssessment[]) {
 function ResponseStep({
   ora,
   assessments,
+  bare = false,
   onSubmit,
 }: {
   ora: OraContent;
   assessments: OraAssessment[];
-  onSubmit: (name: string) => void;
+  /** Inside the accordion row: no card of its own. */
+  bare?: boolean;
+  onSubmit: (fileName: string, answers: string[]) => void;
 }) {
   const copy = responseCopy(ora, assessments);
+  const { prompts, textResponse, fileUpload } = oraResponse(ora);
+  const [answers, setAnswers] = React.useState<string[]>(() => prompts.map(() => ""));
+  const [saved, setSaved] = React.useState<"idle" | "saving" | "saved">("idle");
   const [file, setFile] = React.useState<string | null>(null);
   const [description, setDescription] = React.useState("");
   const [confirming, setConfirming] = React.useState(false);
-  const ready = Boolean(file) && description.trim().length > 0;
+
+  // Open edX saves the draft as the learner types ("Draft saved").
+  React.useEffect(() => {
+    if (saved !== "saving") return;
+    const t = window.setTimeout(() => setSaved("saved"), 700);
+    return () => window.clearTimeout(t);
+  }, [saved, answers]);
+
+  const textOk = textResponse !== "required" || answers.every((a) => a.trim().length > 0);
+  const fileOk =
+    fileUpload === "required"
+      ? Boolean(file) && description.trim().length > 0
+      : !file || description.trim().length > 0;
+  const anyContent = answers.some((a) => a.trim().length > 0) || Boolean(file);
+  const ready = textOk && fileOk && anyContent;
+  const missing = !textOk
+    ? "Answer every prompt to continue."
+    : !fileOk
+      ? file
+        ? "Add a description of the file to continue."
+        : "Upload a file to continue."
+      : null;
 
   return (
-    <section className={styles.card}>
-      {/* No due date: SkillUp sets none (decision 036). */}
+    <section className={bare ? styles.bare : styles.card}>
       <div className={styles.badges}>
         <Badge tone="brand">{copy.badge}</Badge>
       </div>
 
       <p className={`sk-text-body-large-regular ${styles.muted}`}>{ora.brief}</p>
-      <p className={`sk-text-body-medium-regular ${styles.muted}`}>{ora.deliverable}</p>
-
-      <Rubric ora={ora} />
 
       <InlineAlert tone="info" title={copy.title} description={copy.description} />
 
-      {/* Upload + the description edX requires per file. */}
-      {file ? (
-        <div className={styles.upload}>
-          {/* DS LMS / ORA · Upload State=Uploaded (20328:3584): file row p 8/12,
-              no icon, meta gap 2, trailing Replace. */}
-          <div className={styles.uploadedFile}>
-            <div className={styles.uploadedFileText}>
-              {/* DS body-medium/Bold — semibold until .sk-text-body-medium-bold exists (CT-22). */}
-              <span className={`sk-text-body-medium-semibold ${styles.uploadedFileName}`}>{file}</span>
-              <span className={`sk-text-body-small-regular ${styles.subtle}`}>2.4 MB · uploaded</span>
+      {/* One answer box per prompt (SkillUp's Final Projects have 4 to 21). */}
+      <ol className={styles.prompts}>
+        {prompts.map((p, i) => (
+          <li key={p.title} className={styles.prompt}>
+            <div className={styles.promptText}>
+              <span className={`sk-text-body-small-medium ${styles.eyebrow}`}>{p.title}</span>
+              <p className={`sk-text-body-medium-regular ${styles.default}`}>{p.text}</p>
             </div>
-            {/* Hidden while the Submit Gate is open: files can't be replaced once confirming. */}
-            {!confirming ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                className={styles.replace}
-                onClick={() => {
-                  setFile(null);
-                  setDescription("");
-                  setConfirming(false);
-                }}
-              >
-                Replace
-              </Button>
+            {textResponse !== "none" ? (
+              <label className={styles.field}>
+                <span className={`sk-text-body-small-medium ${styles.default}`}>
+                  Your response ({textResponse === "required" ? "required" : "optional"})
+                </span>
+                <textarea
+                  value={answers[i]}
+                  disabled={confirming}
+                  rows={4}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setAnswers((a) => a.map((x, j) => (j === i ? v : x)));
+                    setSaved("saving");
+                  }}
+                  className={`sk-text-body-medium-regular ${styles.descriptionInput} ${styles.answer}`}
+                />
+              </label>
             ) : null}
-          </div>
-          <label className={styles.field}>
-            <span className={`sk-text-body-small-medium ${styles.eyebrow}`}>
-              Description (required for each file)
-            </span>
-            <input
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Control plan with chart and response actions"
-              className={`sk-text-body-medium-regular ${styles.descriptionInput}`}
-            />
-          </label>
+          </li>
+        ))}
+      </ol>
+
+      {textResponse !== "none" ? (
+        <p className={`sk-text-body-small-regular ${styles.subtle}`} aria-live="polite">
+          {saved === "saving"
+            ? "Saving draft…"
+            : saved === "saved"
+              ? "Draft saved"
+              : "Your work saves as you type."}
+        </p>
+      ) : null}
+
+      {fileUpload !== "none" ? (
+        <div className={styles.field}>
+          <span className={`sk-text-body-small-medium ${styles.default}`}>
+            File upload ({fileUpload === "required" ? "required" : "optional"})
+          </span>
+          {file ? (
+            <div className={styles.upload}>
+              {/* DS LMS / ORA · Upload State=Uploaded (20328:3584): file row p 8/12,
+                  no icon, meta gap 2, trailing Replace. */}
+              <div className={styles.uploadedFile}>
+                <div className={styles.uploadedFileText}>
+                  {/* DS body-medium/Bold — semibold until .sk-text-body-medium-bold exists (CT-22). */}
+                  <span className={`sk-text-body-medium-semibold ${styles.uploadedFileName}`}>
+                    {file}
+                  </span>
+                  <span className={`sk-text-body-small-regular ${styles.subtle}`}>
+                    2.4 MB · uploaded
+                  </span>
+                </div>
+                {/* Hidden while the Submit Gate is open: files can't be replaced once confirming. */}
+                {!confirming ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className={styles.replace}
+                    onClick={() => {
+                      setFile(null);
+                      setDescription("");
+                    }}
+                  >
+                    Remove
+                  </Button>
+                ) : null}
+              </div>
+              <label className={styles.field}>
+                <span className={`sk-text-body-small-medium ${styles.eyebrow}`}>
+                  Description (required for each file)
+                </span>
+                <input
+                  value={description}
+                  disabled={confirming}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="e.g. Final project, all exercises"
+                  className={`sk-text-body-medium-regular ${styles.descriptionInput}`}
+                />
+              </label>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setFile("Final_project.pdf")}
+              className={styles.dropzone}
+            >
+              {/* DS State=Empty (20328:3584): no icon; prompt body-medium/Bold
+                  (semibold until .sk-text-body-medium-bold exists, CT-22). */}
+              <span className={`sk-text-body-medium-semibold ${styles.primary}`}>
+                Drag &amp; drop or browse files
+              </span>
+              <span className={`sk-text-body-small-regular ${styles.subtle}`}>
+                Supported file types: {ora.acceptedTypes.join(" ")}
+              </span>
+            </button>
+          )}
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setFile("Control_plan_NJ.pdf")}
-          className={styles.dropzone}
-        >
-          {/* DS State=Empty (20328:3584): no icon; prompt body-medium/Bold
-              (semibold until .sk-text-body-medium-bold exists, CT-22). */}
-          <span className={`sk-text-body-medium-semibold ${styles.primary}`}>
-            Drag &amp; drop or browse files
-          </span>
-          <span className={`sk-text-body-small-regular ${styles.subtle}`}>
-            {ora.acceptedTypes.join(" ")} · max 500 MB total
-          </span>
-        </button>
-      )}
+      ) : null}
 
       {confirming ? (
         // DS LMS / ORA · Submit Gate (20344:3359): p16, gap 8, r10, warning
@@ -375,10 +877,10 @@ function ResponseStep({
             Submit your response?
           </span>
           <p className={`sk-text-body-medium-regular ${styles.warning}`}>
-            After you submit, you cannot edit or replace your files. {copy.gate}
+            After you submit, you cannot edit your response or your files. {copy.gate}
           </p>
           <div className={styles.gateActions}>
-            <Button variant="primary" size="md" onClick={() => onSubmit(file!)}>
+            <Button variant="primary" size="md" onClick={() => onSubmit(file ?? "", answers)}>
               Yes, submit
             </Button>
             <Button variant="secondary" size="md" onClick={() => setConfirming(false)}>
@@ -389,15 +891,29 @@ function ResponseStep({
       ) : (
         <div className={styles.submitRow}>
           <Button variant="primary" size="lg" disabled={!ready} onClick={() => setConfirming(true)}>
-            Submit response
+            Submit your response
           </Button>
-          {file && !ready ? (
-            <span className={`sk-text-body-small-regular ${styles.subtle}`}>
-              Add a description to continue.
-            </span>
+          {anyContent && missing ? (
+            <span className={`sk-text-body-small-regular ${styles.subtle}`}>{missing}</span>
           ) : null}
         </div>
       )}
+
+      {textResponse !== "none" ? (
+        <div className={styles.demo}>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={confirming}
+            onClick={() => {
+              setAnswers(prompts.map((_, i) => `Sample answer to prompt ${i + 1}.`));
+              setSaved("saving");
+            }}
+          >
+            Fill sample answers
+          </Button>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -552,10 +1068,13 @@ function PeerStep({
   ora,
   reviewsGiven,
   onSubmitReview,
+  onSimulateStaffGrade,
 }: {
   ora: OraContent;
   reviewsGiven: number;
   onSubmitReview: () => void;
+  /** Peer + Staff: the course team can grade before any peer review (Open edX). */
+  onSimulateStaffGrade?: () => void;
 }) {
   // The empty state is the most common one in a small cohort and the most often forgotten:
   // it must not look like a failure.
@@ -576,13 +1095,22 @@ function PeerStep({
         <InlineAlert
           tone="success"
           title="Your submission is safe"
-          description="Your response is in. Next, your peers review it."
+          description={
+            onSimulateStaffGrade
+              ? "Your response is in. The course team grades it; peer reviews do not hold up your grade."
+              : "Your response is in. Next, your peers review it."
+          }
         />
 
         <div className={styles.demo}>
           <Button variant="secondary" size="sm" onClick={() => setHasPeer(true)}>
             Simulate a submission to review
           </Button>
+          {onSimulateStaffGrade ? (
+            <Button variant="secondary" size="sm" onClick={onSimulateStaffGrade}>
+              Simulate staff grade
+            </Button>
+          ) : null}
         </div>
       </section>
     );
@@ -693,10 +1221,13 @@ function GradeStep({
   score,
   grader,
   replacedPeer,
+  peerPending = false,
   selfScore,
 }: {
   ora: OraContent;
   score: number;
+  /** Peer + Staff: each criterion also shows the peer median, still waiting (Open edX). */
+  peerPending?: boolean;
   /** Who set this grade. */
   grader: OraAssessment;
   /** The course team overrode a peer grade. */
@@ -740,7 +1271,14 @@ function GradeStep({
           <ul className={styles.breakdownList}>
             {breakdown.map((b) => (
               <li key={b.label} className={styles.breakdownRow}>
-                <span className={`sk-text-body-medium-regular ${styles.default}`}>{b.label}</span>
+                <span className={styles.breakdownLabel}>
+                  <span className={`sk-text-body-medium-regular ${styles.default}`}>{b.label}</span>
+                  {peerPending ? (
+                    <span className={`sk-text-body-small-regular ${styles.subtle}`}>
+                      Staff grade · peer median: waiting for peer reviews
+                    </span>
+                  ) : null}
+                </span>
                 <span
                   className={cn(
                     // DS body-medium/Bold — semibold until .sk-text-body-medium-bold exists (CT-22).

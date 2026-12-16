@@ -334,3 +334,50 @@
   border: 1px solid var(--color-border-subtle);
   padding: 8px 12px;
 }
+
+/* ---- Accordion (default layout, 16 Dec 2026): Open edX's own ORA view in the DS ----
+   Numbered step rows that fold open; done rows carry a success top rule, as Open edX's green
+   line; the status badge sits at the row's end. */
+.acc { display: flex; flex-direction: column; gap: 16px; }
+.accStatus { display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 12px; }
+.accList { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.accItem {
+  border-radius: var(--sk-radius-card);
+  border: 1px solid var(--color-border-subtle);
+  border-top: 3px solid var(--color-border-subtle);
+  /* Square top: the 3px status rule runs straight across, as in Open edX (Nelson, 16 Dec). */
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  background-color: var(--color-bg-page);
+  overflow: hidden;
+}
+.accItemDone { border-top-color: var(--color-border-success, var(--color-text-success)); }
+.accHead {
+  display: flex; width: 100%; align-items: center; gap: 12px;
+  min-height: 56px; padding: 12px 16px; text-align: left;
+  background: none; border: 0; color: inherit; cursor: default;
+}
+button.accHead { cursor: pointer; }
+button.accHead:hover { background-color: var(--color-bg-hover); }
+.accChevron { display: inline-flex; flex: none; color: var(--color-icon-subtle, var(--color-text-subtle)); transform: rotate(-90deg); transition: transform var(--motion-duration-short4) var(--motion-easing-standard); }
+.accChevronOpen { transform: rotate(0deg); }
+.accChevronOff { visibility: hidden; }
+.accNum { flex: none; min-width: 20px; padding-right: 12px; border-right: 1px solid var(--color-border-subtle); color: var(--color-text-muted); }
+.accTitle { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; min-width: 0; }
+.accBadge { flex: none; margin-left: auto; }
+.accBody { border-top: 1px solid var(--color-border-subtle); padding: 16px; }
+.bare { display: flex; flex-direction: column; gap: 16px; }
+.summary { display: flex; flex-direction: column; gap: 12px; }
+.summaryList, .prompts { display: flex; flex-direction: column; gap: 24px; margin: 0; padding: 0; list-style: none; }
+/* One prompt per block: a hairline and 24px between prompts (Nelson, 16 Dec). */
+.prompts > li + li, .summaryList > li + li { border-top: 1px solid var(--color-border-subtle); padding-top: 24px; }
+.summaryRow { display: flex; flex-direction: column; gap: 2px; }
+.prompt { display: flex; flex-direction: column; gap: 8px; }
+.promptText { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--color-border-default); padding-left: 12px; }
+.answer { resize: vertical; min-height: 96px; width: 100%; }
+.breakdownLabel { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+@media (max-width: 767px) {
+  .accHead { gap: 8px; padding: 12px; }
+  .accBody { padding: 12px; }
+}
+.answerText { margin-top: 4px; border-radius: var(--sk-radius-control); border: 1px solid var(--color-border-subtle); background-color: var(--color-bg-faint, var(--color-bg-page)); padding: 8px 12px; color: var(--color-text-default); white-space: pre-wrap; }
