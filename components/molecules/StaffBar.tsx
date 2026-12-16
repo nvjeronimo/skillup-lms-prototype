@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ExternalLink, Eye, Loader2, X } from "lucide-react";
+import { ChevronDown, Eye, Loader2, X } from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
@@ -134,6 +134,8 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
   // Open edX default (Nelson, 15 Dec 2026; label to confirm with Navdeep): in the player the link opens
   // the current unit in Studio (/container/{unitId}), elsewhere the course outline (/course/{courseId}).
   // Same tab, under the staff member's own login, whoever they are viewing as.
+  // No external-link icon: Studio opens in this tab, as on SkillUp today (Kirti, 16 Dec 2026), and the
+  // icon means a new tab (Navdeep, 16 Dec 2026).
   const studioLabel = context === "player" ? "View unit in Studio" : "View course in Studio";
   const who = staffView.as === "audit" ? "an audit learner" : staffView.user;
 
@@ -440,7 +442,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
               ) : null}
             </>
           )}
-          <Button tone="brand" hierarchy="link-subtle" size="md" rightIcon={ExternalLink} onClick={openStudio} className={styles.sheetLink}>
+          <Button tone="brand" hierarchy="link-subtle" size="md" onClick={openStudio} className={styles.sheetLink}>
             {studioLabel}
           </Button>
         </StaffSheet>
@@ -480,7 +482,7 @@ export function StaffBar({ context = "platform", className }: { context?: "platf
               {entering ? userForm : null}
             </span>
             <span className={styles.studio}>
-              <Button tone="brand" hierarchy="link-subtle" size="md" rightIcon={ExternalLink} onClick={openStudio} className={styles.onBrandLink}>
+              <Button tone="brand" hierarchy="link-subtle" size="md" onClick={openStudio} className={styles.onBrandLink}>
                 {studioLabel}
               </Button>
             </span>
