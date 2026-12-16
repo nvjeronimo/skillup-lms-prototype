@@ -369,8 +369,22 @@ button.accHead:hover { background-color: var(--color-bg-hover); }
 .bare { display: flex; flex-direction: column; gap: 16px; }
 .summary { display: flex; flex-direction: column; gap: 12px; }
 .summaryList, .prompts { display: flex; flex-direction: column; gap: 24px; margin: 0; padding: 0; list-style: none; }
-/* One prompt per block: a hairline and 24px between prompts (Nelson, 16 Dec). */
 .prompts > li + li, .summaryList > li + li { border-top: 1px solid var(--color-border-subtle); padding-top: 24px; }
+/* Prompts only: Spacing/3xl above and below the separator (Figma Prompts frames,
+   decision 049). Desktop uses --sk-space-3xl (24px). Mobile (max-width 767px) uses
+   it too, where the token is 16px. The tablet frame is Desktop mode, so 768–1023
+   stays 24px instead of the token's 20px. The summary list is unchanged. */
+.prompts {
+  --ora-prompt-sep: var(--sk-space-3xl);
+  gap: var(--ora-prompt-sep);
+}
+.prompts > li + li { padding-top: var(--ora-prompt-sep); }
+@media (max-width: 1023px) {
+  .prompts { --ora-prompt-sep: 24px; }
+}
+@media (max-width: 767px) {
+  .prompts { --ora-prompt-sep: var(--sk-space-3xl); }
+}
 .summaryRow { display: flex; flex-direction: column; gap: 2px; }
 .prompt { display: flex; flex-direction: column; gap: 8px; }
 .promptText { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--color-border-default); padding-left: 12px; }
