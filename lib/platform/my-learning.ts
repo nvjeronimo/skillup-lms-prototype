@@ -200,6 +200,20 @@ const COURSES: MyLearningCourse[] = [
     cta: "Resume",
   },
   {
+    // The sample course of the player (lib/data): 5 levels, every topic type, the ORA in Module 3.
+    id: "six-sigma",
+    title: "Six Sigma for Process Improvement",
+    initials: "SS",
+    imageSrc: "/platform/course-six-sigma.jpg",
+    provider: "SkillUp",
+    difficulty: "Intermediate",
+    delivery: "Flexible Learning",
+    progressPct: 19,
+    progressMeta: "18 hours total",
+    upNext: { title: "Introduction to the DMAIC methodology", type: "Video" },
+    cta: "Resume",
+  },
+  {
     // The completed course: full bar, the certificate line, Review.
     id: "intro-to-product-analytics",
     title: "Intro to Product Analytics",
