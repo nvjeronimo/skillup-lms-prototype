@@ -345,6 +345,9 @@
   border-radius: var(--sk-radius-card);
   border: 1px solid var(--color-border-subtle);
   border-top: 3px solid var(--color-border-subtle);
+  /* Square top: the 3px status rule runs straight across, as in Open edX (Nelson, 16 Dec). */
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
   background-color: var(--color-bg-page);
   overflow: hidden;
 }
@@ -365,7 +368,9 @@ button.accHead:hover { background-color: var(--color-bg-hover); }
 .accBody { border-top: 1px solid var(--color-border-subtle); padding: 16px; }
 .bare { display: flex; flex-direction: column; gap: 16px; }
 .summary { display: flex; flex-direction: column; gap: 12px; }
-.summaryList, .prompts { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.summaryList, .prompts { display: flex; flex-direction: column; gap: 24px; margin: 0; padding: 0; list-style: none; }
+/* One prompt per block: a hairline and 24px between prompts (Nelson, 16 Dec). */
+.prompts > li + li, .summaryList > li + li { border-top: 1px solid var(--color-border-subtle); padding-top: 24px; }
 .summaryRow { display: flex; flex-direction: column; gap: 2px; }
 .prompt { display: flex; flex-direction: column; gap: 8px; }
 .promptText { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--color-border-default); padding-left: 12px; }
