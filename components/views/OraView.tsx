@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Icon } from "@/lib/icons";
-import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
 import { Collapse } from "@/components/atoms/Collapse";
 import { InlineAlert } from "@/components/atoms/InlineAlert";
@@ -21,6 +20,15 @@ import {
 import { getTopic } from "@/lib/data";
 import { useLmsStore, type OraAvailability } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import {
+  ORA_BADGES,
+  OraBadge,
+  oraReviewsCompleted,
+  oraReviewsProgress,
+  oraStepDone,
+  oraTemplateBadge,
+  type OraBadgeSpec,
+} from "./oraBadges";
 import styles from "./OraView.module.css";
 
 /**
@@ -248,7 +256,7 @@ function AvailabilityNotice({ availability }: { availability: Exclude<OraAvailab
 type AccRow = {
   id: OraStep | "staff";
   label: string;
-  status: { label: string; color: "green" | "brand" | "gray" | "yellow" | "red" };
+  status: OraBadgeSpec;
   /** Open edX shows a due date on the learner's steps (Studio default when none is set). */
   due: boolean;
   body: React.ReactNode | null;
@@ -309,13 +317,11 @@ function OraAccordion({
       This task is not yet available. It opens once you finish the step before it.
     </p>
   );
-  const closedStatus =
-    availability === "closed" ? { label: "Closed", color: "red" as const } : null;
-  const cancelledStatus =
-    availability === "cancelled" ? { label: "Cancelled", color: "red" as const } : null;
-  const unavailable = { label: "Not available", color: "gray" as const };
-  const inProgress = { label: "In progress", color: "brand" as const };
-  const complete = { label: "Complete", color: "green" as const };
+  const closedStatus = availability === "closed" ? ORA_BADGES.closed : null;
+  const cancelledStatus = availability === "cancelled" ? ORA_BADGES.cancelled : null;
+  const unavailable = ORA_BADGES.notAvailable;
+  const inProgress = ORA_BADGES.inProgress;
+  const complete = ORA_BADGES.complete;
 
   const rows: AccRow[] = [
     {
@@ -364,14 +370,11 @@ function OraAccordion({
             id: "peer" as const,
             label: "Assess peers",
             status: quotaMet
-              ? { label: `${reviewsGiven} completed`, color: "green" as const }
+              ? oraReviewsCompleted(reviewsGiven)
               : !open
                 ? (cancelledStatus ?? closedStatus ?? unavailable)
                 : step === "peer"
-                  ? {
-                      label: `${reviewsGiven} of ${ora.requiredReviews} completed`,
-                      color: "brand" as const,
-                    }
+                  ? oraReviewsProgress(reviewsGiven, ora.requiredReviews)
                   : unavailable,
             due: true,
             body: !open ? null : quotaMet ? (
@@ -394,7 +397,7 @@ function OraAccordion({
             status: graded
               ? complete
               : submitted && open
-                ? { label: "Waiting", color: "yellow" as const }
+                ? ORA_BADGES.waiting
                 : (cancelledStatus ?? unavailable),
             due: false,
             // Open edX: the staff step has no body; the grade shows under Your grade.
@@ -432,7 +435,7 @@ function OraAccordion({
           return (
             <li
               key={r.id}
-              className={cn(styles.accItem, r.status.color === "green" && styles.accItemDone)}
+              className={cn(styles.accItem, oraStepDone(r.status) && styles.accItemDone)}
             >
               <AccHeader
                 n={i + 1}
@@ -522,12 +525,7 @@ function AccHeader({
           </span>
         ) : null}
       </span>
-      {status ? (
-        <Badge color={status.color} className={styles.accBadge}>
-          {status.color === "green" ? <Icon icon={Check} size={14} /> : null}
-          {status.label}
-        </Badge>
-      ) : null}
+      {status ? <OraBadge badge={status} className={styles.accBadge} /> : null}
     </>
   );
   return expandable ? (
@@ -583,7 +581,7 @@ type StepItem = { id: OraStep; label: string; done: boolean };
 function Stepper({ steps, step }: { steps: StepItem[]; step: OraStep }) {
   return (
     // DS LMS/ICP/Topics/ORA-Stepper v1.2 (node 20328:3534): a single
-    // horizontal segmented pill split by vertical dividers. Completed = green
+    // horizontal segmented pill split by vertical dividers. Completed = success
     // check and label on bg/page, current = brand on bg/primary-soft,
     // upcoming = bg/faint. 26px circles; numbers body-medium/Bold (semibold
     // until .sk-text-body-medium-bold exists, CT-22). Below sm it is
@@ -751,7 +749,7 @@ function ResponseStep({
   return (
     <section className={bare ? styles.bare : styles.card}>
       <div className={styles.badges}>
-        <Badge tone="brand">{copy.badge}</Badge>
+        <OraBadge badge={oraTemplateBadge(copy.badge)} />
       </div>
 
       <p className={`sk-text-body-large-regular ${styles.muted}`}>{ora.brief}</p>
