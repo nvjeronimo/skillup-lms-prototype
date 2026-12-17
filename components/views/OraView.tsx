@@ -135,6 +135,9 @@ export function OraView({ topicId }: { topicId: string }) {
         onSubmit={(name, answers) => {
           oraSubmit(topicId, name, answers);
           showToast(`Response submitted. ${nextAfter("response")}`);
+          // The form unmounts on submit: move focus to the status line, which now says what
+          // happens next, instead of letting it fall to <body>.
+          window.requestAnimationFrame(() => document.getElementById(`ora-status-${topicId}`)?.focus());
         }}
       />
     ),
@@ -211,14 +214,15 @@ export function OraView({ topicId }: { topicId: string }) {
           fileName={state?.fileName}
           answers={state?.answers}
           bodies={bodies}
+          statusId={`ora-status-${topicId}`}
         />
       </div>
     );
   }
 
-  // Option B: the stepper, one step at a time.
+  // Option B: the stepper, one step at a time. The root takes focus after a submit.
   return (
-    <div className={styles.root}>
+    <div id={`ora-status-${topicId}`} tabIndex={-1} className={styles.root}>
       <Stepper steps={steps} step={step} />
       {avail !== "open" ? <AvailabilityNotice availability={avail} /> : bodies[step]}
     </div>
@@ -279,7 +283,10 @@ function OraAccordion({
   fileName,
   answers,
   bodies,
+  statusId,
 }: {
+  /** Focus lands here after a submit: the status line says what happens next. */
+  statusId: string;
   ora: OraContent;
   availability: OraAvailability;
   step: OraStep;
@@ -422,7 +429,9 @@ function OraAccordion({
       <div className={styles.accStatus}>
         <span className={`sk-text-label-small-medium ${styles.eyebrow}`}>Status</span>
         {open ? (
-          <p className={`sk-text-body-medium-regular ${styles.default}`}>{message}</p>
+          <p id={statusId} tabIndex={-1} className={`sk-text-body-medium-regular ${styles.default}`}>
+            {message}
+          </p>
         ) : (
           <AvailabilityNotice availability={availability as Exclude<OraAvailability, "open">} />
         )}
@@ -639,7 +648,7 @@ function Rubric({ ora }: { ora: OraContent }) {
           <li key={c.id} className={styles.rubricRow}>
             <span className={`sk-text-body-medium-regular ${styles.muted}`}>{c.label}</span>
             <span className={`sk-text-body-medium-medium ${styles.rubricPoints}`}>
-              {c.maxPoints} pts
+              {c.options.length ? `${c.maxPoints} pts` : "Feedback only"}
             </span>
           </li>
         ))}
@@ -723,6 +732,18 @@ function ResponseStep({
   const [file, setFile] = React.useState<string | null>(null);
   const [description, setDescription] = React.useState("");
   const [confirming, setConfirming] = React.useState(false);
+  const uid = React.useId();
+  const missingId = `${uid}-missing`;
+  // Focus follows the Submit Gate in and out, so a keyboard or screen reader user never lands on
+  // <body> when the Submit button is swapped for the gate (and back).
+  const gateTitleRef = React.useRef<HTMLSpanElement>(null);
+  const submitRef = React.useRef<HTMLButtonElement>(null);
+  const wasConfirming = React.useRef(false);
+  React.useEffect(() => {
+    if (confirming) gateTitleRef.current?.focus();
+    else if (wasConfirming.current) submitRef.current?.focus();
+    wasConfirming.current = confirming;
+  }, [confirming]);
 
   // Open edX saves the draft as the learner types ("Draft saved").
   React.useEffect(() => {
@@ -744,7 +765,9 @@ function ResponseStep({
       ? file
         ? "Add a description of the file to continue."
         : "Upload a file to continue."
-      : null;
+      : !anyContent
+        ? "Answer a prompt or upload a file to continue."
+        : null;
 
   return (
     <section className={bare ? styles.bare : styles.card}>
@@ -762,17 +785,24 @@ function ResponseStep({
           <li key={p.title} className={styles.prompt}>
             <div className={styles.promptText}>
               <span className={`sk-text-body-small-medium ${styles.eyebrow}`}>{p.title}</span>
-              <p className={`sk-text-body-medium-regular ${styles.default}`}>{p.text}</p>
+              <p id={`${uid}-prompt-${i}`} className={`sk-text-body-medium-regular ${styles.default}`}>
+                {p.text}
+              </p>
             </div>
             {textResponse !== "none" ? (
               <label className={styles.field}>
                 <span className={`sk-text-body-small-medium ${styles.default}`}>
                   Your response ({textResponse === "required" ? "required" : "optional"})
                 </span>
+                {/* The visible label is the same on every prompt, so the name carries the prompt
+                    number and the description reads the prompt itself. */}
                 <textarea
                   value={answers[i]}
                   disabled={confirming}
                   rows={4}
+                  aria-label={`${p.title}: your response (${textResponse === "required" ? "required" : "optional"})`}
+                  aria-describedby={`${uid}-prompt-${i}`}
+                  required={textResponse === "required"}
                   onChange={(e) => {
                     const v = e.target.value;
                     setAnswers((a) => a.map((x, j) => (j === i ? v : x)));
@@ -821,6 +851,7 @@ function ResponseStep({
                     variant="secondary"
                     size="sm"
                     className={styles.replace}
+                    aria-label={`Remove ${file}`}
                     onClick={() => {
                       setFile(null);
                       setDescription("");
@@ -837,6 +868,8 @@ function ResponseStep({
                 <input
                   value={description}
                   disabled={confirming}
+                  required
+                  aria-describedby={missing && file ? missingId : undefined}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g. Final project, all exercises"
                   className={`sk-text-body-medium-regular ${styles.descriptionInput}`}
@@ -867,11 +900,20 @@ function ResponseStep({
         // fill + stroke, IRREVERSIBLE tag. Tag and title are Bold in the DS —
         // semibold until .sk-text-body-small-bold / .sk-text-body-large-bold exist (CT-22).
         // It rises into the place of the Submit button (short4, entrance only).
-        <div className={`sk-animate-rise sk-enter-only ${styles.gate}`}>
+        <div
+          role="group"
+          aria-labelledby={`${uid}-gate-title`}
+          className={`sk-animate-rise sk-enter-only ${styles.gate}`}
+        >
           <span className={`sk-text-body-small-semibold ${styles.gateTag}`}>
             IRREVERSIBLE
           </span>
-          <span className={`sk-text-body-large-semibold ${styles.warning}`}>
+          <span
+            id={`${uid}-gate-title`}
+            ref={gateTitleRef}
+            tabIndex={-1}
+            className={`sk-text-body-large-semibold ${styles.warning}`}
+          >
             Submit your response?
           </span>
           <p className={`sk-text-body-medium-regular ${styles.warning}`}>
@@ -888,11 +930,21 @@ function ResponseStep({
         </div>
       ) : (
         <div className={styles.submitRow}>
-          <Button variant="primary" size="lg" disabled={!ready} onClick={() => setConfirming(true)}>
+          <Button
+            ref={submitRef}
+            variant="primary"
+            size="lg"
+            disabled={!ready}
+            onClick={() => setConfirming(true)}
+          >
             Submit your response
           </Button>
-          {anyContent && missing ? (
-            <span className={`sk-text-body-small-regular ${styles.subtle}`}>{missing}</span>
+          {/* Always say what is missing while Submit is unavailable: a disabled button cannot
+              explain itself. */}
+          {missing ? (
+            <span id={missingId} className={`sk-text-body-small-regular ${styles.subtle}`}>
+              {missing}
+            </span>
           ) : null}
         </div>
       )}
@@ -932,8 +984,10 @@ function RubricForm({
 }) {
   const [scores, setScores] = React.useState<Record<string, number>>({});
   const [comment, setComment] = React.useState("");
-  const scored = ora.criteria.filter((c) => typeof scores[c.id] === "number").length;
-  const allScored = scored === ora.criteria.length;
+  // Feedback-only criteria (no options) take no score, so they never block the form.
+  const scorable = ora.criteria.filter((c) => c.options.length > 0);
+  const scored = scorable.filter((c) => typeof scores[c.id] === "number").length;
+  const allScored = scored === scorable.length;
   const ready = allScored && (!commentRequired || comment.trim().length > 0);
 
   return (
@@ -948,6 +1002,11 @@ function RubricForm({
           // checked radio). The floated legend is laid out inside the fieldset, not on its border.
           <fieldset key={c.id} className={styles.criterion}>
             <legend className={`sk-text-body-medium-semibold ${styles.criterionTitle}`}>{c.label}</legend>
+            {!c.options.length ? (
+              <span className={`sk-text-body-small-regular ${styles.subtle}`}>
+                Feedback only: no score. Add your comments in the feedback box below.
+              </span>
+            ) : null}
             {c.options.map((o) => {
               const selected = scores[c.id] === o.points;
               return (
@@ -997,9 +1056,9 @@ function RubricForm({
           {submitLabel}
         </Button>
         <span className={`sk-text-body-small-regular ${styles.subtle}`}>
-          {scored === ora.criteria.length && commentRequired && !comment.trim()
+          {allScored && commentRequired && !comment.trim()
             ? "Add your feedback to continue."
-            : `${scored} of ${ora.criteria.length} criteria scored`}
+            : `${scored} of ${scorable.length} criteria scored`}
         </span>
       </div>
     </>
@@ -1014,7 +1073,7 @@ function SubmissionRow({ name, caption }: { name: string; caption: string }) {
         <span className={`sk-text-body-medium-semibold ${styles.uploadedFileName}`}>{name}</span>
         <span className={`sk-text-body-small-regular ${styles.subtle}`}>{caption}</span>
       </div>
-      <Button variant="secondary" size="sm" className={styles.replace}>
+      <Button variant="secondary" size="sm" className={styles.replace} aria-label={`Open ${name}`}>
         Open
       </Button>
     </div>
@@ -1238,7 +1297,12 @@ function GradeStep({
   // Per-criterion breakdown (demo values): a peer grade is the median of the peers' scores.
   // Each row is a real rubric option, so the rows always add up to the total.
   const picks = demoBreakdown(ora, score);
-  const breakdown = ora.criteria.map((c, i) => ({ label: c.label, got: picks[i], max: c.maxPoints }));
+  const breakdown = ora.criteria.map((c, i) => ({
+    label: c.label,
+    got: picks[i],
+    max: c.maxPoints,
+    feedbackOnly: c.options.length === 0,
+  }));
 
   return (
     <section className={styles.card}>
@@ -1277,16 +1341,20 @@ function GradeStep({
                     </span>
                   ) : null}
                 </span>
-                <span
-                  className={cn(
-                    // DS body-medium/Bold — semibold until .sk-text-body-medium-bold exists (CT-22).
-                    "sk-text-body-medium-semibold",
-                    styles.breakdownScore,
-                    b.got === b.max ? styles.success : styles.warning,
-                  )}
-                >
-                  {b.got} / {b.max}
-                </span>
+                {b.feedbackOnly ? (
+                  <span className={`sk-text-body-small-regular ${styles.subtle}`}>Feedback only</span>
+                ) : (
+                  <span
+                    className={cn(
+                      // DS body-medium/Bold — semibold until .sk-text-body-medium-bold exists (CT-22).
+                      "sk-text-body-medium-semibold",
+                      styles.breakdownScore,
+                      b.got === b.max ? styles.success : styles.warning,
+                    )}
+                  >
+                    {b.got} / {b.max}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -1461,6 +1529,8 @@ export function ReadingOpenResponseBlock({ topicId, openResponse }: { topicId: s
  *  their second option. Always a score the rubric can produce. */
 function demoGradeScore(ora: OraContent, dropped: number): number {
   return ora.criteria.reduce((sum, c, i) => {
+    // A feedback-only criterion (no options, allowed in Studio) adds no points.
+    if (!c.options.length) return sum;
     const pts = [...c.options.map((o) => o.points)].sort((a, b) => b - a);
     return sum + (i >= ora.criteria.length - dropped ? (pts[1] ?? pts[0]) : pts[0]);
   }, 0);
@@ -1469,7 +1539,9 @@ function demoGradeScore(ora: OraContent, dropped: number): number {
 /** One rubric option per criterion that adds up to `score`, preferring high options on the early
  *  criteria. Falls back to the top option everywhere if no combination exists. */
 function demoBreakdown(ora: OraContent, score: number): number[] {
-  const opts = ora.criteria.map((c) => [...c.options.map((o) => o.points)].sort((a, b) => b - a));
+  const opts = ora.criteria.map((c) =>
+    c.options.length ? [...c.options.map((o) => o.points)].sort((a, b) => b - a) : [0],
+  );
   const walk = (i: number, left: number): number[] | null => {
     if (i === opts.length) return left === 0 ? [] : null;
     for (const p of opts[i]) {
