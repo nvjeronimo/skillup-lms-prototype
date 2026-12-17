@@ -12,7 +12,7 @@ export default meta;
 
 type Story = StoryObj<typeof OraBadge>;
 
-/** Every ORA status and action badge, Soft sm, through the DS Badge. */
+/** Every ORA status and action badge, Size=sm and no icon, through the DS Badge. */
 export const AllStates: Story = {
   render: () => (
     <ul className={styles.list}>
