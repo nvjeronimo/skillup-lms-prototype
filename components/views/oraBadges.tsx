@@ -1,0 +1,82 @@
+import { Badge, type BadgeColor, type BadgeVariant } from "@/components/atoms/Badge";
+
+/**
+ * DS Badge colours an ORA status or action badge may use (SKO DS Badge 21889:541076,
+ * ORA showcase 24740:291). Completed steps use `success`, never the strong accent `green`.
+ * Cancelled uses `error` (soft error fill and error text). Closed stays the accent `red`.
+ */
+export type OraBadgeColor = Extract<
+  BadgeColor,
+  "success" | "brand" | "gray" | "yellow" | "red" | "error"
+>;
+
+/**
+ * One ORA status or action badge. No ORA badge carries an icon (Icon leading = false).
+ * `done` marks a finished step row (the success top rule). It is not inferred from colour.
+ */
+export type OraBadgeSpec = {
+  label: string;
+  color: OraBadgeColor;
+  /** DS Style. Soft is a fill with no stroke. Modern is page fill plus a 1px semantic stroke. */
+  variant: Extract<BadgeVariant, "soft" | "modern">;
+  /** Finished step: Complete and "N completed". Drives `.accItemDone`. */
+  done?: boolean;
+};
+
+/** Step-row badges whose label does not depend on a count. All Size=sm, no icon. */
+export const ORA_BADGES = {
+  complete: { label: "Complete", color: "success", variant: "soft", done: true },
+  inProgress: { label: "In progress", color: "brand", variant: "soft" },
+  notAvailable: { label: "Not available", color: "gray", variant: "soft" },
+  waiting: { label: "Waiting", color: "yellow", variant: "soft" },
+  closed: { label: "Closed", color: "red", variant: "soft" },
+  cancelled: { label: "Cancelled", color: "error", variant: "soft" },
+} as const satisfies Record<string, OraBadgeSpec>;
+
+/** Peer step once the quota is met, including "0 completed" after an early staff grade. */
+export function oraReviewsCompleted(count: number): OraBadgeSpec {
+  return { label: `${count} completed`, color: "success", variant: "modern", done: true };
+}
+
+/** Peer step while the learner still owes reviews. */
+export function oraReviewsProgress(given: number, required: number): OraBadgeSpec {
+  return { label: `${given} of ${required} completed`, color: "brand", variant: "modern" };
+}
+
+/** The assessment-template label on the response step (Peer-graded project, and the rest). */
+export function oraTemplateBadge(label: string): OraBadgeSpec {
+  return { label, color: "brand", variant: "soft" };
+}
+
+/** A finished step row. The success top rule follows `done`, not colour or an icon. */
+export function oraStepDone(badge: OraBadgeSpec): boolean {
+  return badge.done === true;
+}
+
+/** Every badge an ORA screen can show, for stories and tests. */
+export function oraBadgeCatalog(): { id: string; badge: OraBadgeSpec }[] {
+  return [
+    { id: "Complete", badge: ORA_BADGES.complete },
+    { id: "N completed", badge: oraReviewsCompleted(1) },
+    { id: "0 completed", badge: oraReviewsCompleted(0) },
+    { id: "N of M completed", badge: oraReviewsProgress(1, 3) },
+    { id: "0 of 1 completed", badge: oraReviewsProgress(0, 1) },
+    { id: "In progress", badge: ORA_BADGES.inProgress },
+    { id: "Not available", badge: ORA_BADGES.notAvailable },
+    { id: "Waiting", badge: ORA_BADGES.waiting },
+    { id: "Closed", badge: ORA_BADGES.closed },
+    { id: "Cancelled", badge: ORA_BADGES.cancelled },
+    { id: "Peer-graded project", badge: oraTemplateBadge("Peer-graded project") },
+    { id: "Graded by the course team", badge: oraTemplateBadge("Graded by the course team") },
+    { id: "Self-assessed project", badge: oraTemplateBadge("Self-assessed project") },
+  ];
+}
+
+/** DS Badge, Size=sm, no icon. The only way an ORA status or action badge renders. */
+export function OraBadge({ badge, className }: { badge: OraBadgeSpec; className?: string }) {
+  return (
+    <Badge color={badge.color} variant={badge.variant} size="sm" className={className}>
+      {badge.label}
+    </Badge>
+  );
+}

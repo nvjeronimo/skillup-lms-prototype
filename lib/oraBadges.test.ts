@@ -1,0 +1,121 @@
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { TopicActionBar } from "@/components/molecules/TopicActionBar";
+import {
+  ORA_BADGES,
+  OraBadge,
+  oraBadgeCatalog,
+  oraReviewsCompleted,
+  oraReviewsProgress,
+  oraStepDone,
+  oraTemplateBadge,
+} from "@/components/views/oraBadges";
+
+function htmlOf(node: ReactElement): string {
+  return renderToStaticMarkup(node);
+}
+
+describe("ORA badge descriptors", () => {
+  it("maps every step and action badge to Nelson's showcase, with no icon", () => {
+    const byId = Object.fromEntries(oraBadgeCatalog().map((item) => [item.id, item.badge]));
+
+    expect(byId.Complete).toEqual({
+      label: "Complete",
+      color: "success",
+      variant: "soft",
+      done: true,
+    });
+    expect(byId["N completed"]).toEqual({
+      label: "1 completed",
+      color: "success",
+      variant: "modern",
+      done: true,
+    });
+    expect(byId["0 completed"]).toEqual({
+      label: "0 completed",
+      color: "success",
+      variant: "modern",
+      done: true,
+    });
+    expect(byId["N of M completed"]).toEqual({
+      label: "1 of 3 completed",
+      color: "brand",
+      variant: "modern",
+    });
+    expect(byId["0 of 1 completed"]).toEqual({
+      label: "0 of 1 completed",
+      color: "brand",
+      variant: "modern",
+    });
+    expect(byId["In progress"]).toEqual(ORA_BADGES.inProgress);
+    expect(byId["Not available"]).toEqual({
+      label: "Not available",
+      color: "gray",
+      variant: "soft",
+    });
+    expect(byId.Waiting).toEqual({ label: "Waiting", color: "yellow", variant: "soft" });
+    expect(byId.Closed).toEqual({ label: "Closed", color: "red", variant: "soft" });
+    expect(byId.Cancelled).toEqual({ label: "Cancelled", color: "error", variant: "soft" });
+    expect(byId["Peer-graded project"]).toEqual({
+      label: "Peer-graded project",
+      color: "brand",
+      variant: "soft",
+    });
+    expect(byId["Graded by the course team"]).toEqual({
+      label: "Graded by the course team",
+      color: "brand",
+      variant: "soft",
+    });
+    expect(byId["Self-assessed project"]).toEqual({
+      label: "Self-assessed project",
+      color: "brand",
+      variant: "soft",
+    });
+  });
+
+  it("marks finished steps with done, not colour, and never uses the strong green accent", () => {
+    for (const { badge } of oraBadgeCatalog()) {
+      expect(badge.color).not.toBe("green");
+      expect(oraStepDone(badge)).toBe(badge.done === true);
+      expect(badge).not.toHaveProperty("leftIcon");
+    }
+    expect(oraStepDone({ label: "Marked as completed", color: "success", variant: "soft" })).toBe(
+      false,
+    );
+    expect(oraStepDone(oraReviewsCompleted(0))).toBe(true);
+    expect(oraStepDone(oraReviewsProgress(0, 2))).toBe(false);
+    expect(oraStepDone(ORA_BADGES.complete)).toBe(true);
+    expect(oraTemplateBadge("Peer-graded project").done).toBeUndefined();
+  });
+});
+
+describe("ORA badge rendering", () => {
+  it("renders each descriptor through Badge sm with no icon, Modern only where specified", () => {
+    for (const { badge } of oraBadgeCatalog()) {
+      const html = htmlOf(createElement(OraBadge, { badge }));
+      expect(html).toContain(badge.label);
+      expect(html).toContain("labelSm");
+      expect(html).not.toContain("<svg");
+      expect(html).not.toContain("softGreen");
+      expect(html).not.toContain("iconSm");
+      if (badge.variant === "modern") {
+        expect(html).toContain("modern");
+        expect(html).toContain("stroked");
+      } else {
+        expect(html).toContain("soft");
+        expect(html).not.toContain("stroked");
+      }
+    }
+  });
+
+  it("renders Marked as completed as a text-only Soft success badge", () => {
+    const html = htmlOf(createElement(TopicActionBar, { state: "completed" }));
+    expect(html).toContain("Marked as completed");
+    expect(html).toContain("softSuccess");
+    expect(html).toContain("labelSm");
+    expect(html).not.toContain("<svg");
+    expect(html).not.toContain("softGreen");
+    expect(html).not.toContain("stroked");
+  });
+});

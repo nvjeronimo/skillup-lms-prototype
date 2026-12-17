@@ -47,14 +47,19 @@ export function TopicActionBar({
     return (
       // DS `Topic-Status-Badge`, Completed: Badge Soft sm Success, label only, and always
       // "Marked as completed", whatever completed the topic (Nelson, 13 Oct 2026).
-      <Badge color="success" className={cn(fresh && "sk-animate-badge-pop", className)}>
+      <Badge
+        color="success"
+        variant="soft"
+        size="sm"
+        className={cn(fresh && "sk-animate-badge-pop", className)}
+      >
         Marked as completed
       </Badge>
     );
   }
   if (state === "review") {
     return (
-      <Badge color="warning" leftIcon={PenLine} className={className}>
+      <Badge color="warning" variant="soft" size="sm" leftIcon={PenLine} className={className}>
         Under Review
       </Badge>
     );
