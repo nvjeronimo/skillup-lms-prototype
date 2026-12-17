@@ -692,17 +692,18 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   // quiz screens; Nelson's SKO match review, 28 Oct 2026).
   // A YouTube embed has no Transcript, Notes or Downloads (row 9): no tab bar.
   // A video keeps Transcript / Notes / Downloads with their counts in both scopes (decision 044:
-  // the Open edX learning app shows them under the video); other types stay as decision 035 has them.
+  // the Open edX learning app shows them under the video). The other types with files of ours
+  // (ORA, a lab with downloads, Lesson Page, Podcast, VILT) show their primary tab + Downloads in
+  // both scopes too, as the dev team built under the video (decision 051, Nelson, 17 Dec 2026).
+  // Notes stay on the video: a note anchors to a transcript line.
   const tabs = youtube
     ? [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
     : isVideo
       ? [{ ...transcriptTab, label: "Transcript" }, notesTab, downloadsTab]
-      : edx
-        ? [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
-        : family === "reading" || family === "assessment" || scormActivity || partnerLab
-          ? // Same rule for a partner lab: it has no files of ours, so no Downloads tab.
-            [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
-          : [{ ...transcriptTab, label: PRIMARY_LABEL[family] }, downloadsTab];
+      : family === "reading" || family === "assessment" || scormActivity || partnerLab
+        ? // Same rule for a partner lab: it has no files of ours, so no Downloads tab.
+          [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
+        : [{ ...transcriptTab, label: PRIMARY_LABEL[family] }, downloadsTab];
   const showTabs = tabs.length > 1;
 
   function navigateTopic(id: string) {
