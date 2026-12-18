@@ -102,3 +102,8 @@ export function scrollBehavior(): ScrollBehavior {
 export function pageTitle(title: string): { absolute: string } {
   return { absolute: `${title} · SkillUp` };
 }
+
+/** Tab counts cap at 99+: three digits on two badges overflow the phone tab row (375 px). */
+export function formatTabCount(n: number): string {
+  return n > 99 ? "99+" : String(n);
+}
