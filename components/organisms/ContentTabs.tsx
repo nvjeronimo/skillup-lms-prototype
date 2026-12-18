@@ -1,7 +1,7 @@
 import * as React from "react";
 import Link from "@/lib/router";
 import { ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatTabCount } from "@/lib/utils";
 import { useDisclosure } from "@/lib/useDisclosure";
 import { useTabIndicator } from "@/lib/useTabIndicator";
 import type { TabSlug } from "@/lib/store";
@@ -31,7 +31,7 @@ export interface ContentTabsProps {
 function CountBadge({ n }: { n: number }) {
   return (
     <span className={`sk-text-body-small-medium ${styles.countBadge}`}>
-      {n}
+      {formatTabCount(n)}
     </span>
   );
 }
@@ -157,7 +157,7 @@ export function ContentTabs({ tabs, active, rightSlot, variant = "tabs", classNa
                           isActive ? styles.tabCountActive : styles.tabCountIdle,
                         )}
                       >
-                        {tab.count}
+                        {formatTabCount(tab.count)}
                       </span>
                     ) : null}
                     {/* DS `tab-selected`: a 2px brand bar with rounded top corners,
