@@ -23,6 +23,7 @@ import {
   type OraAvailability,
   type OraFlow,
   type OraLayout,
+  type OraInstructions,
 } from "@/lib/store";
 import {
   AccessibilitySection,
@@ -86,6 +87,12 @@ const LAB_LAUNCHES: { value: LabLaunch; label: string }[] = [
 const ORA_LAYOUTS: { value: OraLayout; label: string }[] = [
   { value: "accordion", label: "Accordion" },
   { value: "stepper", label: "Stepper (option B)" },
+];
+
+const ORA_INSTRUCTIONS: { value: OraInstructions; label: string }[] = [
+  { value: "inline", label: "Open (today)" },
+  { value: "tab", label: "Tab" },
+  { value: "accordion", label: "Accordion" },
 ];
 
 const ORA_AVAILABILITY: { value: OraAvailability; label: string }[] = [
@@ -203,6 +210,8 @@ export function DemoControlsMenu({
   const setOraFlow = useLmsStore((s) => s.setOraFlow);
   const oraLayout = useLmsStore((s) => s.oraLayout);
   const setOraLayout = useLmsStore((s) => s.setOraLayout);
+  const oraInstructions = useLmsStore((s) => s.oraInstructions);
+  const setOraInstructions = useLmsStore((s) => s.setOraInstructions);
   const oraAvailability = useLmsStore((s) => s.oraAvailability);
   const setOraAvailability = useLmsStore((s) => s.setOraAvailability);
   const completionFlow = useLmsStore((s) => s.completionFlow);
@@ -422,6 +431,32 @@ export function DemoControlsMenu({
                       <p className={`sk-text-body-small-regular ${styles.note}`}>
                         Accordion is Open edX&apos;s own ORA view, what SkillUp shows today. The
                         stepper needs extra development and is still to be reviewed.
+                      </p>
+                    </div>
+                  </Section>
+                  <Section title="ORA instructions">
+                    <div className={styles.stackLoose}>
+                      <div className={styles.switch}>
+                        {ORA_INSTRUCTIONS.map((o) => (
+                          <button
+                            key={o.value}
+                            type="button"
+                            aria-pressed={oraInstructions === o.value}
+                            onClick={() => setOraInstructions(o.value)}
+                            className={cn(
+                              "sk-text-body-small-semibold",
+                              styles.switchOption,
+                              styles.switchFill,
+                              oraInstructions === o.value ? styles.switchOn : styles.switchOff,
+                            )}
+                          >
+                            {o.label}
+                          </button>
+                        ))}
+                      </div>
+                      <p className={`sk-text-body-small-regular ${styles.note}`}>
+                        The Text component SkillUp puts above the ORA. Open is today. Tab moves it
+                        to an Instructions tab. Accordion folds each section; Overview starts open.
                       </p>
                     </div>
                   </Section>

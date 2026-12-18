@@ -1327,6 +1327,62 @@ export interface OraContent {
   fileUpload?: OraResponseRule;
 }
 
+/**
+ * The instructions SkillUp puts in a Text (HTML) component above the ORA, in the same unit
+ * (Nelson, 18 Dec 2026): overview, how to, steps, extra information. The unit keeps the ORA's
+ * icon, because Open edX ranks problem (ORA's icon_class) above other (Text). Demo copy only.
+ */
+export interface OraInstructionSection {
+  id: string;
+  title: string;
+  body: string[];
+  steps?: string[];
+}
+
+export function getOraInstructions(ora: OraContent): OraInstructionSection[] {
+  const { prompts, fileUpload } = oraResponse(ora);
+  return [
+    {
+      id: "overview",
+      title: "Overview",
+      // Not the ORA's own brief: the project repeats that above the prompts.
+      body: [
+        "This project puts the module into practice. You apply what you learned to a process you know, and the course team grades it against the rubric.",
+        "Plan about an hour. You can leave and come back: your answers save as you type.",
+      ],
+    },
+    {
+      id: "steps",
+      title: "Steps",
+      body: [],
+      steps: [
+        "Read the rubric in the project. It shows the points for each criterion.",
+        `Answer the ${prompts.length} prompts, one box each. Your work saves as you type.`,
+        fileUpload === "none"
+          ? "Check your answers against the rubric."
+          : "Upload your file if you have one, and add a short description of it.",
+        "Submit your response. You cannot edit it after you submit.",
+      ],
+    },
+    {
+      id: "submit",
+      title: "What to submit",
+      body: [
+        ora.deliverable,
+        `Accepted files: ${ora.acceptedTypes.join(" ")}.`,
+      ],
+    },
+    {
+      id: "more",
+      title: "Additional information",
+      body: [
+        "Use a process from your own work or a made-up one. Leave out names and any confidential data.",
+        "Questions about the project? Ask in the course discussion.",
+      ],
+    },
+  ];
+}
+
 /** The response settings with SkillUp's defaults filled in. */
 export function oraResponse(ora: OraContent): {
   prompts: OraPrompt[];
