@@ -61,6 +61,8 @@ export type OraLayout = "accordion" | "stepper";
  * same text in collapsible sections on the Project tab ("accordion").
  */
 export type OraInstructions = "inline" | "tab" | "accordion";
+/** Demo controls: the ORA's copy, the prototype's demo text or a real SkillUp Final Project. */
+export type OraContentSource = "demo" | "skillup";
 /** Open edX's availability states of an ORA, for the demo (top message of the ORA). */
 export type OraAvailability = "open" | "not-open" | "closed" | "cancelled";
 
@@ -200,6 +202,7 @@ interface LmsState {
   oraFlow: OraFlow;
   oraLayout: OraLayout;
   oraInstructions: OraInstructions;
+  oraContent: OraContentSource;
   oraAvailability: OraAvailability;
 
   setSidebarExpanded: (v: boolean) => void;
@@ -269,6 +272,7 @@ interface LmsState {
   setOraFlow: (v: OraFlow) => void;
   setOraLayout: (v: OraLayout) => void;
   setOraInstructions: (v: OraInstructions) => void;
+  setOraContent: (v: OraContentSource) => void;
   setOraAvailability: (v: OraAvailability) => void;
   /** The learner left for the partner's platform to take a hosted course. */
   hostedCourseStarted: (slug: string) => void;
@@ -386,6 +390,7 @@ export const useLmsStore = create<LmsState>()(
   oraFlow: "staff",
   oraLayout: "accordion",
   oraInstructions: "inline",
+  oraContent: "demo",
   oraAvailability: "open",
   hostedCoursesStarted: {},
   skipLeavingDialog: false,
@@ -681,6 +686,10 @@ export const useLmsStore = create<LmsState>()(
     track("preview_toggle", { feature: "ora_instructions", value: oraInstructions });
     set({ oraInstructions });
   },
+  setOraContent: (oraContent) => {
+    track("preview_toggle", { feature: "ora_content", value: oraContent });
+    set({ oraContent });
+  },
   setOraAvailability: (oraAvailability) => {
     track("preview_toggle", { feature: "ora_availability", value: oraAvailability });
     set({ oraAvailability });
@@ -806,6 +815,7 @@ export const useLmsStore = create<LmsState>()(
         oraFlow: s.oraFlow,
         oraLayout: s.oraLayout,
         oraInstructions: s.oraInstructions,
+        oraContent: s.oraContent,
       }),
     },
   ),

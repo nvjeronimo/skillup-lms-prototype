@@ -63,6 +63,28 @@ function SectionBody({ section }: { section: OraInstructionSection }) {
           ))}
         </ol>
       ) : null}
+      {section.bullets ? (
+        <ul className={`sk-text-body-large-regular ${styles.bullets}`}>
+          {section.bullets.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+      ) : null}
+      {section.groups?.map((g) => (
+        <div key={g.title} className={styles.group}>
+          <h3 className={`sk-text-body-large-semibold ${styles.heading}`}>{g.title}</h3>
+          <ul className={`sk-text-body-large-regular ${styles.bullets}`}>
+            {g.items.map((it) => (
+              <li key={it}>{it}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {section.after?.map((p) => (
+        <p key={p} className={`sk-text-body-large-regular ${styles.text}`}>
+          {p}
+        </p>
+      ))}
     </>
   );
 }

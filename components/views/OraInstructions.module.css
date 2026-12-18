@@ -6,6 +6,8 @@
 .heading { margin: 0; color: var(--color-text-default); }
 .text { margin: 0; color: var(--color-text-default); }
 .steps { margin: 0; padding-left: 24px; color: var(--color-text-default); list-style: decimal; display: flex; flex-direction: column; gap: 4px; }
+.bullets { margin: 0; padding-left: 24px; color: var(--color-text-default); list-style: disc; display: flex; flex-direction: column; gap: 4px; }
+.group { display: flex; flex-direction: column; gap: 4px; }
 
 /* Accordion: native <details>, one rule between sections, chevron on the right. */
 .accordion { display: flex; flex-direction: column; border-top: 1px solid var(--color-border-subtle); }

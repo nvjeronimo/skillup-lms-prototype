@@ -8,6 +8,7 @@ import { OptionRadio } from "@/components/views/LessonBlocks";
 import {
   getOra,
   getOraInstructions,
+  SKILLUP_EXAMPLE_ORA,
   oraGrader,
   oraMaxPoints,
   oraResponse,
@@ -19,7 +20,7 @@ import {
   type ReadingOpenResponse,
 } from "@/lib/content";
 import { getTopic } from "@/lib/data";
-import { useLmsStore, type OraAvailability } from "@/lib/store";
+import { useLmsStore, type OraAvailability, type OraContentSource } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { OraInstructions, OraInstructionsLink } from "./OraInstructions";
 import {
@@ -54,8 +55,17 @@ import styles from "./OraView.module.css";
  * staff grade can come before any peer review; the peer step then counts as done ("0 completed").
  */
 export function OraView({ topicId }: { topicId: string }) {
+  // Demo controls → ORA content: a new key resets the answer boxes when the prompts change.
+  const content = useLmsStore((s) => s.oraContent);
+  return <OraViewInner key={content} topicId={topicId} content={content} />;
+}
+
+function OraViewInner({ topicId, content }: { topicId: string; content: OraContentSource }) {
   const topic = getTopic(topicId);
-  const ora = React.useMemo(() => (topic ? getOra(topic) : null), [topicId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ora = React.useMemo(
+    () => (topic ? (content === "skillup" ? SKILLUP_EXAMPLE_ORA : getOra(topic)) : null),
+    [topicId, content], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const flow = useLmsStore((s) => s.oraFlow);
   const layout = useLmsStore((s) => s.oraLayout);
   const instructionsMode = useLmsStore((s) => s.oraInstructions);
