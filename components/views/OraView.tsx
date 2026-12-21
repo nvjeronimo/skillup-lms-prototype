@@ -69,6 +69,7 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
   const flow = useLmsStore((s) => s.oraFlow);
   const layout = useLmsStore((s) => s.oraLayout);
   const instructionsMode = useLmsStore((s) => s.oraInstructions);
+  const resetNotice = useLmsStore((s) => Boolean(s.oraResetNotice[topicId]));
   const availability = useLmsStore((s) => s.oraAvailability);
   const state = useLmsStore((s) => s.oraState[topicId]);
   const oraSubmit = useLmsStore((s) => s.oraSubmit);
@@ -209,12 +210,26 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
 
   // The Text component SkillUp puts above the ORA (18 Dec 2026): open, collapsible, or a link to
   // the Instructions tab.
-  const instructions =
+  const instructionsBlock =
     instructionsMode === "tab" ? (
       <OraInstructionsLink />
     ) : (
       <OraInstructions sections={getOraInstructions(ora)} mode={instructionsMode} />
     );
+  // Proposal (21 Dec 2026, needs development): after the course team resets the ORA, Open edX
+  // shows an empty ORA with no message; this says what happened until the learner submits again.
+  const instructions = resetNotice ? (
+    <>
+      <InlineAlert
+        tone="info"
+        title="Your response was reset"
+        description="The course team reset this assignment. Your earlier response and files were removed. You can start again."
+      />
+      {instructionsBlock}
+    </>
+  ) : (
+    instructionsBlock
+  );
 
   if (layout === "accordion") {
     return (
