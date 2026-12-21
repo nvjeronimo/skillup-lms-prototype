@@ -44,7 +44,7 @@
         "label": "MODULE 03",
         "title": "DMAIC for process improvement",
         "topicsCompleted": 2,
-        "topicsTotal": 9,
+        "topicsTotal": 10,
         "isCompleted": false,
         "lessons": [
           {
@@ -80,6 +80,7 @@
               { "id": "m3-t4e", "type": "Lab", "title": "Process capability in Python", "duration": "45 min approx.", "completed": false },
               { "id": "m3-t4e2", "type": "Lab", "title": "Create a virtual machine on Compute Engine", "duration": "45 min approx.", "completed": false },
               { "id": "m3-t4e3", "type": "Lab", "title": "Discover Azure message queues", "duration": "50 min approx.", "completed": false },
+              { "id": "m3-t4f-r", "type": "Reading", "title": "Design a control plan: instructions", "duration": "5 min read approx.", "completed": false, "oraInstructionsFor": "m3-t4f" },
               { "id": "m3-t4f", "type": "Peer-graded", "title": "Design a control plan", "duration": "60 min approx.", "completed": false },
               { "id": "m3-t4g", "type": "Lesson Page", "title": "Control charts end to end", "duration": "15 min approx.", "completed": false },
               { "id": "m3-t4i", "type": "Project", "title": "Build your DMAIC control plan", "duration": "3 h approx.", "completed": false }

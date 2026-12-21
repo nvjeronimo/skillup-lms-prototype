@@ -135,7 +135,6 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
   const setMobileDrawerOpen = useLmsStore((s) => s.setMobileDrawerOpen);
   const setCurrentTopic = useLmsStore((s) => s.setCurrentTopic);
   const setCurrentTab = useLmsStore((s) => s.setCurrentTab);
-  const oraInstructions = useLmsStore((s) => s.oraInstructions);
   const currentVideoTimestamp = useLmsStore((s) => s.currentVideoTimestamp);
   const resumePositions = useLmsStore((s) => s.resumePositions);
   const saveResumePosition = useLmsStore((s) => s.saveResumePosition);
@@ -430,9 +429,7 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
     ? "notes"
     : pathname.endsWith("/downloads")
       ? "downloads"
-      : pathname.endsWith("/instructions")
-        ? "instructions"
-        : "transcript";
+      : "transcript";
 
   React.useEffect(() => {
     setCurrentTab(activeTab);
@@ -669,12 +666,6 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
     count: notesCount > 0 ? notesCount : undefined,
     href: `${base}/notes`,
   };
-  // ORA instructions, tab option (Nelson, 18 Dec 2026; Demo controls → ORA instructions).
-  const instructionsTab = {
-    slug: "instructions" as TabSlug,
-    label: "Instructions",
-    href: `${base}/instructions`,
-  };
   const downloadsTab = {
     slug: "downloads" as TabSlug,
     label: "Downloads",
@@ -712,9 +703,7 @@ export function PlayerShell({ courseSlug, topicId, children }: PlayerShellProps)
       : family === "reading" || family === "assessment" || scormActivity || partnerLab
         ? // Same rule for a partner lab: it has no files of ours, so no Downloads tab.
           [{ ...transcriptTab, label: PRIMARY_LABEL[family] }]
-        : family === "ora" && oraInstructions === "tab"
-          ? [{ ...transcriptTab, label: PRIMARY_LABEL[family] }, instructionsTab, downloadsTab]
-          : [{ ...transcriptTab, label: PRIMARY_LABEL[family] }, downloadsTab];
+        : [{ ...transcriptTab, label: PRIMARY_LABEL[family] }, downloadsTab];
   const showTabs = tabs.length > 1;
 
   function navigateTopic(id: string) {

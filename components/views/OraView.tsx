@@ -7,7 +7,6 @@ import { InlineAlert } from "@/components/atoms/InlineAlert";
 import { OptionRadio } from "@/components/views/LessonBlocks";
 import {
   getOra,
-  getOraInstructions,
   SKILLUP_EXAMPLE_ORA,
   oraGrader,
   oraMaxPoints,
@@ -27,7 +26,6 @@ import {
   type OraContentSource,
 } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { OraInstructions, OraInstructionsLink } from "./OraInstructions";
 import {
   ORA_BADGES,
   OraBadge,
@@ -73,7 +71,6 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
   );
   const flow = useLmsStore((s) => s.oraFlow);
   const layout = useLmsStore((s) => s.oraLayout);
-  const instructionsMode = useLmsStore((s) => s.oraInstructions);
   const resetNotice = useLmsStore((s) => Boolean(s.oraResetNotice[topicId]));
   const availability = useLmsStore((s) => s.oraAvailability);
   const state = useLmsStore((s) => s.oraState[topicId]);
@@ -221,28 +218,17 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
   const notOpen = avail === "not-open";
   const cancelled = avail === "cancelled";
 
-  // The Text component SkillUp puts above the ORA (18 Dec 2026): open, collapsible, or a link to
-  // the Instructions tab.
-  const instructionsBlock =
-    instructionsMode === "tab" ? (
-      <OraInstructionsLink />
-    ) : (
-      <OraInstructions sections={getOraInstructions(ora)} mode={instructionsMode} />
-    );
+  // No reading material in the ORA unit: SkillUp puts the instructions in their own unit, right
+  // before it (Kirti, with Rashid and Simran, 21 Dec 2026; ReadingView, `oraInstructionsFor`).
   // Proposal (21 Dec 2026, needs development): after the course team resets the ORA, Open edX
   // shows an empty ORA with no message; this says what happened until the learner submits again.
   const instructions = resetNotice ? (
-    <>
-      <InlineAlert
-        tone="info"
-        title="Your response was reset"
-        description="The course team reset this assignment. Your earlier response and files were removed. You can start again."
-      />
-      {instructionsBlock}
-    </>
-  ) : (
-    instructionsBlock
-  );
+    <InlineAlert
+      tone="info"
+      title="Your response was reset"
+      description="The course team reset this assignment. Your earlier response and files were removed. You can start again."
+    />
+  ) : null;
 
   if (layout === "accordion") {
     return (

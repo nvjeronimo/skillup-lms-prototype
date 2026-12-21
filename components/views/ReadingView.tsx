@@ -1,6 +1,14 @@
 import * as React from "react";
 import { Quote } from "lucide-react";
-import { getArticle, getDownloads, getReadingOpenResponse } from "@/lib/content";
+import {
+  getArticle,
+  getDownloads,
+  getOra,
+  getOraInstructions,
+  getReadingOpenResponse,
+  SKILLUP_EXAMPLE_ORA,
+} from "@/lib/content";
+import { OraInstructions } from "./OraInstructions";
 import { ReadingOpenResponseBlock } from "./OraView";
 import { Icon } from "@/lib/icons";
 import { getTopic } from "@/lib/data";
@@ -8,6 +16,30 @@ import { useLmsStore } from "@/lib/store";
 import styles from "./ReadingView.module.css";
 
 export function ReadingView({ topicId }: { topicId: string }) {
+  const topic = getTopic(topicId);
+  if (topic?.oraInstructionsFor)
+    return <OraInstructionsUnit oraTopicId={topic.oraInstructionsFor} />;
+  return <ArticleReading topicId={topicId} />;
+}
+
+/**
+ * The ORA's reading material and instructions, in their own unit right before the ORA unit (Kirti,
+ * with Rashid and Simran, 21 Dec 2026). The copy follows Test environment → ORA content, like the
+ * ORA itself.
+ */
+function OraInstructionsUnit({ oraTopicId }: { oraTopicId: string }) {
+  const content = useLmsStore((s) => s.oraContent);
+  const oraTopic = getTopic(oraTopicId);
+  if (!oraTopic) return null;
+  const ora = content === "skillup" ? SKILLUP_EXAMPLE_ORA : getOra(oraTopic);
+  return (
+    <article className={styles.article}>
+      <OraInstructions sections={getOraInstructions(ora)} />
+    </article>
+  );
+}
+
+function ArticleReading({ topicId }: { topicId: string }) {
   const topic = getTopic(topicId);
   const showToast = useLmsStore((s) => s.showToast);
   if (!topic) return null;
@@ -43,8 +75,12 @@ export function ReadingView({ topicId }: { topicId: string }) {
       <blockquote className={styles.quote}>
         <Icon icon={Quote} size={28} aria-hidden="true" className={styles.quoteIcon} />
         <div className={styles.quoteBody}>
-          <p className={`sk-text-title-medium-medium ${styles.quoteText}`}>&ldquo;{article.pullQuote.text}&rdquo;</p>
-          <footer className={`sk-text-body-medium-regular ${styles.quoteAttribution}`}>{article.pullQuote.attribution}</footer>
+          <p className={`sk-text-title-medium-medium ${styles.quoteText}`}>
+            &ldquo;{article.pullQuote.text}&rdquo;
+          </p>
+          <footer className={`sk-text-body-medium-regular ${styles.quoteAttribution}`}>
+            {article.pullQuote.attribution}
+          </footer>
         </div>
       </blockquote>
 
@@ -54,7 +90,9 @@ export function ReadingView({ topicId }: { topicId: string }) {
         <ul className={styles.takeawayList}>
           {article.takeaways.map((t, i) => (
             <li key={i} className={styles.takeaway}>
-              <span className={`sk-text-body-medium-semibold ${styles.takeawayNumber}`}>{i + 1}</span>
+              <span className={`sk-text-body-medium-semibold ${styles.takeawayNumber}`}>
+                {i + 1}
+              </span>
               <span className={`sk-text-body-large-medium ${styles.takeawayText}`}>{t}</span>
             </li>
           ))}
@@ -62,7 +100,9 @@ export function ReadingView({ topicId }: { topicId: string }) {
       </section>
 
       {/* An Open Response at the end of the read (Figma Reading Row 6, 28 Oct 2026). */}
-      {openResponse ? <ReadingOpenResponseBlock topicId={topic.id} openResponse={openResponse} /> : null}
+      {openResponse ? (
+        <ReadingOpenResponseBlock topicId={topic.id} openResponse={openResponse} />
+      ) : null}
 
       {/* Reading has no Downloads tab: its files are links in the body, and a link opens the
           file in a new tab (Studio has no download button). */}
