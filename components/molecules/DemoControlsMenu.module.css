@@ -167,6 +167,11 @@
 .note {
   padding-inline: 4px;
   color: var(--color-text-subtle);
+  /* The hint under a setting: one step below body-small (text-2xs, 12 px; Nelson, 21 Dec 2026). */
+  font-family: var(--sk-font-body);
+  font-weight: 400;
+  font-size: calc(var(--sk-type-size-text-2xs) * var(--sk-font-scale, 1));
+  line-height: calc(var(--sk-type-line-height-text-2xs) * var(--sk-font-scale, 1));
 }
 
 /* Skins: tokens/direction-studio.css, skin-harbor.css and skin-fluent.css selected this file's
@@ -187,26 +192,21 @@
 .switchColumn { flex-direction: column; }
 .switchColumn > * + * { border-top: 1px solid var(--color-border-subtle); }
 
-/* ORA test settings: label + native select per row (Nelson, 21 Dec 2026: one simple block). */
+/* ORA test settings: one labelled button group per setting (Nelson, 21 Dec 2026). */
 .oraGrid {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.oraRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 .oraLabel {
+  padding-inline: 4px;
   color: var(--color-text-muted);
 }
-.oraSelect {
-  min-height: 44px;
-  width: 100%;
-  padding-inline: 8px;
-  color: var(--color-text-default);
-  background-color: transparent;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--sk-radius-control);
-}
-.oraSelect:focus-visible,
 .oraReset:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
