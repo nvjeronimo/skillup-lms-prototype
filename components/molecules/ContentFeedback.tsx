@@ -25,6 +25,11 @@ export interface ContentFeedbackProps {
    * the left. When the row is too narrow (a phone) the action drops under the feedback.
    */
   action?: React.ReactNode;
+  /**
+   * Like / Dislike buttons. Hidden on every screen for now (Nelson, 21 Dec 2026); the code stays so
+   * they can come back with one prop. Report an issue, the licence and the action are unchanged.
+   */
+  showRating?: boolean;
   className?: string;
 }
 
@@ -46,6 +51,7 @@ export function ContentFeedback({
   license,
   licenseHref = "#",
   action,
+  showRating = false,
   className,
 }: ContentFeedbackProps) {
   const [reportOpen, setReportOpen] = React.useState(false);
@@ -65,34 +71,38 @@ export function ContentFeedback({
       className={cn(styles.row, action && styles.withAction, className)}
     >
       <div className={styles.items}>
-        <button
-          type="button"
-          onClick={onLike}
-          aria-pressed={liked}
-          className={cn(btn, liked ? styles.liked : styles.muted)}
-        >
-          <Icon
-            icon={ThumbsUp}
-            {...glyph}
-            fill={liked ? "currentColor" : "none"}
-            className={liked ? undefined : styles.glyph}
-          />
-          Like
-        </button>
-        <button
-          type="button"
-          onClick={onDislike}
-          aria-pressed={disliked}
-          className={cn(btn, disliked ? styles.disliked : styles.muted)}
-        >
-          <Icon
-            icon={ThumbsDown}
-            {...glyph}
-            fill={disliked ? "currentColor" : "none"}
-            className={disliked ? undefined : styles.glyph}
-          />
-          Dislike
-        </button>
+        {showRating ? (
+          <>
+            <button
+              type="button"
+              onClick={onLike}
+              aria-pressed={liked}
+              className={cn(btn, liked ? styles.liked : styles.muted)}
+            >
+              <Icon
+                icon={ThumbsUp}
+                {...glyph}
+                fill={liked ? "currentColor" : "none"}
+                className={liked ? undefined : styles.glyph}
+              />
+              Like
+            </button>
+            <button
+              type="button"
+              onClick={onDislike}
+              aria-pressed={disliked}
+              className={cn(btn, disliked ? styles.disliked : styles.muted)}
+            >
+              <Icon
+                icon={ThumbsDown}
+                {...glyph}
+                fill={disliked ? "currentColor" : "none"}
+                className={disliked ? undefined : styles.glyph}
+              />
+              Dislike
+            </button>
+          </>
+        ) : null}
         <button
           type="button"
           onClick={() => setReportOpen(true)}
