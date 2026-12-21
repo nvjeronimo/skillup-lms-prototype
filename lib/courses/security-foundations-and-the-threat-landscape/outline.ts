@@ -569,7 +569,7 @@ export const outline: Course = {
       label: "MODULE 04",
       title: "Frameworks, Law and Ethics",
       topicsCompleted: 0,
-      topicsTotal: 10,
+      topicsTotal: 11,
       isCompleted: false,
       lessons: [
         {
@@ -637,6 +637,15 @@ export const outline: Course = {
               duration: "11 min",
               completed: false,
               locked: true,
+            },
+            {
+              id: "sec1-m4-t8-r",
+              type: "Reading",
+              title: "Acceptable use policy draft: instructions",
+              duration: "5 min read approx.",
+              completed: false,
+              locked: true,
+              oraInstructionsFor: "sec1-m4-t8",
             },
             {
               id: "sec1-m4-t8",

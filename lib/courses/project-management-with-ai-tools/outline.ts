@@ -257,7 +257,7 @@ export const outline: Course = {
       label: "MODULE 05",
       title: "Final Project and Wrap-Up",
       topicsCompleted: 0,
-      topicsTotal: 8,
+      topicsTotal: 9,
       isCompleted: false,
       lessons: [
         {
@@ -266,6 +266,7 @@ export const outline: Course = {
           topics: [
             { id: "pma-m5-t1", type: "Reading", title: "Final project brief: plan a product launch", duration: "12 min read approx.", completed: false, locked: true },
             { id: "pma-m5-t2", type: "Video", title: "Planning your project pack", duration: "12 min", completed: false, locked: true },
+            { id: "pma-m5-t3-r", type: "Reading", title: "Project plan pack: instructions", duration: "5 min read approx.", completed: false, locked: true, oraInstructionsFor: "pma-m5-t3" },
             { id: "pma-m5-t3", type: "Project", title: "Project plan pack", duration: "1 h 30 min approx.", completed: false, locked: true },
             { id: "pma-m5-t4", type: "Reading", title: "After you submit: how your mentor grades the plan pack", duration: "25 min read approx.", completed: false, locked: true },
           ],

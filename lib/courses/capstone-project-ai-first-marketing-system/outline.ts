@@ -114,13 +114,14 @@ export const outline: Course = {
       label: "MODULE 04",
       title: "Final Submission & Grading",
       topicsCompleted: 0,
-      topicsTotal: 2,
+      topicsTotal: 3,
       isCompleted: false,
       lessons: [
         {
           id: "cps-m4-l1",
           label: "Submit and review",
           topics: [
+            { id: "cps-m4-t1-r", type: "Reading", title: "Final Submission: AI-first marketing system: instructions", duration: "5 min read approx.", completed: false, locked: true, oraInstructionsFor: "cps-m4-t1" },
             { id: "cps-m4-t1", type: "Project", title: "Final Submission: AI-first marketing system", duration: "75 min approx.", completed: false, locked: true },
             { id: "cps-m4-t2", type: "Reading", title: "After you submit: how your mentor grades the capstone project", duration: "30 min read approx.", completed: false, locked: true },
           ],

@@ -261,7 +261,7 @@ export const outline: Course = {
       label: "MODULE 05",
       title: "Final Project, Assessment, and Wrap-Up",
       topicsCompleted: 0,
-      topicsTotal: 8,
+      topicsTotal: 9,
       isCompleted: false,
       lessons: [
         {
@@ -271,6 +271,7 @@ export const outline: Course = {
             { id: "smec-m5-t1", type: "Reading", title: "Final project brief: a social commerce launch plan", duration: "12 min read approx.", completed: false, locked: true },
             { id: "smec-m5-t2", type: "Video", title: "Planning a launch: channels, calendar and budget", duration: "12 min", completed: false, locked: true },
             { id: "smec-m5-t3", type: "Activity", title: "Draft the launch timeline", duration: "15 min approx.", completed: false, locked: true },
+            { id: "smec-m5-t4-r", type: "Reading", title: "Social commerce launch plan: instructions", duration: "5 min read approx.", completed: false, locked: true, oraInstructionsFor: "smec-m5-t4" },
             { id: "smec-m5-t4", type: "Project", title: "Social commerce launch plan", duration: "90 min approx.", completed: false, locked: true },
             { id: "smec-m5-t5", type: "Reading", title: "After you submit: how your mentor grades the launch plan", duration: "20 min read approx.", completed: false, locked: true },
           ],

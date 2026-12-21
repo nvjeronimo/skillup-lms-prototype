@@ -251,7 +251,7 @@ export const outline: Course = {
       label: "MODULE 04",
       title: "Final Project, Assessment, and Wrap-Up",
       topicsCompleted: 0,
-      topicsTotal: 6,
+      topicsTotal: 7,
       isCompleted: false,
       lessons: [
         {
@@ -260,6 +260,7 @@ export const outline: Course = {
           topics: [
             { id: "acb-m4-t1", type: "Reading", title: "Final project brief: a brand content kit", duration: "15 min read approx.", completed: false, locked: true },
             { id: "acb-m4-t2", type: "Video", title: "Planning your content kit", duration: "14 min", completed: false, locked: true },
+            { id: "acb-m4-t3-r", type: "Reading", title: "Brand content kit: instructions", duration: "5 min read approx.", completed: false, locked: true, oraInstructionsFor: "acb-m4-t3" },
             { id: "acb-m4-t3", type: "Project", title: "Brand content kit", duration: "2 h approx.", completed: false, locked: true },
             { id: "acb-m4-t4", type: "Reading", title: "After you submit: how your mentor grades the content kit", duration: "20 min read approx.", completed: false, locked: true },
           ],

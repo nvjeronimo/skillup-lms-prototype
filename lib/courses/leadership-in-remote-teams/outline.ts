@@ -218,7 +218,7 @@ export const outline: Course = {
       label: "MODULE 04",
       title: "Performance, Feedback and Wellbeing",
       topicsCompleted: 0,
-      topicsTotal: 6,
+      topicsTotal: 7,
       isCompleted: false,
       lessons: [
         {
@@ -234,6 +234,7 @@ export const outline: Course = {
           id: "lrt-m4-l2",
           label: "Final project",
           topics: [
+            { id: "lrt-m4-t4-r", type: "Reading", title: "30-day plan for a remote team: instructions", duration: "5 min read approx.", completed: false, locked: true, oraInstructionsFor: "lrt-m4-t4" },
             { id: "lrt-m4-t4", type: "Project", title: "30-day plan for a remote team", duration: "1 h approx.", completed: false, locked: true },
             { id: "lrt-m4-t5", type: "Reading", title: "After you submit: how your mentor grades the 30-day plan", duration: "15 min read approx.", completed: false, locked: true },
             { id: "lrt-m4-t6", type: "Video", title: "Course wrap-up and next steps", duration: "5 min", completed: false, locked: true },

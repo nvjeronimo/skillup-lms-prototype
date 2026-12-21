@@ -194,7 +194,7 @@ export const outline: Course = {
       label: "MODULE 05",
       title: "Capstone: From Analysis to Recommendation",
       topicsCompleted: 0,
-      topicsTotal: 8,
+      topicsTotal: 9,
       isCompleted: false,
       lessons: [
         {
@@ -204,6 +204,7 @@ export const outline: Course = {
             { id: "bap-m5-t1", type: "Reading", title: "Capstone brief: a pricing and retention review", duration: "12 min read approx.", completed: false, locked: true },
             { id: "bap-m5-t2", type: "Video", title: "Structuring a notebook that others can rerun", duration: "14 min", completed: false, locked: true },
             { id: "bap-m5-t3", type: "Reading", title: "Writing the recommendation: one page for a decision-maker", duration: "12 min read approx.", completed: false, locked: true },
+            { id: "bap-m5-t4-r", type: "Reading", title: "Pricing and retention review: instructions", duration: "5 min read approx.", completed: false, locked: true, oraInstructionsFor: "bap-m5-t4" },
             { id: "bap-m5-t4", type: "Project", title: "Pricing and retention review", duration: "1 h 30 min approx.", completed: false, locked: true },
           ],
         },

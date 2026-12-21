@@ -441,7 +441,7 @@ export const outline: Course = {
       label: "MODULE 04",
       title: "Secure Communication and Wireless",
       topicsCompleted: 0,
-      topicsTotal: 10,
+      topicsTotal: 11,
       isCompleted: false,
       lessons: [
         {
@@ -509,6 +509,15 @@ export const outline: Course = {
               duration: "12 min read approx.",
               completed: false,
               locked: true,
+            },
+            {
+              id: "sec2-m4-t8-r",
+              type: "Reading",
+              title: "Network hardening review: instructions",
+              duration: "5 min read approx.",
+              completed: false,
+              locked: true,
+              oraInstructionsFor: "sec2-m4-t8",
             },
             {
               id: "sec2-m4-t8",
