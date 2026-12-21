@@ -76,7 +76,7 @@
       "css": [
         "--color-bg-faint"
       ],
-      "files": 44,
+      "files": 45,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/fixed": {
@@ -97,7 +97,7 @@
       "css": [
         "--color-bg-hover"
       ],
-      "files": 26,
+      "files": 27,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/info": {
@@ -1140,7 +1140,7 @@
       "css": [
         "--sk-type-line-height-text-2xs"
       ],
-      "files": 0,
+      "files": 2,
       "from": "name"
     },
     "2. Responsive 📐/Type/line-height/text-lg": {
@@ -1224,7 +1224,7 @@
       "css": [
         "--sk-type-size-text-2xs"
       ],
-      "files": 0,
+      "files": 2,
       "from": "name"
     },
     "2. Responsive 📐/Type/size/text-lg": {
