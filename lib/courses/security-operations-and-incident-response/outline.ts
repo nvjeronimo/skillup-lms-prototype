@@ -569,7 +569,7 @@ export const outline: Course = {
       label: "MODULE 04",
       title: "Evidence, Communication and Learning",
       topicsCompleted: 0,
-      topicsTotal: 10,
+      topicsTotal: 11,
       isCompleted: false,
       lessons: [
         {
@@ -637,6 +637,15 @@ export const outline: Course = {
               duration: "10 min read approx.",
               completed: false,
               locked: true,
+            },
+            {
+              id: "sec4-m4-t8-r",
+              type: "Reading",
+              title: "Tabletop exercise: incident summary: instructions",
+              duration: "5 min read approx.",
+              completed: false,
+              locked: true,
+              oraInstructionsFor: "sec4-m4-t8",
             },
             {
               id: "sec4-m4-t8",

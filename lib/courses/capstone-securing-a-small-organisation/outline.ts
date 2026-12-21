@@ -386,7 +386,7 @@ export const outline: Course = {
       label: "MODULE 04",
       title: "Final Submission and Review",
       topicsCompleted: 0,
-      topicsTotal: 5,
+      topicsTotal: 6,
       isCompleted: false,
       lessons: [
         {
@@ -450,6 +450,15 @@ export const outline: Course = {
                   text: "End with the next step and a date: who does what on Monday, and when you will report back. Then stop and take questions. The one-page summary in your final project follows this same order.",
                 },
               ],
+            },
+            {
+              id: "sec5-m4-t3-r",
+              type: "Reading",
+              title: "Security plan for Tidewater Veterinary Group: instructions",
+              duration: "5 min read approx.",
+              completed: false,
+              locked: true,
+              oraInstructionsFor: "sec5-m4-t3",
             },
             {
               id: "sec5-m4-t3",

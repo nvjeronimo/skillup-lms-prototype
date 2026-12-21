@@ -192,8 +192,8 @@ export const outline: Course = {
       id: "ipa-m4",
       label: "MODULE 04",
       title: "Experiments and Telling the Story",
-      topicsCompleted: 8,
-      topicsTotal: 8,
+      topicsCompleted: 9,
+      topicsTotal: 9,
       isCompleted: true,
       lessons: [
         {
@@ -227,6 +227,7 @@ export const outline: Course = {
           label: "Final project",
           topics: [
             { id: "ipa-m4-t5", type: "Reading", title: "Writing an analysis people act on", duration: "12 min read approx.", completed: true },
+            { id: "ipa-m4-t6-r", type: "Reading", title: "Product health report: instructions", duration: "5 min read approx.", completed: true, oraInstructionsFor: "ipa-m4-t6" },
             { id: "ipa-m4-t6", type: "Project", title: "Product health report", duration: "50 min approx.", completed: true },
             { id: "ipa-m4-t7", type: "Reading", title: "After you submit: how your mentor grades the product health report", duration: "18 min read approx.", completed: true },
             { id: "ipa-m4-t8", type: "Video", title: "Course wrap-up and next steps", duration: "6 min", completed: true },

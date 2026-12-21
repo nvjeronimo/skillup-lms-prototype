@@ -21,7 +21,7 @@ export const outline: Course = {
       label: "MODULE 01",
       title: "Empathize: Understanding Users",
       topicsCompleted: 2,
-      topicsTotal: 10,
+      topicsTotal: 11,
       isCompleted: false,
       lessons: [
         {
@@ -91,6 +91,7 @@ export const outline: Course = {
             { id: "uxr-m1-t7", type: "Activity", title: "Sort interview notes into themes", duration: "20 min approx.", completed: false },
             { id: "uxr-m1-t8", type: "Reading", title: "Personas that come from evidence", duration: "13 min read approx.", completed: false },
             { id: "uxr-m1-t9", type: "Quiz", title: "Research foundations", duration: "10 min approx.", completed: false },
+            { id: "uxr-m1-t10-r", type: "Reading", title: "Persona research draft: instructions", duration: "5 min read approx.", completed: false, oraInstructionsFor: "uxr-m1-t10" },
             { id: "uxr-m1-t10", type: "Project", title: "Persona research draft", duration: "45 min approx.", completed: false },
           ],
         },
@@ -165,7 +166,7 @@ export const outline: Course = {
       label: "MODULE 03",
       title: "Ideate and Prototype",
       topicsCompleted: 0,
-      topicsTotal: 11,
+      topicsTotal: 12,
       isCompleted: false,
       lessons: [
         {
@@ -218,6 +219,7 @@ export const outline: Course = {
             { id: "uxr-m3-t7", type: "Video", title: "Clickable prototypes: how much fidelity you need", duration: "16 min", completed: false },
             { id: "uxr-m3-t8", type: "Reading", title: "Prototype to learn, not to impress", duration: "10 min read approx.", completed: false },
             { id: "uxr-m3-t9", type: "Practice Assignment", title: "Ideation and prototyping", duration: "8 min approx.", completed: false },
+            { id: "uxr-m3-t10-r", type: "Reading", title: "Prototype critique: instructions", duration: "5 min read approx.", completed: false, oraInstructionsFor: "uxr-m3-t10" },
             { id: "uxr-m3-t10", type: "Project", title: "Prototype critique", duration: "35 min approx.", completed: false },
             { id: "uxr-m3-t11", type: "Quiz", title: "Ideate and prototype", duration: "13 min approx.", completed: false },
           ],

@@ -226,8 +226,8 @@ export const outline: Course = {
       id: "dmf-m4",
       label: "MODULE 04",
       title: "Final Project, Assessment, and Wrap-Up",
-      topicsCompleted: 6,
-      topicsTotal: 6,
+      topicsCompleted: 7,
+      topicsTotal: 7,
       isCompleted: true,
       lessons: [
         {
@@ -236,6 +236,7 @@ export const outline: Course = {
           topics: [
             { id: "dmf-m4-t1", type: "Reading", title: "Final project brief: a one-page marketing plan", duration: "15 min read approx.", completed: true },
             { id: "dmf-m4-t2", type: "Video", title: "Planning your one-page marketing plan", duration: "14 min", completed: true },
+            { id: "dmf-m4-t3-r", type: "Reading", title: "One-page marketing plan: instructions", duration: "5 min read approx.", completed: true, oraInstructionsFor: "dmf-m4-t3" },
             { id: "dmf-m4-t3", type: "Project", title: "One-page marketing plan", duration: "2 h approx.", completed: true },
             { id: "dmf-m4-t4", type: "Reading", title: "After you submit: how your mentor grades the marketing plan", duration: "20 min read approx.", completed: true },
           ],

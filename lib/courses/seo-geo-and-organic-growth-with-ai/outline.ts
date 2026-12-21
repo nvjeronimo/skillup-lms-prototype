@@ -237,7 +237,7 @@ export const outline: Course = {
       label: "MODULE 04",
       title: "Final Project, Assessment, and Wrap-Up",
       topicsCompleted: 0,
-      topicsTotal: 6,
+      topicsTotal: 7,
       isCompleted: false,
       lessons: [
         {
@@ -246,6 +246,7 @@ export const outline: Course = {
           topics: [
             { id: "seo-m4-t1", type: "Reading", title: "Final project brief: an organic growth plan", duration: "15 min read approx.", completed: false, locked: true },
             { id: "seo-m4-t2", type: "Video", title: "Planning your organic growth plan", duration: "14 min", completed: false, locked: true },
+            { id: "seo-m4-t3-r", type: "Reading", title: "Organic growth plan: instructions", duration: "5 min read approx.", completed: false, locked: true, oraInstructionsFor: "seo-m4-t3" },
             { id: "seo-m4-t3", type: "Project", title: "Organic growth plan", duration: "2 h approx.", completed: false, locked: true },
             { id: "seo-m4-t4", type: "Reading", title: "After you submit: how your mentor grades the organic growth plan", duration: "20 min read approx.", completed: false, locked: true },
           ],

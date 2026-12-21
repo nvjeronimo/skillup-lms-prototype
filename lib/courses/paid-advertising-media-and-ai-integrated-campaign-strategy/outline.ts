@@ -280,7 +280,7 @@ export const outline: Course = {
       label: "MODULE 04",
       title: "Final Project, Assessment, and Wrap-Up",
       topicsCompleted: 0,
-      topicsTotal: 6,
+      topicsTotal: 7,
       isCompleted: false,
       lessons: [
         {
@@ -289,6 +289,7 @@ export const outline: Course = {
           topics: [
             { id: "paid-m4-t1", type: "Reading", title: "Final project brief: an integrated campaign plan", duration: "15 min read approx.", completed: false, locked: true },
             { id: "paid-m4-t2", type: "Video", title: "Planning your integrated campaign plan", duration: "14 min", completed: false, locked: true },
+            { id: "paid-m4-t3-r", type: "Reading", title: "Integrated campaign plan: instructions", duration: "5 min read approx.", completed: false, locked: true, oraInstructionsFor: "paid-m4-t3" },
             { id: "paid-m4-t3", type: "Project", title: "Integrated campaign plan", duration: "2 h approx.", completed: false, locked: true },
             { id: "paid-m4-t4", type: "Reading", title: "After you submit: how your mentor grades the campaign plan", duration: "20 min read approx.", completed: false, locked: true },
           ],
