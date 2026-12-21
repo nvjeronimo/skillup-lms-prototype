@@ -13,7 +13,7 @@ import {
   PROFILE_PANEL,
   ProfileFooter,
   BrandSkinSection,
-  TestEnvironment,
+  TestEnvironmentMenu,
   ProfileLinks,
   SignOutLink,
   SkillUpOnlineLink,
@@ -134,6 +134,24 @@ function SectionLinks({
   );
 }
 
+/** Test environment on the platform pages: everything not released (Nelson, 21 Dec 2026). */
+function PlatformTestMenu({ compact = false }: { compact?: boolean }) {
+  const demo = useDemoMode();
+  return (
+    <TestEnvironmentMenu compact={compact}>
+      {(close) => (
+        <>
+          <StaffAccessSection />
+          <BrandSkinSection />
+          {demo ? <PreviewDeviceSection onDone={close} /> : null}
+          <PersonasMenuRow onDone={close} />
+          <ProfileFooter onDone={close} />
+        </>
+      )}
+    </TestEnvironmentMenu>
+  );
+}
+
 /**
  * Profile panel: the standard profile menu (DS LMS / Profile Menu), as in the player minus its
  * preview sections. In demo mode (?demo=1) it also holds the two demo settings that act on the
@@ -158,13 +176,6 @@ function ProfilePanel({
       <AccessibilitySection />
       <SignOutLink onDone={onDone} />
       <SkillUpOnlineLink onDone={onDone} />
-      <TestEnvironment>
-        <StaffAccessSection />
-        <BrandSkinSection />
-        {demo ? <PreviewDeviceSection onDone={onDone} /> : null}
-        <PersonasMenuRow onDone={onDone} />
-        <ProfileFooter onDone={onDone} />
-      </TestEnvironment>
     </div>
   );
 }
@@ -306,6 +317,7 @@ export function PlatformTopbar({ current }: { current: PlatformSection | null })
               {bell}
               {themeSwitch}
             </span>
+            <PlatformTestMenu />
             <div ref={profile.containerRef} className={styles.profile}>
               <button
                 type="button"
@@ -382,6 +394,7 @@ export function PlatformTopbar({ current }: { current: PlatformSection | null })
               {/* Too little room on a phone: the switch moves to the profile menu, as in the player (Nelson, 28 Oct 2026). */}
               {phone ? null : themeSwitch}
             </span>
+            <PlatformTestMenu compact />
             <div ref={profileCompact.containerRef} className={styles.profile}>
               <button
                 type="button"
