@@ -384,7 +384,7 @@
       "css": [
         "--color-border-subtle"
       ],
-      "files": 133,
+      "files": 134,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/success": {
@@ -664,7 +664,7 @@
       "css": [
         "--color-text-default"
       ],
-      "files": 137,
+      "files": 138,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/disabled": {
@@ -692,7 +692,7 @@
       "css": [
         "--color-text-muted"
       ],
-      "files": 93,
+      "files": 94,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/on-accent-green": {
@@ -797,14 +797,14 @@
       "css": [
         "--color-text-primary"
       ],
-      "files": 73,
+      "files": 74,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/subtle": {
       "css": [
         "--color-text-subtle"
       ],
-      "files": 128,
+      "files": 129,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/success": {
@@ -1315,7 +1315,7 @@
       "css": [
         "--motion-duration-short4"
       ],
-      "files": 22,
+      "files": 23,
       "from": "web"
     },
     "3. Motion/easing/emphasized": {
@@ -1336,7 +1336,7 @@
       "css": [
         "--motion-easing-standard"
       ],
-      "files": 92,
+      "files": 93,
       "from": "web"
     },
     "3. Motion/easing/standard-accelerate": {
@@ -1364,6 +1364,7 @@
     "--btn-ring-shadow",
     "--btn-shadow",
     "--btn-stroke",
+    "--color-border-focus",
     "--dot-ring",
     "--font-figtree",
     "--font-inter-tight",
