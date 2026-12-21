@@ -384,7 +384,7 @@
       "css": [
         "--color-border-subtle"
       ],
-      "files": 134,
+      "files": 133,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/success": {
@@ -692,7 +692,7 @@
       "css": [
         "--color-text-muted"
       ],
-      "files": 94,
+      "files": 93,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/on-accent-green": {
@@ -797,14 +797,14 @@
       "css": [
         "--color-text-primary"
       ],
-      "files": 74,
+      "files": 73,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/subtle": {
       "css": [
         "--color-text-subtle"
       ],
-      "files": 129,
+      "files": 128,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/success": {
@@ -1315,7 +1315,7 @@
       "css": [
         "--motion-duration-short4"
       ],
-      "files": 23,
+      "files": 22,
       "from": "web"
     },
     "3. Motion/easing/emphasized": {
@@ -1336,7 +1336,7 @@
       "css": [
         "--motion-easing-standard"
       ],
-      "files": 93,
+      "files": 92,
       "from": "web"
     },
     "3. Motion/easing/standard-accelerate": {
