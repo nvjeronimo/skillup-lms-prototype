@@ -32,6 +32,7 @@ import {
   StaffAccessSection,
   PROFILE_PANEL,
   ProfileFooter,
+  BrandSkinSection,
   TestEnvironment,
   ProfileLinks,
   SignOutLink,
@@ -331,12 +332,13 @@ export function DemoControlsMenu({
               then the player's preview sections; the footer last. */}
           {/* On a phone the top bar has no room for the theme button (audit, 21 Oct 2026): it lives here. */}
           <ProfileLinks onDone={() => setOpen(false)} />
-          <StaffAccessSection />
           <AppearanceSection showTheme={bp === "mobile"} />
           <AccessibilitySection />
           <SignOutLink onDone={() => setOpen(false)} />
           <SkillUpOnlineLink onDone={() => setOpen(false)} />
           <TestEnvironment>
+            <StaffAccessSection />
+            <BrandSkinSection />
             {/* ORA test settings: for the whole team, not only demo mode (Nelson, 21 Dec 2026). */}
             {onOra ? (
               <Section title="ORA · test settings">

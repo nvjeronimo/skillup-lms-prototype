@@ -291,7 +291,7 @@ export function StaffAccessSection() {
     <div className={styles.group}>
       <ToggleRow
         label="Staff access"
-        hint="Show the staff bar: View as, Open in Studio"
+        hint="Show the staff bar (View as, Open in Studio). For the team to test it."
         checked={staffAccess}
         onChange={setStaffAccess}
       />
@@ -300,49 +300,54 @@ export function StaffAccessSection() {
 }
 
 /**
- * Appearance: the brand skin (the same three skins everywhere). The light / dark switch is in
- * the top bar of both shells since 17 Oct 2026 (Nelson; DS Topbar), not here.
+ * Appearance in the released menu: only the light / dark theme, and only on a phone (the top bar
+ * has it elsewhere). The brand skins moved to the Test environment (Nelson, 21 Dec 2026).
  */
 export function AppearanceSection({ showTheme = false }: { showTheme?: boolean }) {
-  const skin = useLmsStore((s) => s.skin);
-  const setSkin = useLmsStore((s) => s.setSkin);
   const theme = useLmsStore((s) => s.theme);
   const setTheme = useLmsStore((s) => s.setTheme);
+  if (!showTheme) return null;
   return (
     <ProfileSection title="Appearance" settings>
-      {/* 16 between items: the toggle row's own 6 of padding + 10. */}
       <div className={styles.appearance}>
-        <div className={styles.field}>
-          <span className={`sk-text-body-medium-medium ${styles.label}`}>Brand skin</span>
-          <Segmented
-            label="Brand skin"
-            options={PROFILE_SKINS.map((s) => ({
-              value: s.skin,
-              // Five skins in the 288 panel: one row that scrolls, each name in full.
-              className: `sk-text-body-medium-semibold ${styles.skinSegment}`,
-              label: (
-                <>
-                  <SkinDot skin={s.skin} dot={s.dot} />
-                  <span className={styles.skinName}>{s.label}</span>
-                </>
-              ),
-            }))}
-            value={PROFILE_SKINS.some((s) => s.skin === skin) ? skin : "teal"}
-            onChange={setSkin}
-            scroll
-          />
-        </div>
         {/* On a phone the theme is set here too, with the top bar's own control (Nelson, 27 Oct 2026;
             DS Profile Menu 1.10; supporting text 1.12): label on the left, Theme-Switch md on the right. */}
-        {showTheme ? (
-          <div className={styles.themeRow}>
-            <span className={styles.themeText}>
-              <span className={`sk-text-body-medium-medium ${styles.label}`}>Theme</span>
-              <span className={`sk-text-body-medium-regular ${styles.hint}`}>Light and Dark</span>
-            </span>
-            <ThemeSwitch value={theme} onChange={setTheme} size="md" />
-          </div>
-        ) : null}
+        <div className={styles.themeRow}>
+          <span className={styles.themeText}>
+            <span className={`sk-text-body-medium-medium ${styles.label}`}>Theme</span>
+            <span className={`sk-text-body-medium-regular ${styles.hint}`}>Light and Dark</span>
+          </span>
+          <ThemeSwitch value={theme} onChange={setTheme} size="md" />
+        </div>
+      </div>
+    </ProfileSection>
+  );
+}
+
+/** Brand skins: a test option, not released; lives in the Test environment (Nelson, 21 Dec 2026). */
+export function BrandSkinSection() {
+  const skin = useLmsStore((s) => s.skin);
+  const setSkin = useLmsStore((s) => s.setSkin);
+  return (
+    <ProfileSection title="Brand skin" settings>
+      <div className={styles.appearance}>
+        <Segmented
+          label="Brand skin"
+          options={PROFILE_SKINS.map((s) => ({
+            value: s.skin,
+            // Several skins in the 288 panel: one row that scrolls, each name in full.
+            className: `sk-text-body-medium-semibold ${styles.skinSegment}`,
+            label: (
+              <>
+                <SkinDot skin={s.skin} dot={s.dot} />
+                <span className={styles.skinName}>{s.label}</span>
+              </>
+            ),
+          }))}
+          value={PROFILE_SKINS.some((s) => s.skin === skin) ? skin : "teal"}
+          onChange={setSkin}
+          scroll
+        />
       </div>
     </ProfileSection>
   );
