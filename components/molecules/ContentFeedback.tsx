@@ -26,8 +26,9 @@ export interface ContentFeedbackProps {
    */
   action?: React.ReactNode;
   /**
-   * Like / Dislike buttons. Hidden on every screen for now (Nelson, 21 Dec 2026); the code stays so
-   * they can come back with one prop. Report an issue, the licence and the action are unchanged.
+   * Like / Dislike buttons. They follow the Open edX scope, like Report an issue: Open edX has no
+   * per-unit rating, so they are tagged invented and show only in "Beyond Open edX" (Nelson,
+   * 21 Dec 2026). False drops them in both scopes.
    */
   showRating?: boolean;
   className?: string;
@@ -51,7 +52,7 @@ export function ContentFeedback({
   license,
   licenseHref = "#",
   action,
-  showRating = false,
+  showRating = true,
   className,
 }: ContentFeedbackProps) {
   const [reportOpen, setReportOpen] = React.useState(false);
@@ -69,12 +70,12 @@ export function ContentFeedback({
   return (
     <div
       className={cn(styles.row, action && styles.withAction, className)}
-      // With Like / Dislike hidden and no licence or action, Report an issue is all the row holds.
-      // It is invented (no per-unit report in Open edX), so in the Open edX scope the whole row and
-      // its rules go too, instead of two empty lines (Nelson, 21 Dec 2026).
+      // With no licence or action, every item in the row is invented (rating and report), so in
+      // the Open edX scope the whole row and its rules go too, instead of two empty lines (Nelson,
+      // 21 Dec 2026).
       data-invented={
-        !showRating && !license && !action
-          ? "report: nothing in Open edX receives a per-unit content report"
+        !license && !action
+          ? "feedback: Open edX has no per-unit rating or content report"
           : undefined
       }
     >
@@ -84,6 +85,7 @@ export function ContentFeedback({
             <button
               type="button"
               onClick={onLike}
+              data-invented="rating: Open edX has no per-unit like / dislike"
               aria-pressed={liked}
               className={cn(btn, liked ? styles.liked : styles.muted)}
             >
@@ -98,6 +100,7 @@ export function ContentFeedback({
             <button
               type="button"
               onClick={onDislike}
+              data-invented="rating: Open edX has no per-unit like / dislike"
               aria-pressed={disliked}
               className={cn(btn, disliked ? styles.disliked : styles.muted)}
             >
