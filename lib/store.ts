@@ -8,7 +8,7 @@ import { track } from "./analytics";
 import type { Note, NotePayload } from "./types";
 import type { LastCompleted } from "./motion/completion";
 
-export type TabSlug = "transcript" | "notes" | "downloads";
+export type TabSlug = "transcript" | "notes" | "downloads" | "instructions";
 export type OverlayPanel = null | "notifications" | "saved" | "discussions";
 /** Preview device mode — "auto" follows the window; the rest force a breakpoint + frame. */
 export type DeviceMode = "auto" | "desktop" | "tablet" | "mobile";
@@ -55,6 +55,12 @@ export type OraFlow = "staff" | "peer-staff" | "peer" | "self" | "self-peer" | "
  * be reviewed and approved).
  */
 export type OraLayout = "accordion" | "stepper";
+/**
+ * Where the ORA's instructions sit (Nelson, 18 Dec 2026). SkillUp puts them in a Text component
+ * above the ORA, all open ("inline", today). Options to compare: an Instructions tab, or the
+ * same text in collapsible sections on the Project tab ("accordion").
+ */
+export type OraInstructions = "inline" | "tab" | "accordion";
 /** Open edX's availability states of an ORA, for the demo (top message of the ORA). */
 export type OraAvailability = "open" | "not-open" | "closed" | "cancelled";
 
@@ -193,6 +199,7 @@ interface LmsState {
   completionFlow: CompletionFlow;
   oraFlow: OraFlow;
   oraLayout: OraLayout;
+  oraInstructions: OraInstructions;
   oraAvailability: OraAvailability;
 
   setSidebarExpanded: (v: boolean) => void;
@@ -261,6 +268,7 @@ interface LmsState {
   /** Switches the ORA template and clears ORA progress and completion, so the new flow starts from the response. */
   setOraFlow: (v: OraFlow) => void;
   setOraLayout: (v: OraLayout) => void;
+  setOraInstructions: (v: OraInstructions) => void;
   setOraAvailability: (v: OraAvailability) => void;
   /** The learner left for the partner's platform to take a hosted course. */
   hostedCourseStarted: (slug: string) => void;
@@ -377,6 +385,7 @@ export const useLmsStore = create<LmsState>()(
   completionFlow: "ask-on-next",
   oraFlow: "staff",
   oraLayout: "accordion",
+  oraInstructions: "inline",
   oraAvailability: "open",
   hostedCoursesStarted: {},
   skipLeavingDialog: false,
@@ -668,6 +677,10 @@ export const useLmsStore = create<LmsState>()(
     track("preview_toggle", { feature: "ora_layout", value: oraLayout });
     set({ oraLayout });
   },
+  setOraInstructions: (oraInstructions) => {
+    track("preview_toggle", { feature: "ora_instructions", value: oraInstructions });
+    set({ oraInstructions });
+  },
   setOraAvailability: (oraAvailability) => {
     track("preview_toggle", { feature: "ora_availability", value: oraAvailability });
     set({ oraAvailability });
@@ -792,6 +805,7 @@ export const useLmsStore = create<LmsState>()(
         completionFlow: s.completionFlow,
         oraFlow: s.oraFlow,
         oraLayout: s.oraLayout,
+        oraInstructions: s.oraInstructions,
       }),
     },
   ),

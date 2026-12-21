@@ -7,6 +7,7 @@ import { InlineAlert } from "@/components/atoms/InlineAlert";
 import { OptionRadio } from "@/components/views/LessonBlocks";
 import {
   getOra,
+  getOraInstructions,
   oraGrader,
   oraMaxPoints,
   oraResponse,
@@ -20,6 +21,7 @@ import {
 import { getTopic } from "@/lib/data";
 import { useLmsStore, type OraAvailability } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { OraInstructions, OraInstructionsLink } from "./OraInstructions";
 import {
   ORA_BADGES,
   OraBadge,
@@ -56,6 +58,7 @@ export function OraView({ topicId }: { topicId: string }) {
   const ora = React.useMemo(() => (topic ? getOra(topic) : null), [topicId]); // eslint-disable-line react-hooks/exhaustive-deps
   const flow = useLmsStore((s) => s.oraFlow);
   const layout = useLmsStore((s) => s.oraLayout);
+  const instructionsMode = useLmsStore((s) => s.oraInstructions);
   const availability = useLmsStore((s) => s.oraAvailability);
   const state = useLmsStore((s) => s.oraState[topicId]);
   const oraSubmit = useLmsStore((s) => s.oraSubmit);
@@ -194,9 +197,19 @@ export function OraView({ topicId }: { topicId: string }) {
   const notOpen = avail === "not-open";
   const cancelled = avail === "cancelled";
 
+  // The Text component SkillUp puts above the ORA (18 Dec 2026): open, collapsible, or a link to
+  // the Instructions tab.
+  const instructions =
+    instructionsMode === "tab" ? (
+      <OraInstructionsLink />
+    ) : (
+      <OraInstructions sections={getOraInstructions(ora)} mode={instructionsMode} />
+    );
+
   if (layout === "accordion") {
     return (
       <div className={styles.root}>
+        {instructions}
         <OraAccordion
           ora={ora}
           availability={avail}
@@ -223,6 +236,7 @@ export function OraView({ topicId }: { topicId: string }) {
   // Option B: the stepper, one step at a time. The root takes focus after a submit.
   return (
     <div id={`ora-status-${topicId}`} tabIndex={-1} className={styles.root}>
+      {instructions}
       <Stepper steps={steps} step={step} />
       {avail !== "open" ? <AvailabilityNotice availability={avail} /> : bodies[step]}
     </div>
