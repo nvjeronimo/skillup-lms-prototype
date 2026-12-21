@@ -24,7 +24,6 @@ import {
   type OraFlow,
   type OraLayout,
   type OraAccStyle,
-  type OraInstructions,
   type OraContentSource,
 } from "@/lib/store";
 import {
@@ -101,12 +100,6 @@ const ORA_ACC_STYLES: { value: OraAccStyle; label: string }[] = [
   { value: "swiss", label: "4 · Hairline Swiss · CSS" },
   { value: "progress", label: "5 · Progress strip · extra dev" },
   { value: "receding", label: "6 · Receding done · extra dev" },
-];
-
-const ORA_INSTRUCTIONS: { value: OraInstructions; label: string }[] = [
-  { value: "inline", label: "All open (today)" },
-  { value: "tab", label: "Instructions tab (needs dev)" },
-  { value: "accordion", label: "Accordion (Raw HTML)" },
 ];
 
 const ORA_CONTENT: { value: OraContentSource; label: string }[] = [
@@ -272,8 +265,6 @@ export function DemoControlsMenu({
   const setOraFlow = useLmsStore((s) => s.setOraFlow);
   const oraLayout = useLmsStore((s) => s.oraLayout);
   const setOraLayout = useLmsStore((s) => s.setOraLayout);
-  const oraInstructions = useLmsStore((s) => s.oraInstructions);
-  const setOraInstructions = useLmsStore((s) => s.setOraInstructions);
   const oraContent = useLmsStore((s) => s.oraContent);
   const setOraContent = useLmsStore((s) => s.setOraContent);
   const oraResetByStaff = useLmsStore((s) => s.oraResetByStaff);
@@ -329,12 +320,6 @@ export function DemoControlsMenu({
                         onChange={(v) => setOraAccStyle(v as OraAccStyle)}
                       />
                     ) : null}
-                    <OraChoice
-                      label="Instructions"
-                      value={oraInstructions}
-                      options={ORA_INSTRUCTIONS}
-                      onChange={(v) => setOraInstructions(v as OraInstructions)}
-                    />
                     <OraChoice
                       label="Content"
                       value={oraContent}

@@ -66,6 +66,12 @@ export interface Topic {
    * 2026: a final exam labelled "Practice" read wrong). `quizBadgeLabel` reads it.
    */
   assignmentType?: string;
+  /**
+   * Reading only: the unit that holds the instructions of the ORA with this id. SkillUp puts the
+   * reading material and instructions in their own unit, right before the ORA unit, and the ORA
+   * unit holds only the ORA (Kirti, with Rashid and Simran, 21 Dec 2026).
+   */
+  oraInstructionsFor?: string;
 }
 
 export interface Lesson {

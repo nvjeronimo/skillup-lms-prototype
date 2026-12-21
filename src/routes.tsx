@@ -110,7 +110,6 @@ export const routes: RouteObject[] = [
                   page(undefined, () => import("@/app/course/[courseSlug]/topic/[topicId]/page")),
                   page("notes", () => import("@/app/course/[courseSlug]/topic/[topicId]/notes/page")),
                   page("downloads", () => import("@/app/course/[courseSlug]/topic/[topicId]/downloads/page")),
-                  page("instructions", () => import("@/app/course/[courseSlug]/topic/[topicId]/instructions/page")),
                 ],
               },
             ],

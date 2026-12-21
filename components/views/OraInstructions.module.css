@@ -1,37 +1,9 @@
-/* ORA instructions (Nelson, 18 Dec 2026). Reading text on the content column, no card: it is the
-   Text component above the ORA, not a step of it. */
-.inline, .page { display: flex; flex-direction: column; gap: 24px; }
-.page { padding-top: 24px; padding-bottom: 24px; }
+/* The ORA's instructions unit (Kirti, 21 Dec 2026): reading text on the content column, no card.
+   It is its own unit before the ORA, not a step of it. */
+.inline { display: flex; flex-direction: column; gap: 24px; }
 .block { display: flex; flex-direction: column; gap: 8px; }
 .heading { margin: 0; color: var(--color-text-default); }
 .text { margin: 0; color: var(--color-text-default); }
 .steps { margin: 0; padding-left: 24px; color: var(--color-text-default); list-style: decimal; display: flex; flex-direction: column; gap: 4px; }
 .bullets { margin: 0; padding-left: 24px; color: var(--color-text-default); list-style: disc; display: flex; flex-direction: column; gap: 4px; }
 .group { display: flex; flex-direction: column; gap: 4px; }
-
-/* Accordion: native <details>, one rule between sections, chevron on the right. */
-.accordion { display: flex; flex-direction: column; border-top: 1px solid var(--color-border-subtle); }
-.item { border-bottom: 1px solid var(--color-border-subtle); }
-.summary {
-  display: flex; align-items: center; gap: 12px;
-  min-height: 56px; padding: 12px 0;
-  cursor: pointer; list-style: none; color: var(--color-text-default);
-}
-.summary::-webkit-details-marker { display: none; }
-.summary::after {
-  content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px;
-  border-right: 2px solid var(--color-text-subtle); border-bottom: 2px solid var(--color-text-subtle);
-  transform: rotate(45deg) translateY(-2px);
-  transition: transform var(--motion-duration-short4) var(--motion-easing-standard);
-}
-.item[open] > .summary::after { transform: rotate(-135deg) translateY(-2px); }
-.summary:hover { color: var(--color-text-primary); }
-.summary:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 2px; border-radius: 2px; }
-.summaryText { flex: 1 1 auto; min-width: 0; }
-.panel { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; }
-
-.hint { margin: 0; color: var(--color-text-muted); }
-.link { color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .summary::after { transition: none; }
-}
