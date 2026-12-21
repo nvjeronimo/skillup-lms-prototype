@@ -13,6 +13,7 @@ import { Icon } from "@/lib/icons";
 import { useLargeTargets, useLmsStore, type Skin } from "@/lib/store";
 import { restartFirstSteps } from "@/lib/first-steps/useFirstSteps";
 import { cn } from "@/lib/utils";
+import { useDisclosure } from "@/lib/useDisclosure";
 import { ThemeSwitch } from "@/components/molecules/ThemeSwitch";
 import { setEdxScope, useEdxScope } from "@/lib/edx-scope";
 import styles from "./ProfileSettings.module.css";
@@ -471,58 +472,53 @@ export function ProfileFooter({ onDone }: { onDone?: () => void }) {
   );
 }
 
-const TEST_ENV_KEY = "sk-test-env-open";
-
 /**
- * The profile menu in two parts (Nelson, 21 Dec 2026): above, the menu that will be released;
- * below, this "Test environment" group with the options the team tries out (ORA settings, demo
- * controls, personas, Open edX scope, reset). Open by default; the choice is remembered.
+ * The Test environment, a menu of its own beside the profile button (Nelson, 21 Dec 2026): the
+ * profile menu holds only what will be released; everything the team tries out lives here (ORA
+ * settings, demo controls, staff bar, brand skins, personas, Open edX scope, reset).
  */
-export function TestEnvironment({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = React.useState(() => {
-    try {
-      return localStorage.getItem(TEST_ENV_KEY) !== "0";
-    } catch {
-      return true;
-    }
-  });
-  const id = React.useId();
-  const toggle = () => {
-    setOpen((o) => {
-      try {
-        localStorage.setItem(TEST_ENV_KEY, o ? "0" : "1");
-      } catch {
-        /* storage blocked: keep the in-memory choice */
-      }
-      return !o;
-    });
-  };
+export function TestEnvironmentMenu({
+  children,
+  compact = false,
+  floating = false,
+}: {
+  children: React.ReactNode | ((close: () => void) => React.ReactNode);
+  compact?: boolean;
+  /** The player's phone bar has no room: the button floats at the bottom left instead. */
+  floating?: boolean;
+}) {
+  const { mounted, close, containerRef, triggerProps, panelProps } = useDisclosure();
   return (
-    <section aria-labelledby={`${id}-h`} className={styles.testEnv}>
-      <h2 id={`${id}-h`} className={styles.testEnvHeading}>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={`${id}-body`}
-          onClick={toggle}
-          className={styles.testEnvToggle}
+    <div ref={containerRef} className={cn(styles.testEnvRoot, floating && styles.testEnvFloating)}>
+      <button
+        type="button"
+        {...triggerProps}
+        aria-label="Test environment (not released)"
+        title="Test environment (not released)"
+        data-hit-band={compact && !floating ? "" : undefined}
+        className={cn(
+          styles.testEnvTrigger,
+          compact && !floating && styles.testEnvTriggerCompact,
+          floating && styles.testEnvTriggerFloating,
+        )}
+      >
+        <Icon icon={FlaskConical} size={compact && !floating ? 16 : 18} aria-hidden />
+        {!compact || floating ? <span className="sk-text-body-small-semibold">Test</span> : null}
+      </button>
+      {mounted ? (
+        <div
+          {...panelProps}
+          role="group"
+          aria-label="Test environment"
+          className={cn(PROFILE_PANEL, floating && styles.testEnvPanelFloating)}
         >
-          <Icon icon={FlaskConical} size={16} aria-hidden />
-          <span className={styles.testEnvText}>
+          <div className={styles.testEnvHead}>
             <span className="sk-text-body-small-semibold">Test environment</span>
             <span className={styles.testEnvHint}>Not released · options for the team to try</span>
-          </span>
-          <Icon
-            icon={ChevronDown}
-            size={16}
-            aria-hidden
-            className={cn(styles.testEnvChevron, open && styles.testEnvChevronOpen)}
-          />
-        </button>
-      </h2>
-      <div id={`${id}-body`} hidden={!open}>
-        {children}
-      </div>
-    </section>
+          </div>
+          {typeof children === "function" ? children(close) : children}
+        </div>
+      ) : null}
+    </div>
   );
 }

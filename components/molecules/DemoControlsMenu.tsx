@@ -34,7 +34,7 @@ import {
   PROFILE_PANEL,
   ProfileFooter,
   BrandSkinSection,
-  TestEnvironment,
+  TestEnvironmentMenu,
   ProfileLinks,
   SignOutLink,
   SkillUpOnlineLink,
@@ -297,59 +297,11 @@ export function DemoControlsMenu({
   const pillOff = styles.pillOff;
 
   return (
-    <div ref={containerRef} className={styles.root}>
-      <button
-        type="button"
-        {...triggerProps}
-        aria-label={demo ? "Account and demo settings" : "Account"}
-        data-hit-band={compact ? "" : undefined}
-        className={cn(
-          styles.trigger,
-          // DS topbar Mobile: a bare 24px avatar. Desktop/Tablet: a 32px avatar + name. Every
-          // learner avatar is a rounded square, never a circle (Nelson, 19 Oct 2026).
-          // Compact: the button stays the 24px avatar. The band is 44 tall and stops at the
-          // 6px gap (bookmark and close). A 44 square pushed the phone bar onto the logo
-          // (Nelson, 28 Oct 2026).
-          compact ? styles.triggerCompact : styles.triggerFull,
-        )}
-      >
-        {compact ? (
-          <Avatar name={userName} src={userAvatarUrl} size="xs" shape="square" />
-        ) : (
-          <Avatar name={userName} src={userAvatarUrl} size="sm" shape="square" />
-        )}
-        {!compact ? (
-          // DS Topbar v1.8 `Avatar label group`: the name over the role, as on the platform bar
-          // (Nelson's SKO match review, 28 Oct 2026).
-          <span className={styles.who}>
-            <span className={`sk-text-body-small-semibold ${styles.name}`}>{userName}</span>
-            <span
-              data-invented="personal: no learner role or plan in Open edX"
-              className={`sk-text-label-small-regular ${styles.role}`}
-            >
-              {userRole}
-            </span>
-          </span>
-        ) : null}
-      </button>
-
-      {mounted ? (
-        <div
-          {...panelProps}
-          role="group"
-          aria-label={demo ? "Account and demo settings" : "Account"}
-          className={PROFILE_PANEL}
-        >
-          {/* The standard profile menu (DS LMS / Profile Menu 1.5): Appearance, Accessibility, Profile,
-              SkillUp Online;
-              then the player's preview sections; the footer last. */}
-          {/* On a phone the top bar has no room for the theme button (audit, 21 Oct 2026): it lives here. */}
-          <ProfileLinks onDone={() => setOpen(false)} />
-          <AppearanceSection showTheme={bp === "mobile"} />
-          <AccessibilitySection />
-          <SignOutLink onDone={() => setOpen(false)} />
-          <SkillUpOnlineLink onDone={() => setOpen(false)} />
-          <TestEnvironment>
+    <div className={styles.menus}>
+      {/* Test environment: its own menu, before the profile (Nelson, 21 Dec 2026). */}
+      <TestEnvironmentMenu compact={compact} floating={compact}>
+        {(closeTest) => (
+          <>
             <StaffAccessSection />
             <BrandSkinSection />
             {/* ORA test settings: for the whole team, not only demo mode (Nelson, 21 Dec 2026). */}
@@ -412,7 +364,7 @@ export function DemoControlsMenu({
             ) : null}
             {demo ? (
               <>
-                <PreviewDeviceSection onDone={() => setOpen(false)} />
+                <PreviewDeviceSection onDone={() => closeTest()} />
 
                 <Section title="Content Shape Levels">
                   <div className={styles.stack}>
@@ -425,7 +377,7 @@ export function DemoControlsMenu({
                           onClick={() => {
                             track("sidebar_shape_change", { shape: s.id });
                             router.push(`/course/${s.slug}/topic/${s.topicId}`);
-                            setOpen(false);
+                            closeTest();
                           }}
                           aria-pressed={active}
                           title={s.title}
@@ -444,8 +396,8 @@ export function DemoControlsMenu({
                 </Section>
 
                 {/* Only on a quiz, and only in here. The mode must be visible to
-                whoever runs a session and invisible to whoever is being tested,
-                so it never appears on the page itself. */}
+                    whoever runs a session and invisible to whoever is being tested,
+                    so it never appears on the page itself. */}
                 {onQuiz ? (
                   <Section title="Quiz mode">
                     <div className={styles.stackLoose}>
@@ -562,7 +514,7 @@ export function DemoControlsMenu({
                           onClick={() => {
                             track("preview_toggle", { feature: "playback", value: item.label });
                             item.run();
-                            setOpen(false);
+                            closeTest();
                           }}
                           className={`sk-text-body-medium-medium ${styles.option} ${styles.optionOff}`}
                         >
@@ -589,11 +541,66 @@ export function DemoControlsMenu({
               </>
             ) : null}
 
-            <PersonasMenuRow onDone={() => setOpen(false)} />
-            <ProfileFooter onDone={() => setOpen(false)} />
-          </TestEnvironment>
-        </div>
-      ) : null}
+            <PersonasMenuRow onDone={() => closeTest()} />
+            <ProfileFooter onDone={() => closeTest()} />
+          </>
+        )}
+      </TestEnvironmentMenu>
+      <div ref={containerRef} className={styles.root}>
+        <button
+          type="button"
+          {...triggerProps}
+          aria-label={demo ? "Account and demo settings" : "Account"}
+          data-hit-band={compact ? "" : undefined}
+          className={cn(
+            styles.trigger,
+            // DS topbar Mobile: a bare 24px avatar. Desktop/Tablet: a 32px avatar + name. Every
+            // learner avatar is a rounded square, never a circle (Nelson, 19 Oct 2026).
+            // Compact: the button stays the 24px avatar. The band is 44 tall and stops at the
+            // 6px gap (bookmark and close). A 44 square pushed the phone bar onto the logo
+            // (Nelson, 28 Oct 2026).
+            compact ? styles.triggerCompact : styles.triggerFull,
+          )}
+        >
+          {compact ? (
+            <Avatar name={userName} src={userAvatarUrl} size="xs" shape="square" />
+          ) : (
+            <Avatar name={userName} src={userAvatarUrl} size="sm" shape="square" />
+          )}
+          {!compact ? (
+            // DS Topbar v1.8 `Avatar label group`: the name over the role, as on the platform bar
+            // (Nelson's SKO match review, 28 Oct 2026).
+            <span className={styles.who}>
+              <span className={`sk-text-body-small-semibold ${styles.name}`}>{userName}</span>
+              <span
+                data-invented="personal: no learner role or plan in Open edX"
+                className={`sk-text-label-small-regular ${styles.role}`}
+              >
+                {userRole}
+              </span>
+            </span>
+          ) : null}
+        </button>
+
+        {mounted ? (
+          <div
+            {...panelProps}
+            role="group"
+            aria-label={demo ? "Account and demo settings" : "Account"}
+            className={PROFILE_PANEL}
+          >
+            {/* The standard profile menu (DS LMS / Profile Menu 1.5): Appearance, Accessibility, Profile,
+              SkillUp Online;
+              then the player's preview sections; the footer last. */}
+            {/* On a phone the top bar has no room for the theme button (audit, 21 Oct 2026): it lives here. */}
+            <ProfileLinks onDone={() => setOpen(false)} />
+            <AppearanceSection showTheme={bp === "mobile"} />
+            <AccessibilitySection />
+            <SignOutLink onDone={() => setOpen(false)} />
+            <SkillUpOnlineLink onDone={() => setOpen(false)} />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

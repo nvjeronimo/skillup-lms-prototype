@@ -1,6 +1,12 @@
 .root {
   position: relative;
 }
+/* The Test environment button and the profile button, side by side. */
+.menus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
 /* The profile button. */
 .trigger {
