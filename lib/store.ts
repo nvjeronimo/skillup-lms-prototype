@@ -55,6 +55,15 @@ export type OraFlow = "staff" | "peer-staff" | "peer" | "self" | "self-peer" | "
  * be reviewed and approved).
  */
 export type OraLayout = "accordion" | "stepper";
+/** Test: visual explorations of the ORA accordion (21 Dec 2026). "baseline" is what ships. */
+export type OraAccStyle =
+  | "baseline"
+  | "rail"
+  | "spine"
+  | "elevated"
+  | "swiss"
+  | "progress"
+  | "receding";
 /**
  * Where the ORA's instructions sit (Nelson, 18 Dec 2026). SkillUp puts them in a Text component
  * above the ORA, all open ("inline", today). Options to compare: an Instructions tab, or the
@@ -203,6 +212,7 @@ interface LmsState {
   completionFlow: CompletionFlow;
   oraFlow: OraFlow;
   oraLayout: OraLayout;
+  oraAccStyle: OraAccStyle;
   oraInstructions: OraInstructions;
   oraContent: OraContentSource;
   oraAvailability: OraAvailability;
@@ -275,6 +285,7 @@ interface LmsState {
   /** Switches the ORA template and clears ORA progress and completion, so the new flow starts from the response. */
   setOraFlow: (v: OraFlow) => void;
   setOraLayout: (v: OraLayout) => void;
+  setOraAccStyle: (v: OraAccStyle) => void;
   setOraInstructions: (v: OraInstructions) => void;
   setOraContent: (v: OraContentSource) => void;
   setOraAvailability: (v: OraAvailability) => void;
@@ -325,7 +336,11 @@ function seedCourses(): string[] {
 /** The three sample courses of lib/data: all a stored state knew before v4. */
 const COURSES_BEFORE_V4 = ["six-sigma", "capstone", "quick-start"];
 /** What a v4 state stored before `seededCourses` existed had been seeded with. */
-const COURSES_OF_V4 = [...COURSES_BEFORE_V4, "ai-driven-content-and-brand-communication", "ux-research-and-design-thinking"];
+const COURSES_OF_V4 = [
+  ...COURSES_BEFORE_V4,
+  "ai-driven-content-and-brand-communication",
+  "ux-research-and-design-thinking",
+];
 
 /**
  * Adding a course needs no store version and no migration step. A course's seeded completion
@@ -341,7 +356,11 @@ function withNewCourses(stored: Partial<LmsState>): Partial<LmsState> {
   const seen = new Set(stored.seededCourses ?? COURSES_OF_V4);
   const seeded = allCourses
     .filter((c) => !seen.has(c.slug))
-    .flatMap((c) => flatTopics(c).filter((t) => t.completed).map((t) => t.id));
+    .flatMap((c) =>
+      flatTopics(c)
+        .filter((t) => t.completed)
+        .map((t) => t.id),
+    );
   return {
     ...stored,
     completedTopics: new Set([...Array.from(stored.completedTopics), ...seeded]),
@@ -354,407 +373,446 @@ let noteCounter = notesSeed.length;
 export const useLmsStore = create<LmsState>()(
   persist(
     (set, get) => ({
-  sidebarExpanded: true,
-  mobileDrawerOpen: false,
-  currentTopicId: "m3-t1",
-  currentTabSlug: "transcript",
-  currentVideoTimestamp: 0,
-  seekSeq: 0,
-  resumePositions: {},
-  watched: {},
-  oraState: {},
-  oraResetNotice: {},
-  labState: {},
-  activeLineId: "ln-3",
-  notes: notesSeed,
-  noteEditor: { open: false },
-  bookmarks: seedBookmarks(),
-  completedTopics: seedCompleted(),
-  lastCompleted: null,
-  seededCourses: seedCourses(),
-  submittedTopics: new Set<string>(),
-  quizResults: {},
-  notificationsRead: new Set<string>(),
-  openPanel: null,
-  toast: null,
-  deviceMode: "auto",
-  theme: "light",
-  skin: "teal",
-  vision: "default",
-  textSize: "md",
-  reduceMotion: false,
-  underlineLinks: false,
-  squareCorners: false,
-  largeTargetsChoice: null,
-  discussionsPreview: false,
-  staffAccess: false,
-  staffView: { as: "staff" },
-  quizMode: "A",
-  labLaunch: "new-tab",
-  completionFlow: "ask-on-next",
-  oraFlow: "staff",
-  oraLayout: "accordion",
-  oraInstructions: "inline",
-  oraContent: "demo",
-  oraAvailability: "open",
-  hostedCoursesStarted: {},
-  skipLeavingDialog: false,
-
-  setSidebarExpanded: (v) => set({ sidebarExpanded: v }),
-  toggleSidebar: () =>
-    set((s) => {
-      track("sidebar_collapse", { from: s.sidebarExpanded ? "expanded" : "collapsed" });
-      return { sidebarExpanded: !s.sidebarExpanded };
-    }),
-  setMobileDrawerOpen: (v) => set({ mobileDrawerOpen: v }),
-  setCurrentTopic: (id) => set({ currentTopicId: id, mobileDrawerOpen: false }),
-  setCurrentTab: (slug) => set({ currentTabSlug: slug }),
-  seekVideoTo: (ts, lineId) =>
-    set((s) => ({ currentVideoTimestamp: ts, activeLineId: lineId ?? s.activeLineId, seekSeq: s.seekSeq + 1 })),
-  syncPlayhead: (ts) => set((s) => (s.currentVideoTimestamp === ts ? s : { currentVideoTimestamp: ts })),
-  setActiveLine: (lineId) => set({ activeLineId: lineId }),
-
-  saveResumePosition: (topicId, seconds) =>
-    set((s) =>
-      // Below 15s there is nothing meaningful to resume to.
-      seconds < 15
-        ? s
-        : { resumePositions: { ...s.resumePositions, [topicId]: Math.round(seconds) } },
-    ),
-  recordPlayback: (topicId, from, to) => {
-    const before = get().watched[topicId] ?? [];
-    const after = addPlayed(before, from, to);
-    const completed = get().completedTopics.has(topicId);
-    const changed = JSON.stringify(after) !== JSON.stringify(before);
-    // Nothing new on a completed topic (a rewatch): no write, so persist does not re-serialise.
-    if (completed && !changed) return;
-    if (changed) set((s) => ({ watched: { ...s.watched, [topicId]: after } }));
-    const topic = getTopic(topicId);
-    if (!topic || !isPlaybackMeasured(topic) || completed) return;
-    // P1-46: at 90% the topic completes, once, with the chain and the toast of markComplete.
-    if (reachedAutoComplete(after, getMediaSeconds(topic))) get().markComplete(topicId);
-  },
-  setWatched: (topicId, intervals) =>
-    set((s) => ({ watched: { ...s.watched, [topicId]: intervals } })),
-  resetWatched: (topicId) =>
-    set((s) => {
-      const next = { ...s.watched };
-      delete next[topicId];
-      return { watched: next };
-    }),
-  oraResetByStaff: (topicId) => {
-    track("preview_toggle", { feature: "ora_reset", value: topicId });
-    set((s) => {
-      const oraState = { ...s.oraState };
-      delete oraState[topicId];
-      const completedTopics = new Set(s.completedTopics);
-      completedTopics.delete(topicId);
-      return { oraState, completedTopics, oraResetNotice: { ...s.oraResetNotice, [topicId]: true } };
-    });
-  },
-  oraSubmit: (topicId, fileName, answers) =>
-    set((s) => ({
-      oraResetNotice: { ...s.oraResetNotice, [topicId]: false },
-      oraState: {
-        ...s.oraState,
-        [topicId]: {
-          ...(s.oraState[topicId] ?? { reviewsGiven: 0, reviewsReceived: 0 }),
-          submitted: true,
-          fileName,
-          answers,
-        },
-      },
-    })),
-  oraSelfAssess: (topicId, score) =>
-    set((s) => {
-      const cur = s.oraState[topicId] ?? { submitted: false, reviewsGiven: 0, reviewsReceived: 0 };
-      return { oraState: { ...s.oraState, [topicId]: { ...cur, selfScore: score } } };
-    }),
-  oraGivePeerReview: (topicId) =>
-    set((s) => {
-      const cur = s.oraState[topicId] ?? { submitted: false, reviewsGiven: 0, reviewsReceived: 0 };
-      return {
-        oraState: { ...s.oraState, [topicId]: { ...cur, reviewsGiven: cur.reviewsGiven + 1 } },
-      };
-    }),
-  oraReceivePeerReview: (topicId, score, staffOverride) =>
-    set((s) => {
-      const cur = s.oraState[topicId] ?? { submitted: false, reviewsGiven: 0, reviewsReceived: 0 };
-      return {
-        oraState: {
-          ...s.oraState,
-          [topicId]: {
-            ...cur,
-            reviewsReceived: cur.reviewsReceived + 1,
-            score,
-            staffOverride,
-          },
-        },
-      };
-    }),
-  clearResumePosition: (topicId) =>
-    set((s) => {
-      const next = { ...s.resumePositions };
-      delete next[topicId];
-      return { resumePositions: next };
-    }),
-
-  openNoteEditor: ({ lineId, noteId }) => set({ noteEditor: { open: true, lineId, noteId } }),
-  closeNoteEditor: () => set({ noteEditor: { open: false } }),
-
-  saveNote: ({ noteId, lineId, text, tags }) =>
-    set((state) => {
-      track(noteId ? "note_edit" : "note_add", { noteId, lineId, hasTags: tags.length > 0 });
-      if (noteId) {
-        return {
-          notes: state.notes.map((n) =>
-            n.id === noteId ? { ...n, text, tags, updatedAt: new Date().toISOString() } : n,
-          ),
-          noteEditor: { open: false },
-        };
-      }
-      if (lineId) {
-        const topic = getTopic(state.currentTopicId);
-        const line = topic ? getTranscript(topic).find((l) => l.id === lineId) : undefined;
-        const now = new Date().toISOString();
-        noteCounter += 1;
-        const newNote: Note = {
-          id: `note-${noteCounter}`,
-          topicId: state.currentTopicId,
-          transcriptLineId: lineId,
-          ts: line?.ts ?? "0:00",
-          anchorQuote: line?.text ?? "",
-          text,
-          tags,
-          createdAt: now,
-          updatedAt: now,
-        };
-        return { notes: [...state.notes, newNote], noteEditor: { open: false } };
-      }
-      return { noteEditor: { open: false } };
-    }),
-
-  deleteNote: (id) =>
-    set((state) => {
-      track("note_delete", { noteId: id });
-      return { notes: state.notes.filter((n) => n.id !== id) };
-    }),
-
-  toggleBookmark: (topicId, opts) =>
-    set((state) => {
-      const next = new Set(state.bookmarks);
-      const willAdd = !next.has(topicId);
-      if (willAdd) next.add(topicId);
-      else next.delete(topicId);
-      track(willAdd ? "bookmark_add" : "bookmark_remove", { topicId });
-
-      const update: Partial<LmsState> = { bookmarks: next };
-      // Toast feedback with Undo (phase1-readiness §1). Skip on silent (undo) toggles.
-      if (!opts?.silent) {
-        const title = getTopic(topicId)?.title ?? "topic";
-        update.toast = {
-          message: willAdd ? `Bookmarked · ${title}` : "Bookmark removed",
-          actionLabel: "Undo",
-          onAction: () => get().toggleBookmark(topicId, { silent: true }),
-        };
-      }
-      return update;
-    }),
-
-  markComplete: (topicId, opts) =>
-    set((state) => {
-      if (state.completedTopics.has(topicId)) return state;
-      const next = new Set(state.completedTopics);
-      next.add(topicId);
-      const topic = getTopic(topicId);
-      // `topicType` (the family: video, podcast, reading…) since 21 Oct 2026, P1-46; added, so
-      // a reader of the old shape still finds `topicId`.
-      track("topic_complete", { topicId, ...(topic ? { topicType: topicFamily(topic.type) } : {}) });
-      const title = topic?.title ?? "topic";
-      // A lab remembers the day it was completed.
-      const labState =
-        topic?.type === "Lab"
-          ? { ...state.labState, [topicId]: { ...state.labState[topicId], completedAt: Date.now() } }
-          : state.labState;
-      // Silent or not, the chain plays: video auto-complete and the Next dialog show it too.
-      // The toast is the one announcement (spec §7.2); the chain is visual only.
-      const lastCompleted = { topicId, at: Date.now() };
-      return opts?.silent
-        ? { completedTopics: next, labState, lastCompleted }
-        : {
-            completedTopics: next,
-            labState,
-            lastCompleted,
-            toast: { message: `Marked as complete · ${title}` },
-          };
-    }),
-
-  // The date of the FIRST opening is the one kept: opening the lab again does not move it.
-  labOpened: (topicId) =>
-    set((state) =>
-      state.labState[topicId]?.openedAt
-        ? state
-        : { labState: { ...state.labState, [topicId]: { ...state.labState[topicId], openedAt: Date.now() } } },
-    ),
-
-  submitForReview: (topicId) =>
-    set((state) => {
-      if (state.submittedTopics.has(topicId)) return state;
-      const next = new Set(state.submittedTopics);
-      next.add(topicId);
-      track("topic_submit", { topicId });
-      return { submittedTopics: next, toast: { message: "Submitted, under review" } };
-    }),
-
-  recordQuizResult: (topicId, score, total) =>
-    set((state) => {
-      const attempts = (state.quizResults[topicId]?.attempts ?? 0) + 1;
-      const firstCompletion = !state.completedTopics.has(topicId);
-      const completed = new Set(state.completedTopics);
-      completed.add(topicId);
-      const type = getTopic(topicId)?.type;
-      track("topic_complete", {
-        topicId,
-        ...(type ? { topicType: topicFamily(type) } : {}),
-        kind: "quiz",
-        score,
-        total,
-        attempts,
-      });
-      return {
-        quizResults: { ...state.quizResults, [topicId]: { score, total, attempts } },
-        completedTopics: completed,
-        // The quiz completing the topic plays the completion chain (rail check → ring),
-        // as markComplete does. A retake of a completed quiz does not replay it.
-        ...(firstCompletion ? { lastCompleted: { topicId, at: Date.now() } } : {}),
-      };
-    }),
-
-  openOverlayPanel: (which) => {
-    track("panel_open", { panel: which });
-    set({ openPanel: which });
-  },
-  closeOverlayPanel: () => set({ openPanel: null }),
-
-  markAllNotificationsRead: (ids) =>
-    set((state) => {
-      const next = new Set(state.notificationsRead);
-      ids.forEach((id) => next.add(id));
-      return { notificationsRead: next };
-    }),
-
-  showToast: (message, opts) => set({ toast: { message, ...opts } }),
-  clearToast: () => set({ toast: null }),
-  setDeviceMode: (mode) => {
-    track("device_mode_change", { mode });
-    set({ deviceMode: mode });
-  },
-  setTheme: (theme) => set({ theme }),
-  toggleTheme: () =>
-    set((s) => {
-      const theme = s.theme === "dark" ? "light" : "dark";
-      track("theme_change", { theme });
-      return { theme };
-    }),
-  setVision: (vision) => {
-    track("vision_change", { vision });
-    set({ vision });
-  },
-  setTextSize: (textSize) => {
-    track("a11y_change", { setting: "textSize", value: textSize });
-    set({ textSize });
-  },
-  setReduceMotion: (reduceMotion) => {
-    track("a11y_change", { setting: "reduceMotion", value: String(reduceMotion) });
-    set({ reduceMotion });
-  },
-  setSquareCorners: (squareCorners) => set({ squareCorners }),
-  setUnderlineLinks: (underlineLinks) => {
-    track("a11y_change", { setting: "underlineLinks", value: String(underlineLinks) });
-    set({ underlineLinks });
-  },
-  setLargeTargets: (largeTargets) => {
-    track("a11y_change", { setting: "largeTargets", value: String(largeTargets) });
-    set({ largeTargetsChoice: largeTargets });
-  },
-  setQuizMode: (quizMode) => {
-    track("preview_toggle", { feature: "quiz_mode", value: quizMode });
-    set({ quizMode });
-  },
-  setLabLaunch: (labLaunch) => set({ labLaunch }),
-  setOraFlow: (oraFlow) => {
-    track("preview_toggle", { feature: "ora_flow", value: oraFlow });
-    // Start over: the ORA topics with progress also lose their completion.
-    set((s) => {
-      const ora = new Set(Object.keys(s.oraState));
-      return {
-        oraFlow,
-        oraState: {},
-        completedTopics: new Set([...s.completedTopics].filter((id) => !ora.has(id))),
-      };
-    });
-  },
-  setOraLayout: (oraLayout) => {
-    track("preview_toggle", { feature: "ora_layout", value: oraLayout });
-    set({ oraLayout });
-  },
-  setOraInstructions: (oraInstructions) => {
-    track("preview_toggle", { feature: "ora_instructions", value: oraInstructions });
-    set({ oraInstructions });
-  },
-  setOraContent: (oraContent) => {
-    track("preview_toggle", { feature: "ora_content", value: oraContent });
-    set({ oraContent });
-  },
-  setOraAvailability: (oraAvailability) => {
-    track("preview_toggle", { feature: "ora_availability", value: oraAvailability });
-    set({ oraAvailability });
-  },
-  setCompletionFlow: (completionFlow) => {
-    track("preview_toggle", { feature: "completion_flow", value: completionFlow });
-    set({ completionFlow });
-  },
-  hostedCourseStarted: (slug) =>
-    set((state) => ({ hostedCoursesStarted: { ...state.hostedCoursesStarted, [slug]: Date.now() } })),
-  setSkipLeavingDialog: (skipLeavingDialog) => set({ skipLeavingDialog }),
-  setDiscussionsPreview: (discussionsPreview) => {
-    track("preview_toggle", { feature: "discussions", value: String(discussionsPreview) });
-    set({ discussionsPreview });
-  },
-  setStaffView: (staffView) => set({ staffView }),
-  setStaffAccess: (staffAccess) => {
-    track("preview_toggle", { feature: "staff_access", value: String(staffAccess) });
-    set({ staffAccess, staffView: { as: "staff" } });
-  },
-  setSkin: (skin) => {
-    track("skin_change", { skin });
-    set({ skin });
-  },
-
-  resetDemo: () => {
-    noteCounter = notesSeed.length;
-    track("demo_reset");
-    set({
+      sidebarExpanded: true,
+      mobileDrawerOpen: false,
+      currentTopicId: "m3-t1",
+      currentTabSlug: "transcript",
+      currentVideoTimestamp: 0,
+      seekSeq: 0,
+      resumePositions: {},
+      watched: {},
+      oraState: {},
+      oraResetNotice: {},
+      labState: {},
+      activeLineId: "ln-3",
+      notes: notesSeed,
+      noteEditor: { open: false },
+      bookmarks: seedBookmarks(),
       completedTopics: seedCompleted(),
       lastCompleted: null,
       seededCourses: seedCourses(),
       submittedTopics: new Set<string>(),
       quizResults: {},
-      bookmarks: seedBookmarks(),
-      notes: notesSeed,
       notificationsRead: new Set<string>(),
-      noteEditor: { open: false },
-      currentVideoTimestamp: 0,
-      resumePositions: {},
-      watched: {},
-      oraState: {},
-      labState: {},
+      openPanel: null,
+      toast: null,
+      deviceMode: "auto",
+      theme: "light",
+      skin: "teal",
+      vision: "default",
+      textSize: "md",
+      reduceMotion: false,
+      underlineLinks: false,
+      squareCorners: false,
+      largeTargetsChoice: null,
+      discussionsPreview: false,
+      staffAccess: false,
+      staffView: { as: "staff" },
+      quizMode: "A",
+      labLaunch: "new-tab",
+      completionFlow: "ask-on-next",
+      oraFlow: "staff",
+      oraLayout: "accordion",
+      oraAccStyle: "baseline",
+      oraInstructions: "inline",
+      oraContent: "demo",
+      oraAvailability: "open",
       hostedCoursesStarted: {},
       skipLeavingDialog: false,
-      activeLineId: "ln-3",
-      toast: { message: "Demo reset to its initial state" },
-    });
-  },
+
+      setSidebarExpanded: (v) => set({ sidebarExpanded: v }),
+      toggleSidebar: () =>
+        set((s) => {
+          track("sidebar_collapse", { from: s.sidebarExpanded ? "expanded" : "collapsed" });
+          return { sidebarExpanded: !s.sidebarExpanded };
+        }),
+      setMobileDrawerOpen: (v) => set({ mobileDrawerOpen: v }),
+      setCurrentTopic: (id) => set({ currentTopicId: id, mobileDrawerOpen: false }),
+      setCurrentTab: (slug) => set({ currentTabSlug: slug }),
+      seekVideoTo: (ts, lineId) =>
+        set((s) => ({
+          currentVideoTimestamp: ts,
+          activeLineId: lineId ?? s.activeLineId,
+          seekSeq: s.seekSeq + 1,
+        })),
+      syncPlayhead: (ts) =>
+        set((s) => (s.currentVideoTimestamp === ts ? s : { currentVideoTimestamp: ts })),
+      setActiveLine: (lineId) => set({ activeLineId: lineId }),
+
+      saveResumePosition: (topicId, seconds) =>
+        set((s) =>
+          // Below 15s there is nothing meaningful to resume to.
+          seconds < 15
+            ? s
+            : { resumePositions: { ...s.resumePositions, [topicId]: Math.round(seconds) } },
+        ),
+      recordPlayback: (topicId, from, to) => {
+        const before = get().watched[topicId] ?? [];
+        const after = addPlayed(before, from, to);
+        const completed = get().completedTopics.has(topicId);
+        const changed = JSON.stringify(after) !== JSON.stringify(before);
+        // Nothing new on a completed topic (a rewatch): no write, so persist does not re-serialise.
+        if (completed && !changed) return;
+        if (changed) set((s) => ({ watched: { ...s.watched, [topicId]: after } }));
+        const topic = getTopic(topicId);
+        if (!topic || !isPlaybackMeasured(topic) || completed) return;
+        // P1-46: at 90% the topic completes, once, with the chain and the toast of markComplete.
+        if (reachedAutoComplete(after, getMediaSeconds(topic))) get().markComplete(topicId);
+      },
+      setWatched: (topicId, intervals) =>
+        set((s) => ({ watched: { ...s.watched, [topicId]: intervals } })),
+      resetWatched: (topicId) =>
+        set((s) => {
+          const next = { ...s.watched };
+          delete next[topicId];
+          return { watched: next };
+        }),
+      oraResetByStaff: (topicId) => {
+        track("preview_toggle", { feature: "ora_reset", value: topicId });
+        set((s) => {
+          const oraState = { ...s.oraState };
+          delete oraState[topicId];
+          const completedTopics = new Set(s.completedTopics);
+          completedTopics.delete(topicId);
+          return {
+            oraState,
+            completedTopics,
+            oraResetNotice: { ...s.oraResetNotice, [topicId]: true },
+          };
+        });
+      },
+      oraSubmit: (topicId, fileName, answers) =>
+        set((s) => ({
+          oraResetNotice: { ...s.oraResetNotice, [topicId]: false },
+          oraState: {
+            ...s.oraState,
+            [topicId]: {
+              ...(s.oraState[topicId] ?? { reviewsGiven: 0, reviewsReceived: 0 }),
+              submitted: true,
+              fileName,
+              answers,
+            },
+          },
+        })),
+      oraSelfAssess: (topicId, score) =>
+        set((s) => {
+          const cur = s.oraState[topicId] ?? {
+            submitted: false,
+            reviewsGiven: 0,
+            reviewsReceived: 0,
+          };
+          return { oraState: { ...s.oraState, [topicId]: { ...cur, selfScore: score } } };
+        }),
+      oraGivePeerReview: (topicId) =>
+        set((s) => {
+          const cur = s.oraState[topicId] ?? {
+            submitted: false,
+            reviewsGiven: 0,
+            reviewsReceived: 0,
+          };
+          return {
+            oraState: { ...s.oraState, [topicId]: { ...cur, reviewsGiven: cur.reviewsGiven + 1 } },
+          };
+        }),
+      oraReceivePeerReview: (topicId, score, staffOverride) =>
+        set((s) => {
+          const cur = s.oraState[topicId] ?? {
+            submitted: false,
+            reviewsGiven: 0,
+            reviewsReceived: 0,
+          };
+          return {
+            oraState: {
+              ...s.oraState,
+              [topicId]: {
+                ...cur,
+                reviewsReceived: cur.reviewsReceived + 1,
+                score,
+                staffOverride,
+              },
+            },
+          };
+        }),
+      clearResumePosition: (topicId) =>
+        set((s) => {
+          const next = { ...s.resumePositions };
+          delete next[topicId];
+          return { resumePositions: next };
+        }),
+
+      openNoteEditor: ({ lineId, noteId }) => set({ noteEditor: { open: true, lineId, noteId } }),
+      closeNoteEditor: () => set({ noteEditor: { open: false } }),
+
+      saveNote: ({ noteId, lineId, text, tags }) =>
+        set((state) => {
+          track(noteId ? "note_edit" : "note_add", { noteId, lineId, hasTags: tags.length > 0 });
+          if (noteId) {
+            return {
+              notes: state.notes.map((n) =>
+                n.id === noteId ? { ...n, text, tags, updatedAt: new Date().toISOString() } : n,
+              ),
+              noteEditor: { open: false },
+            };
+          }
+          if (lineId) {
+            const topic = getTopic(state.currentTopicId);
+            const line = topic ? getTranscript(topic).find((l) => l.id === lineId) : undefined;
+            const now = new Date().toISOString();
+            noteCounter += 1;
+            const newNote: Note = {
+              id: `note-${noteCounter}`,
+              topicId: state.currentTopicId,
+              transcriptLineId: lineId,
+              ts: line?.ts ?? "0:00",
+              anchorQuote: line?.text ?? "",
+              text,
+              tags,
+              createdAt: now,
+              updatedAt: now,
+            };
+            return { notes: [...state.notes, newNote], noteEditor: { open: false } };
+          }
+          return { noteEditor: { open: false } };
+        }),
+
+      deleteNote: (id) =>
+        set((state) => {
+          track("note_delete", { noteId: id });
+          return { notes: state.notes.filter((n) => n.id !== id) };
+        }),
+
+      toggleBookmark: (topicId, opts) =>
+        set((state) => {
+          const next = new Set(state.bookmarks);
+          const willAdd = !next.has(topicId);
+          if (willAdd) next.add(topicId);
+          else next.delete(topicId);
+          track(willAdd ? "bookmark_add" : "bookmark_remove", { topicId });
+
+          const update: Partial<LmsState> = { bookmarks: next };
+          // Toast feedback with Undo (phase1-readiness §1). Skip on silent (undo) toggles.
+          if (!opts?.silent) {
+            const title = getTopic(topicId)?.title ?? "topic";
+            update.toast = {
+              message: willAdd ? `Bookmarked · ${title}` : "Bookmark removed",
+              actionLabel: "Undo",
+              onAction: () => get().toggleBookmark(topicId, { silent: true }),
+            };
+          }
+          return update;
+        }),
+
+      markComplete: (topicId, opts) =>
+        set((state) => {
+          if (state.completedTopics.has(topicId)) return state;
+          const next = new Set(state.completedTopics);
+          next.add(topicId);
+          const topic = getTopic(topicId);
+          // `topicType` (the family: video, podcast, reading…) since 21 Oct 2026, P1-46; added, so
+          // a reader of the old shape still finds `topicId`.
+          track("topic_complete", {
+            topicId,
+            ...(topic ? { topicType: topicFamily(topic.type) } : {}),
+          });
+          const title = topic?.title ?? "topic";
+          // A lab remembers the day it was completed.
+          const labState =
+            topic?.type === "Lab"
+              ? {
+                  ...state.labState,
+                  [topicId]: { ...state.labState[topicId], completedAt: Date.now() },
+                }
+              : state.labState;
+          // Silent or not, the chain plays: video auto-complete and the Next dialog show it too.
+          // The toast is the one announcement (spec §7.2); the chain is visual only.
+          const lastCompleted = { topicId, at: Date.now() };
+          return opts?.silent
+            ? { completedTopics: next, labState, lastCompleted }
+            : {
+                completedTopics: next,
+                labState,
+                lastCompleted,
+                toast: { message: `Marked as complete · ${title}` },
+              };
+        }),
+
+      // The date of the FIRST opening is the one kept: opening the lab again does not move it.
+      labOpened: (topicId) =>
+        set((state) =>
+          state.labState[topicId]?.openedAt
+            ? state
+            : {
+                labState: {
+                  ...state.labState,
+                  [topicId]: { ...state.labState[topicId], openedAt: Date.now() },
+                },
+              },
+        ),
+
+      submitForReview: (topicId) =>
+        set((state) => {
+          if (state.submittedTopics.has(topicId)) return state;
+          const next = new Set(state.submittedTopics);
+          next.add(topicId);
+          track("topic_submit", { topicId });
+          return { submittedTopics: next, toast: { message: "Submitted, under review" } };
+        }),
+
+      recordQuizResult: (topicId, score, total) =>
+        set((state) => {
+          const attempts = (state.quizResults[topicId]?.attempts ?? 0) + 1;
+          const firstCompletion = !state.completedTopics.has(topicId);
+          const completed = new Set(state.completedTopics);
+          completed.add(topicId);
+          const type = getTopic(topicId)?.type;
+          track("topic_complete", {
+            topicId,
+            ...(type ? { topicType: topicFamily(type) } : {}),
+            kind: "quiz",
+            score,
+            total,
+            attempts,
+          });
+          return {
+            quizResults: { ...state.quizResults, [topicId]: { score, total, attempts } },
+            completedTopics: completed,
+            // The quiz completing the topic plays the completion chain (rail check → ring),
+            // as markComplete does. A retake of a completed quiz does not replay it.
+            ...(firstCompletion ? { lastCompleted: { topicId, at: Date.now() } } : {}),
+          };
+        }),
+
+      openOverlayPanel: (which) => {
+        track("panel_open", { panel: which });
+        set({ openPanel: which });
+      },
+      closeOverlayPanel: () => set({ openPanel: null }),
+
+      markAllNotificationsRead: (ids) =>
+        set((state) => {
+          const next = new Set(state.notificationsRead);
+          ids.forEach((id) => next.add(id));
+          return { notificationsRead: next };
+        }),
+
+      showToast: (message, opts) => set({ toast: { message, ...opts } }),
+      clearToast: () => set({ toast: null }),
+      setDeviceMode: (mode) => {
+        track("device_mode_change", { mode });
+        set({ deviceMode: mode });
+      },
+      setTheme: (theme) => set({ theme }),
+      toggleTheme: () =>
+        set((s) => {
+          const theme = s.theme === "dark" ? "light" : "dark";
+          track("theme_change", { theme });
+          return { theme };
+        }),
+      setVision: (vision) => {
+        track("vision_change", { vision });
+        set({ vision });
+      },
+      setTextSize: (textSize) => {
+        track("a11y_change", { setting: "textSize", value: textSize });
+        set({ textSize });
+      },
+      setReduceMotion: (reduceMotion) => {
+        track("a11y_change", { setting: "reduceMotion", value: String(reduceMotion) });
+        set({ reduceMotion });
+      },
+      setSquareCorners: (squareCorners) => set({ squareCorners }),
+      setUnderlineLinks: (underlineLinks) => {
+        track("a11y_change", { setting: "underlineLinks", value: String(underlineLinks) });
+        set({ underlineLinks });
+      },
+      setLargeTargets: (largeTargets) => {
+        track("a11y_change", { setting: "largeTargets", value: String(largeTargets) });
+        set({ largeTargetsChoice: largeTargets });
+      },
+      setQuizMode: (quizMode) => {
+        track("preview_toggle", { feature: "quiz_mode", value: quizMode });
+        set({ quizMode });
+      },
+      setLabLaunch: (labLaunch) => set({ labLaunch }),
+      setOraFlow: (oraFlow) => {
+        track("preview_toggle", { feature: "ora_flow", value: oraFlow });
+        // Start over: the ORA topics with progress also lose their completion.
+        set((s) => {
+          const ora = new Set(Object.keys(s.oraState));
+          return {
+            oraFlow,
+            oraState: {},
+            completedTopics: new Set([...s.completedTopics].filter((id) => !ora.has(id))),
+          };
+        });
+      },
+      setOraAccStyle: (oraAccStyle) => {
+        track("preview_toggle", { feature: "ora_acc_style", value: oraAccStyle });
+        set({ oraAccStyle });
+      },
+      setOraLayout: (oraLayout) => {
+        track("preview_toggle", { feature: "ora_layout", value: oraLayout });
+        set({ oraLayout });
+      },
+      setOraInstructions: (oraInstructions) => {
+        track("preview_toggle", { feature: "ora_instructions", value: oraInstructions });
+        set({ oraInstructions });
+      },
+      setOraContent: (oraContent) => {
+        track("preview_toggle", { feature: "ora_content", value: oraContent });
+        set({ oraContent });
+      },
+      setOraAvailability: (oraAvailability) => {
+        track("preview_toggle", { feature: "ora_availability", value: oraAvailability });
+        set({ oraAvailability });
+      },
+      setCompletionFlow: (completionFlow) => {
+        track("preview_toggle", { feature: "completion_flow", value: completionFlow });
+        set({ completionFlow });
+      },
+      hostedCourseStarted: (slug) =>
+        set((state) => ({
+          hostedCoursesStarted: { ...state.hostedCoursesStarted, [slug]: Date.now() },
+        })),
+      setSkipLeavingDialog: (skipLeavingDialog) => set({ skipLeavingDialog }),
+      setDiscussionsPreview: (discussionsPreview) => {
+        track("preview_toggle", { feature: "discussions", value: String(discussionsPreview) });
+        set({ discussionsPreview });
+      },
+      setStaffView: (staffView) => set({ staffView }),
+      setStaffAccess: (staffAccess) => {
+        track("preview_toggle", { feature: "staff_access", value: String(staffAccess) });
+        set({ staffAccess, staffView: { as: "staff" } });
+      },
+      setSkin: (skin) => {
+        track("skin_change", { skin });
+        set({ skin });
+      },
+
+      resetDemo: () => {
+        noteCounter = notesSeed.length;
+        track("demo_reset");
+        set({
+          completedTopics: seedCompleted(),
+          lastCompleted: null,
+          seededCourses: seedCourses(),
+          submittedTopics: new Set<string>(),
+          quizResults: {},
+          bookmarks: seedBookmarks(),
+          notes: notesSeed,
+          notificationsRead: new Set<string>(),
+          noteEditor: { open: false },
+          currentVideoTimestamp: 0,
+          resumePositions: {},
+          watched: {},
+          oraState: {},
+          labState: {},
+          hostedCoursesStarted: {},
+          skipLeavingDialog: false,
+          activeLineId: "ln-3",
+          toast: { message: "Demo reset to its initial state" },
+        });
+      },
     }),
     {
       name: "sk-lms-demo",
@@ -779,7 +837,14 @@ export const useLmsStore = create<LmsState>()(
           s = { ...rest, largeTargetsChoice: largeTargets ? true : null };
         }
         if (from < 4) s = { ...s, seededCourses: COURSES_BEFORE_V4 };
-        if (from < 5 && s.skin && !["teal", "gold", "red", "sea", "mare", "studio", "harbor", "fluent"].includes(s.skin as string)) s = { ...s, skin: "teal" };
+        if (
+          from < 5 &&
+          s.skin &&
+          !["teal", "gold", "red", "sea", "mare", "studio", "harbor", "fluent"].includes(
+            s.skin as string,
+          )
+        )
+          s = { ...s, skin: "teal" };
         // v6: the Maré skin is called Sea (Nelson, 19 Oct 2026).
         if (from < 6 && (s.skin as string) === "mare") s = { ...s, skin: "sea" as Skin };
         // v7: Studio takes Sea's place among the skins (Nelson, 22 Oct 2026); the old Studio switch
@@ -830,6 +895,7 @@ export const useLmsStore = create<LmsState>()(
         completionFlow: s.completionFlow,
         oraFlow: s.oraFlow,
         oraLayout: s.oraLayout,
+        oraAccStyle: s.oraAccStyle,
         oraInstructions: s.oraInstructions,
         oraContent: s.oraContent,
       }),
@@ -854,7 +920,9 @@ export function useLargeTargets(): boolean {
   const choice = useLmsStore((s) => s.largeTargetsChoice);
   const deviceMode = useLmsStore((s) => s.deviceMode);
   const [narrow, setNarrow] = React.useState(
-    () => typeof window !== "undefined" && window.matchMedia(`(max-width: ${MOBILE_MAX_WIDTH}px)`).matches,
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia(`(max-width: ${MOBILE_MAX_WIDTH}px)`).matches,
   );
   React.useEffect(() => {
     const mq = window.matchMedia(`(max-width: ${MOBILE_MAX_WIDTH}px)`);

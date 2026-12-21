@@ -398,3 +398,85 @@ button.accHead:hover { background-color: var(--color-bg-hover); }
 }
 .answerText { margin-top: 4px; border-radius: var(--sk-radius-control); border: 1px solid var(--color-border-subtle); background-color: var(--color-bg-faint, var(--color-bg-page)); padding: 8px 12px; color: var(--color-text-default); white-space: pre-wrap; }
 .summaryRow > span { white-space: pre-line; }
+
+/* ---- Test explorations of the accordion (21 Dec 2026, Test environment only) ----
+   Same rows, states and Open edX markup; only the drawing changes. data-acc-style on .acc,
+   data-state (done / active / locked / idle) and data-open on each row. DS tokens only. */
+.accEyebrow { flex-basis: 100%; color: var(--color-text-subtle); letter-spacing: 0.04em; }
+.accSubline { flex-basis: 100%; }
+.accNode, .accIndex, .accDot, .accGlyph { flex: none; }
+.accGlyph { display: inline-flex; color: var(--color-icon-subtle); }
+.accProgress { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; }
+.accProgressTrack { grid-column: 1 / -1; height: 6px; overflow: hidden; background-color: var(--color-bg-track); }
+.accProgressFill { display: block; height: 100%; background-color: var(--color-bg-info); }
+.accProgressFillDone { background-color: var(--color-bg-success); }
+
+/* 1 · Timeline rail: nodes joined by a rail; green = done, brand ring = active, dashed = locked. */
+[data-acc-style="rail"] .accList { gap: 0; }
+[data-acc-style="rail"] .accItem { position: relative; border: 0; border-radius: 0; background: none; overflow: visible; }
+[data-acc-style="rail"] .accItem:not(:last-child)::before {
+  content: ""; position: absolute; left: 29px; top: 44px; bottom: -12px;
+  border-left: 2px solid var(--color-border-subtle);
+}
+[data-acc-style="rail"] .accItem[data-state="done"]::before { border-left-color: var(--color-border-success); }
+[data-acc-style="rail"] .accItem[data-state="locked"]::before { border-left-style: dashed; }
+[data-acc-style="rail"] .accNode {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--color-border-default); color: var(--color-text-muted); background: var(--color-bg-page);
+}
+[data-acc-style="rail"] [data-state="done"] .accNode { border-color: var(--color-bg-success); background: var(--color-bg-success); color: var(--color-text-on-success); }
+[data-acc-style="rail"] [data-state="active"] .accNode,
+[data-acc-style="rail"] [data-open] .accNode { border-color: var(--color-border-primary); color: var(--color-text-primary); box-shadow: 0 0 0 3px var(--color-border-primary-soft); }
+[data-acc-style="rail"] [data-state="locked"] .accNode { border-style: dashed; }
+[data-acc-style="rail"] .accBody { margin-left: 44px; border: 1px solid var(--color-border-subtle); border-radius: var(--sk-radius-card); }
+
+/* 2 · Left accent spine: one container, hairline dividers, a 3px left bar by state. */
+[data-acc-style="spine"] .accList { gap: 0; border: 1px solid var(--color-border-subtle); border-radius: var(--sk-radius-card); overflow: hidden; }
+[data-acc-style="spine"] .accItem { border: 0; border-radius: 0; box-shadow: inset 3px 0 0 var(--color-border-subtle); }
+[data-acc-style="spine"] .accItem + .accItem { border-top: 1px solid var(--color-border-subtle); }
+[data-acc-style="spine"] .accItem[data-state="done"] { box-shadow: inset 3px 0 0 var(--color-border-success); }
+[data-acc-style="spine"] .accItem[data-state="active"] { box-shadow: inset 3px 0 0 var(--color-border-primary); }
+[data-acc-style="spine"] .accItem[data-open] { background-color: var(--color-bg-faint); }
+[data-acc-style="spine"] .accBody { border-top: 0; }
+
+/* 3 · Elevated focus: closed steps sit flat on a subtle fill; the open step lifts. */
+[data-acc-style="elevated"] .accList { gap: 8px; }
+[data-acc-style="elevated"] .accItem { border: 1px solid transparent; border-radius: var(--sk-radius-card); background-color: var(--color-bg-subtle); }
+[data-acc-style="elevated"] .accItem[data-open] { background-color: var(--color-bg-page); border-color: var(--color-border-primary); box-shadow: var(--sk-shadow-elevation-3); }
+[data-acc-style="elevated"] .accNode {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--color-bg-muted); color: var(--color-text-muted);
+}
+[data-acc-style="elevated"] [data-state="done"] .accNode { background: var(--color-bg-success-soft); color: var(--color-text-success); }
+[data-acc-style="elevated"] [data-open] .accNode { background: var(--color-bg-primary); color: var(--color-text-on-primary); }
+[data-acc-style="elevated"] .accBody { border-top: 0; }
+
+/* 4 · Hairline Swiss: no boxes, 1px rules, a 01/02/03 index, +/− instead of the chevron. */
+[data-acc-style="swiss"] .accList { gap: 0; border-top: 1px solid var(--color-border-default); }
+[data-acc-style="swiss"] .accItem { border: 0; border-bottom: 1px solid var(--color-border-subtle); border-radius: 0; background: none; }
+[data-acc-style="swiss"] .accHead { min-height: 72px; padding-inline: 0; gap: 20px; }
+[data-acc-style="swiss"] .accIndex {
+  min-width: 56px; color: var(--color-text-subtle); font-variant-numeric: tabular-nums;
+  font-family: var(--sk-font-body); font-weight: 300; font-size: 28px; line-height: 1;
+}
+[data-acc-style="swiss"] [data-state="done"] .accIndex { color: var(--color-text-success); }
+[data-acc-style="swiss"] .accBody { margin: 0 0 24px 76px; border: 0; border-radius: var(--sk-radius-card); background-color: var(--color-bg-faint); }
+@media (max-width: 767px) {
+  [data-acc-style="swiss"] .accIndex { min-width: 36px; font-size: 22px; }
+  [data-acc-style="swiss"] .accBody { margin-left: 0; }
+}
+
+/* 5 · Progress strip: progress bar + step count above; 8px cards; tinted header on the active step. */
+[data-acc-style="progress"] .accList { gap: 8px; }
+[data-acc-style="progress"] .accItem { border: 1px solid var(--color-border-subtle); border-radius: var(--sk-radius-card); }
+[data-acc-style="progress"] .accItem[data-state="active"] .accHead { background-color: var(--color-bg-primary-soft); }
+
+/* 6 · Receding done / crisp active: done steps fold to one quiet line; locked steps are dashed. */
+[data-acc-style="receding"] .accList { gap: 8px; }
+[data-acc-style="receding"] .accItem { border: 1px solid var(--color-border-subtle); border-radius: var(--sk-radius-card); }
+[data-acc-style="receding"] .accItem[data-state="done"]:not([data-open]) .accHead { min-height: 44px; padding-block: 6px; }
+[data-acc-style="receding"] .accItem[data-state="locked"] { border-style: dashed; background: none; }
+[data-acc-style="receding"] .accItem[data-state="active"],
+[data-acc-style="receding"] .accItem[data-open] { border-color: var(--color-border-strong); }
+[data-acc-style="receding"] .accDot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-icon-success); }
+[data-acc-style="receding"] .accBody { border-top: 0; }

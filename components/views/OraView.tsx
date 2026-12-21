@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { Button } from "@/components/atoms/Button";
 import { Collapse } from "@/components/atoms/Collapse";
@@ -20,7 +20,12 @@ import {
   type ReadingOpenResponse,
 } from "@/lib/content";
 import { getTopic } from "@/lib/data";
-import { useLmsStore, type OraAvailability, type OraContentSource } from "@/lib/store";
+import {
+  useLmsStore,
+  type OraAccStyle,
+  type OraAvailability,
+  type OraContentSource,
+} from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { OraInstructions, OraInstructionsLink } from "./OraInstructions";
 import {
@@ -121,7 +126,13 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
     { id: "response", label: "Your response", done: submitted },
     ...(hasSelf ? [{ id: "self" as const, label: "Assess yourself", done: selfDone }] : []),
     ...(hasPeer
-      ? [{ id: "peer" as const, label: `Review ${required} peer${required === 1 ? "" : "s"}`, done: quotaMet }]
+      ? [
+          {
+            id: "peer" as const,
+            label: `Review ${required} peer${required === 1 ? "" : "s"}`,
+            done: quotaMet,
+          },
+        ]
       : []),
     { id: "grade", label: "Your grade", done: graded },
   ];
@@ -151,7 +162,9 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
           showToast(`Response submitted. ${nextAfter("response")}`);
           // The form unmounts on submit: move focus to the status line, which now says what
           // happens next, instead of letting it fall to <body>.
-          window.requestAnimationFrame(() => document.getElementById(`ora-status-${topicId}`)?.focus());
+          window.requestAnimationFrame(() =>
+            document.getElementById(`ora-status-${topicId}`)?.focus(),
+          );
         }}
       />
     ),
@@ -463,12 +476,51 @@ function OraAccordion({
           ? "Your response is submitted. Complete the next step below."
           : "This assignment has several steps. In the first step, you provide a response to the prompts. The other steps appear below.";
 
+  // Test explorations (21 Dec 2026): the same rows and states, drawn seven ways.
+  const accStyle = useLmsStore((st) => st.oraAccStyle);
+  const doneCount = rows.filter((r) => oraStepDone(r.status)).length;
+  const pct = rows.length ? Math.round((doneCount / rows.length) * 100) : 0;
+  const stateOf = (r: AccRow): "done" | "active" | "locked" | "idle" =>
+    oraStepDone(r.status)
+      ? "done"
+      : r.status === ORA_BADGES.notAvailable
+        ? "locked"
+        : r.id === step
+          ? "active"
+          : "idle";
+
   return (
-    <section className={styles.acc} aria-label="Open response assessment">
+    <section className={styles.acc} data-acc-style={accStyle} aria-label="Open response assessment">
       <div className={styles.accStatus}>
-        <span className={`sk-text-label-small-medium ${styles.eyebrow}`}>Status</span>
+        {accStyle === "progress" ? (
+          <div className={styles.accProgress}>
+            <span className={`sk-text-body-medium-semibold ${styles.default}`}>
+              {doneCount} of {rows.length} steps complete
+            </span>
+            <span className={`sk-text-body-small-regular ${styles.subtle}`}>{pct}%</span>
+            <span
+              className={styles.accProgressTrack}
+              role="progressbar"
+              aria-label="Steps complete"
+              aria-valuemin={0}
+              aria-valuemax={rows.length}
+              aria-valuenow={doneCount}
+            >
+              <span
+                className={cn(styles.accProgressFill, pct === 100 && styles.accProgressFillDone)}
+                style={{ width: `${pct}%` }}
+              />
+            </span>
+          </div>
+        ) : (
+          <span className={`sk-text-label-small-medium ${styles.eyebrow}`}>Status</span>
+        )}
         {open ? (
-          <p id={statusId} tabIndex={-1} className={`sk-text-body-medium-regular ${styles.default}`}>
+          <p
+            id={statusId}
+            tabIndex={-1}
+            className={`sk-text-body-medium-regular ${styles.default}`}
+          >
             {message}
           </p>
         ) : (
@@ -483,9 +535,14 @@ function OraAccordion({
           return (
             <li
               key={r.id}
+              data-state={stateOf(r)}
+              data-open={isOpen || undefined}
               className={cn(styles.accItem, oraStepDone(r.status) && styles.accItemDone)}
             >
               <AccHeader
+                accStyle={accStyle}
+                total={rows.length}
+                state={stateOf(r)}
                 n={i + 1}
                 label={r.label}
                 due={r.due}
@@ -504,8 +561,13 @@ function OraAccordion({
           );
         })}
 
-        <li className={cn(styles.accItem, graded && styles.accItemDone)}>
+        <li
+          data-state={graded ? "done" : "idle"}
+          data-grade
+          className={cn(styles.accItem, graded && styles.accItemDone)}
+        >
           <AccHeader
+            accStyle={accStyle}
             label={
               graded
                 ? `Your grade: ${score} out of ${max}`
@@ -532,6 +594,9 @@ function OraAccordion({
 }
 
 function AccHeader({
+  accStyle = "baseline",
+  total,
+  state,
   n,
   label,
   due,
@@ -541,6 +606,9 @@ function AccHeader({
   controls,
   onToggle,
 }: {
+  accStyle?: OraAccStyle;
+  total?: number;
+  state?: "done" | "active" | "locked" | "idle";
   n?: number;
   label: string;
   due?: boolean;
@@ -550,30 +618,94 @@ function AccHeader({
   controls: string;
   onToggle: () => void;
 }) {
+  const numbered = typeof n === "number";
+  const swiss = accStyle === "swiss";
+  // Receding: a done step folds to one quiet line; the focused step gets an eyebrow.
+  const recede = accStyle === "receding" && state === "done" && !open;
+  const eyebrow =
+    accStyle === "spine" && numbered
+      ? `Step ${n}${due ? ` · Due ${ORA_DEFAULT_DUE}` : ""}`
+      : accStyle === "receding" && numbered && !recede && (open || state === "active")
+        ? `Step ${n}`
+        : null;
+  const subline =
+    accStyle === "progress" && numbered
+      ? `Step ${n} of ${total}${due ? ` · Due ${ORA_DEFAULT_DUE}` : ""}`
+      : (accStyle === "rail" || swiss) && due
+        ? `Due ${ORA_DEFAULT_DUE}`
+        : null;
+  const inlineDue = due && accStyle !== "spine" && !subline && !recede;
+  const showChevron = !swiss;
+  const lead = accStyle === "baseline" || accStyle === "spine" || accStyle === "progress";
   const inner = (
     <>
-      <span
-        className={cn(
-          styles.accChevron,
-          !expandable && styles.accChevronOff,
-          open && styles.accChevronOpen,
-        )}
-        aria-hidden
-      >
-        <Icon icon={ChevronDown} size={18} />
-      </span>
-      {typeof n === "number" ? (
+      {showChevron && lead && accStyle === "baseline" ? (
+        <span
+          className={cn(
+            styles.accChevron,
+            !expandable && styles.accChevronOff,
+            open && styles.accChevronOpen,
+          )}
+          aria-hidden
+        >
+          <Icon icon={ChevronDown} size={18} />
+        </span>
+      ) : null}
+      {numbered && accStyle === "baseline" ? (
         <span className={`sk-text-body-medium-semibold ${styles.accNum}`}>{n}</span>
       ) : null}
+      {numbered && (accStyle === "rail" || accStyle === "elevated") ? (
+        <span className={`sk-text-body-small-semibold ${styles.accNode}`} aria-hidden>
+          {state === "done" && accStyle === "rail" ? <Icon icon={Check} size={14} /> : n}
+        </span>
+      ) : null}
+      {numbered && swiss ? (
+        <span className={styles.accIndex} aria-hidden>
+          {String(n).padStart(2, "0")}
+        </span>
+      ) : null}
+      {recede ? <span className={styles.accDot} aria-hidden /> : null}
       <span className={styles.accTitle}>
-        <span className={`sk-text-body-large-semibold ${styles.default}`}>{label}</span>
-        {due ? (
+        {eyebrow ? (
+          <span className={`sk-text-label-small-medium ${styles.accEyebrow}`}>{eyebrow}</span>
+        ) : null}
+        <span
+          className={cn(
+            recede ? "sk-text-body-medium-regular" : "sk-text-body-large-semibold",
+            recede ? styles.subtle : styles.default,
+          )}
+        >
+          {recede && numbered ? `${n}. ${label}` : label}
+        </span>
+        {inlineDue ? (
           <span className={`sk-text-body-small-regular ${styles.subtle}`}>
             due {ORA_DEFAULT_DUE}
           </span>
         ) : null}
+        {subline ? (
+          <span className={`sk-text-body-small-regular ${styles.subtle} ${styles.accSubline}`}>
+            {subline}
+          </span>
+        ) : null}
       </span>
       {status ? <OraBadge badge={status} className={styles.accBadge} /> : null}
+      {showChevron && accStyle !== "baseline" ? (
+        <span
+          className={cn(
+            styles.accChevron,
+            !expandable && styles.accChevronOff,
+            open && styles.accChevronOpen,
+          )}
+          aria-hidden
+        >
+          <Icon icon={ChevronDown} size={18} />
+        </span>
+      ) : null}
+      {swiss ? (
+        <span className={cn(styles.accGlyph, !expandable && styles.accChevronOff)} aria-hidden>
+          <Icon icon={open ? Minus : Plus} size={18} />
+        </span>
+      ) : null}
     </>
   );
   return expandable ? (
@@ -651,10 +783,18 @@ function Stepper({ steps, step }: { steps: StepItem[]; step: OraStep }) {
             <span
               className={cn(
                 styles.stepMark,
-                s.done ? styles.stepMarkDone : isCurrent ? styles.stepMarkCurrent : styles.stepMarkTodo,
+                s.done
+                  ? styles.stepMarkDone
+                  : isCurrent
+                    ? styles.stepMarkCurrent
+                    : styles.stepMarkTodo,
               )}
             >
-              {s.done ? <Icon icon={Check} size={16} /> : <span className="sk-text-body-medium-semibold">{i + 1}</span>}
+              {s.done ? (
+                <Icon icon={Check} size={16} />
+              ) : (
+                <span className="sk-text-body-medium-semibold">{i + 1}</span>
+              )}
             </span>
             <span
               className={cn(
@@ -707,7 +847,8 @@ function responseCopy(ora: OraContent, assessments: OraAssessment[]) {
       return {
         badge: "Peer-graded project",
         title: `You will also review ${peers}`,
-        description: "Your grade is released once you've reviewed your peers and they have reviewed you.",
+        description:
+          "Your grade is released once you've reviewed your peers and they have reviewed you.",
         gate: "Your submission goes to your peers for review.",
       };
     case "peer-staff":
@@ -722,7 +863,8 @@ function responseCopy(ora: OraContent, assessments: OraAssessment[]) {
       return {
         badge: "Self-assessed project",
         title: "You grade this response yourself",
-        description: "After you submit, you score your own work on the rubric. That score is your grade.",
+        description:
+          "After you submit, you score your own work on the rubric. That score is your grade.",
         gate: "Next, you assess your own work on the rubric.",
       };
     case "self-peer":
@@ -824,7 +966,10 @@ function ResponseStep({
           <li key={p.title} className={styles.prompt}>
             <div className={styles.promptText}>
               <span className={`sk-text-body-small-medium ${styles.eyebrow}`}>{p.title}</span>
-              <p id={`${uid}-prompt-${i}`} className={`sk-text-body-medium-regular ${styles.default}`}>
+              <p
+                id={`${uid}-prompt-${i}`}
+                className={`sk-text-body-medium-regular ${styles.default}`}
+              >
                 {p.text}
               </p>
             </div>
@@ -944,9 +1089,7 @@ function ResponseStep({
           aria-labelledby={`${uid}-gate-title`}
           className={`sk-animate-rise sk-enter-only ${styles.gate}`}
         >
-          <span className={`sk-text-body-small-semibold ${styles.gateTag}`}>
-            IRREVERSIBLE
-          </span>
+          <span className={`sk-text-body-small-semibold ${styles.gateTag}`}>IRREVERSIBLE</span>
           <span
             id={`${uid}-gate-title`}
             ref={gateTitleRef}
@@ -1031,7 +1174,9 @@ function RubricForm({
 
   return (
     <>
-      <span className={`sk-text-label-small-medium ${styles.primary}`}>Score against the rubric</span>
+      <span className={`sk-text-label-small-medium ${styles.primary}`}>
+        Score against the rubric
+      </span>
 
       <div className={styles.criteria}>
         {ora.criteria.map((c) => (
@@ -1040,7 +1185,9 @@ function RubricForm({
           // CT-22). Options are Quiz · Option Rows; Scored = State=Selected (bg/primary-soft,
           // checked radio). The floated legend is laid out inside the fieldset, not on its border.
           <fieldset key={c.id} className={styles.criterion}>
-            <legend className={`sk-text-body-medium-semibold ${styles.criterionTitle}`}>{c.label}</legend>
+            <legend className={`sk-text-body-medium-semibold ${styles.criterionTitle}`}>
+              {c.label}
+            </legend>
             {!c.options.length ? (
               <span className={`sk-text-body-small-regular ${styles.subtle}`}>
                 Feedback only: no score. Add your comments in the feedback box below.
@@ -1133,12 +1280,16 @@ function SelfStep({
 }) {
   return (
     <section className={styles.card}>
-      <span className={`sk-text-label-small-medium ${styles.primary}`}>Assess your own response</span>
+      <span className={`sk-text-label-small-medium ${styles.primary}`}>
+        Assess your own response
+      </span>
       <SubmissionRow name={fileName ?? "Your submission"} caption="Your submitted response" />
 
       <InlineAlert
         tone="info"
-        title={grader === "self" ? "This score is your grade" : "This does not count toward your grade"}
+        title={
+          grader === "self" ? "This score is your grade" : "This does not count toward your grade"
+        }
         description={
           grader === "self"
             ? "Score your work honestly on each criterion. Once you submit, the score is final."
@@ -1182,9 +1333,12 @@ function PeerStep({
         {/* DS LMS / ORA · Waiting Panel Kind=No peers yet (20328:3591): p24, gap 6, r10, no
             icon; title body-large/Bold (semibold until .sk-text-body-large-bold exists, CT-22). */}
         <div className={styles.noPeers}>
-          <span className={`sk-text-body-large-semibold ${styles.default}`}>No submissions to review yet</span>
+          <span className={`sk-text-body-large-semibold ${styles.default}`}>
+            No submissions to review yet
+          </span>
           <p className={`sk-text-body-medium-regular ${styles.noPeersText}`}>
-            Nobody in your cohort has submitted work that needs reviewing right now. Check back later.
+            Nobody in your cohort has submitted work that needs reviewing right now. Check back
+            later.
           </p>
         </div>
 
@@ -1224,7 +1378,10 @@ function PeerStep({
         <span className={`sk-text-body-small-regular ${styles.subtle}`}>Anonymous peer</span>
       </div>
 
-      <SubmissionRow name="Control_plan_submission.pdf" caption="“Control plan for the invoicing process”" />
+      <SubmissionRow
+        name="Control_plan_submission.pdf"
+        caption="“Control plan for the invoicing process”"
+      />
 
       <RubricForm
         key={reviewsGiven}
@@ -1280,8 +1437,8 @@ function WaitingStep({
           1) after 7 days, so it only helps when more than one review is required. */}
       {peer && required > 1 ? (
         <p className={`sk-text-body-small-regular ${styles.subtle}`}>
-          If peers are slow, the course can lower the number of reviews you need after 7 days, so your
-          grade is not held up indefinitely.
+          If peers are slow, the course can lower the number of reviews you need after 7 days, so
+          your grade is not held up indefinitely.
         </p>
       ) : null}
 
@@ -1367,7 +1524,9 @@ function GradeStep({
       {grader !== "self" ? (
         <div className={styles.breakdown}>
           <span className={`sk-text-body-small-medium ${styles.eyebrow}`}>
-            {grader === "peer" ? "Breakdown · median score per criterion" : "Breakdown · score per criterion"}
+            {grader === "peer"
+              ? "Breakdown · median score per criterion"
+              : "Breakdown · score per criterion"}
           </span>
           <ul className={styles.breakdownList}>
             {breakdown.map((b) => (
@@ -1381,7 +1540,9 @@ function GradeStep({
                   ) : null}
                 </span>
                 {b.feedbackOnly ? (
-                  <span className={`sk-text-body-small-regular ${styles.subtle}`}>Feedback only</span>
+                  <span className={`sk-text-body-small-regular ${styles.subtle}`}>
+                    Feedback only
+                  </span>
                 ) : (
                   <span
                     className={cn(
@@ -1402,7 +1563,9 @@ function GradeStep({
 
       {typeof selfScore === "number" ? (
         <div className={styles.selfRow}>
-          <span className={`sk-text-body-medium-regular ${styles.muted}`}>Your self-assessment</span>
+          <span className={`sk-text-body-medium-regular ${styles.muted}`}>
+            Your self-assessment
+          </span>
           <span className={`sk-text-body-medium-semibold ${styles.default}`}>
             {selfScore} / {max}
             <span className={`sk-text-body-small-regular ${styles.subtle}`}> · not counted</span>
@@ -1435,13 +1598,21 @@ function GradeStep({
  * the answers read back and the page waits for the course team's grade. The Reading itself still
  * completes by hand (Mark as Complete in the feedback row).
  */
-export function ReadingOpenResponseBlock({ topicId, openResponse }: { topicId: string; openResponse: ReadingOpenResponse }) {
+export function ReadingOpenResponseBlock({
+  topicId,
+  openResponse,
+}: {
+  topicId: string;
+  openResponse: ReadingOpenResponse;
+}) {
   const state = useLmsStore((s) => s.oraState[topicId]);
   const oraSubmit = useLmsStore((s) => s.oraSubmit);
   const oraReceiveGrade = useLmsStore((s) => s.oraReceivePeerReview);
   const showToast = useLmsStore((s) => s.showToast);
   const [answers, setAnswers] = React.useState<string[]>(() => openResponse.prompts.map(() => ""));
-  const [savedAt, setSavedAt] = React.useState<(string | null)[]>(() => openResponse.prompts.map(() => null));
+  const [savedAt, setSavedAt] = React.useState<(string | null)[]>(() =>
+    openResponse.prompts.map(() => null),
+  );
   const [confirming, setConfirming] = React.useState(false);
   const submitted = state?.submitted ?? false;
   const graded = typeof state?.score === "number";
@@ -1451,7 +1622,9 @@ export function ReadingOpenResponseBlock({ topicId, openResponse }: { topicId: s
   return (
     <section className={styles.openResponse}>
       <h2 className={`sk-text-title-large-bold ${styles.default}`}>Your turn</h2>
-      <p className={`sk-text-body-large-regular ${styles.openResponseIntro}`}>{openResponse.intro}</p>
+      <p className={`sk-text-body-large-regular ${styles.openResponseIntro}`}>
+        {openResponse.intro}
+      </p>
 
       <Stepper
         step={submitted ? "grade" : "response"}
@@ -1467,7 +1640,10 @@ export function ReadingOpenResponseBlock({ topicId, openResponse }: { topicId: s
             {i + 1} · {prompt}
           </span>
           <span className={`sk-text-body-medium-medium ${styles.default}`}>
-            Your response<span className={styles.required} aria-hidden>*</span>
+            Your response
+            <span className={styles.required} aria-hidden>
+              *
+            </span>
           </span>
           <textarea
             value={answers[i]}
@@ -1487,7 +1663,10 @@ export function ReadingOpenResponseBlock({ topicId, openResponse }: { topicId: s
                 variant="secondary"
                 size="sm"
                 onClick={() => {
-                  const at = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+                  const at = new Date().toLocaleTimeString("en-US", {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  });
                   setSavedAt((prev) => prev.map((s, j) => (j === i ? at : s)));
                 }}
               >
@@ -1518,7 +1697,11 @@ export function ReadingOpenResponseBlock({ topicId, openResponse }: { topicId: s
               description="Responses submitted. You'll get a notification when your grade is released."
             />
             <div>
-              <Button variant="secondary" size="sm" onClick={() => oraReceiveGrade(topicId, 17, true)}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => oraReceiveGrade(topicId, 17, true)}
+              >
                 Simulate staff grade
               </Button>
             </div>
@@ -1526,10 +1709,10 @@ export function ReadingOpenResponseBlock({ topicId, openResponse }: { topicId: s
         )
       ) : confirming ? (
         <div className={`sk-animate-rise sk-enter-only ${styles.gate}`}>
-          <span className={`sk-text-body-small-semibold ${styles.gateTag}`}>
-            IRREVERSIBLE
+          <span className={`sk-text-body-small-semibold ${styles.gateTag}`}>IRREVERSIBLE</span>
+          <span className={`sk-text-body-large-semibold ${styles.warning}`}>
+            Submit your responses?
           </span>
-          <span className={`sk-text-body-large-semibold ${styles.warning}`}>Submit your responses?</span>
           <p className={`sk-text-body-medium-regular ${styles.warning}`}>
             After you submit, you cannot edit your answers. They go to the course team for grading.
           </p>
@@ -1556,7 +1739,9 @@ export function ReadingOpenResponseBlock({ topicId, openResponse }: { topicId: s
             Submit
           </Button>
           {!ready ? (
-            <span className={`sk-text-body-small-regular ${styles.subtle}`}>Answer both prompts to submit.</span>
+            <span className={`sk-text-body-small-regular ${styles.subtle}`}>
+              Answer both prompts to submit.
+            </span>
           ) : null}
         </div>
       )}

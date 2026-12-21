@@ -23,6 +23,7 @@ import {
   type OraAvailability,
   type OraFlow,
   type OraLayout,
+  type OraAccStyle,
   type OraInstructions,
   type OraContentSource,
 } from "@/lib/store";
@@ -90,6 +91,16 @@ const LAB_LAUNCHES: { value: LabLaunch; label: string }[] = [
 const ORA_LAYOUTS: { value: OraLayout; label: string }[] = [
   { value: "accordion", label: "Accordion" },
   { value: "stepper", label: "Stepper · needs dev" },
+];
+
+const ORA_ACC_STYLES: { value: OraAccStyle; label: string }[] = [
+  { value: "baseline", label: "0 · Current (Ready for Dev)" },
+  { value: "rail", label: "1 · Timeline rail · markup + CSS" },
+  { value: "spine", label: "2 · Left accent spine · CSS" },
+  { value: "elevated", label: "3 · Elevated focus · CSS" },
+  { value: "swiss", label: "4 · Hairline Swiss · CSS" },
+  { value: "progress", label: "5 · Progress strip · extra dev" },
+  { value: "receding", label: "6 · Receding done · extra dev" },
 ];
 
 const ORA_INSTRUCTIONS: { value: OraInstructions; label: string }[] = [
@@ -266,6 +277,8 @@ export function DemoControlsMenu({
   const oraContent = useLmsStore((s) => s.oraContent);
   const setOraContent = useLmsStore((s) => s.setOraContent);
   const oraResetByStaff = useLmsStore((s) => s.oraResetByStaff);
+  const oraAccStyle = useLmsStore((s) => s.oraAccStyle);
+  const setOraAccStyle = useLmsStore((s) => s.setOraAccStyle);
   const oraAvailability = useLmsStore((s) => s.oraAvailability);
   const setOraAvailability = useLmsStore((s) => s.setOraAvailability);
   const completionFlow = useLmsStore((s) => s.completionFlow);
@@ -356,6 +369,14 @@ export function DemoControlsMenu({
                       options={ORA_LAYOUTS}
                       onChange={(v) => setOraLayout(v as OraLayout)}
                     />
+                    {oraLayout === "accordion" ? (
+                      <OraChoice
+                        label="Accordion style (exploration)"
+                        value={oraAccStyle}
+                        options={ORA_ACC_STYLES}
+                        onChange={(v) => setOraAccStyle(v as OraAccStyle)}
+                      />
+                    ) : null}
                     <OraChoice
                       label="Instructions"
                       value={oraInstructions}
