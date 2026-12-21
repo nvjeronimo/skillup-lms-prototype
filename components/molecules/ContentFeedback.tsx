@@ -69,6 +69,14 @@ export function ContentFeedback({
   return (
     <div
       className={cn(styles.row, action && styles.withAction, className)}
+      // With Like / Dislike hidden and no licence or action, Report an issue is all the row holds.
+      // It is invented (no per-unit report in Open edX), so in the Open edX scope the whole row and
+      // its rules go too, instead of two empty lines (Nelson, 21 Dec 2026).
+      data-invented={
+        !showRating && !license && !action
+          ? "report: nothing in Open edX receives a per-unit content report"
+          : undefined
+      }
     >
       <div className={styles.items}>
         {showRating ? (
