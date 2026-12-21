@@ -15,8 +15,8 @@ export default meta;
 type Story = StoryObj<typeof ContentFeedback>;
 
 export const Default: Story = {};
-export const Liked: Story = { args: { value: "like" } };
-export const Disliked: Story = { args: { value: "dislike" } };
+export const Liked: Story = { args: { value: "like", showRating: true } };
+export const Disliked: Story = { args: { value: "dislike", showRating: true } };
 
 /** Figma `Feedback-Mark` (13 Oct 2026): Mark as Complete in the feedback row, on the right. */
 export const WithMarkAsComplete: Story = {
