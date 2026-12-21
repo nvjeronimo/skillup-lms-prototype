@@ -12,6 +12,7 @@ import {
   StaffAccessSection,
   PROFILE_PANEL,
   ProfileFooter,
+  BrandSkinSection,
   TestEnvironment,
   ProfileLinks,
   SignOutLink,
@@ -153,12 +154,13 @@ function ProfilePanel({
   return (
     <div {...panelProps} role="group" aria-label="Account settings" className={PROFILE_PANEL}>
       <ProfileLinks onDone={onDone} />
-      <StaffAccessSection />
       <AppearanceSection showTheme={showTheme} />
       <AccessibilitySection />
       <SignOutLink onDone={onDone} />
       <SkillUpOnlineLink onDone={onDone} />
       <TestEnvironment>
+        <StaffAccessSection />
+        <BrandSkinSection />
         {demo ? <PreviewDeviceSection onDone={onDone} /> : null}
         <PersonasMenuRow onDone={onDone} />
         <ProfileFooter onDone={onDone} />
