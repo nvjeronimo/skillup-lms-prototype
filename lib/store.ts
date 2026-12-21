@@ -95,6 +95,8 @@ interface LmsState {
    * ORA progress per topic. The learner returns over days or weeks, so this is
    * persisted: submitted → reviews given → grade released.
    */
+  /** ORA topics reset by the course team since the learner last submitted: shows the reset notice. */
+  oraResetNotice: Record<string, boolean>;
   oraState: Record<
     string,
     {
@@ -233,6 +235,8 @@ interface LmsState {
   resetWatched: (topicId: string) => void;
   /** Submit the learner's own ORA response. */
   oraSubmit: (topicId: string, fileName: string, answers?: string[]) => void;
+  /** Test: the course team resets the learner's ORA (Open edX Reset attempts / Delete state). */
+  oraResetByStaff: (topicId: string) => void;
   /** Record one completed peer review; releases the grade once the quota is met. */
   oraGivePeerReview: (topicId: string) => void;
   oraSelfAssess: (topicId: string, score: number) => void;
@@ -359,6 +363,7 @@ export const useLmsStore = create<LmsState>()(
   resumePositions: {},
   watched: {},
   oraState: {},
+  oraResetNotice: {},
   labState: {},
   activeLineId: "ln-3",
   notes: notesSeed,
@@ -437,8 +442,19 @@ export const useLmsStore = create<LmsState>()(
       delete next[topicId];
       return { watched: next };
     }),
+  oraResetByStaff: (topicId) => {
+    track("preview_toggle", { feature: "ora_reset", value: topicId });
+    set((s) => {
+      const oraState = { ...s.oraState };
+      delete oraState[topicId];
+      const completedTopics = new Set(s.completedTopics);
+      completedTopics.delete(topicId);
+      return { oraState, completedTopics, oraResetNotice: { ...s.oraResetNotice, [topicId]: true } };
+    });
+  },
   oraSubmit: (topicId, fileName, answers) =>
     set((s) => ({
+      oraResetNotice: { ...s.oraResetNotice, [topicId]: false },
       oraState: {
         ...s.oraState,
         [topicId]: {

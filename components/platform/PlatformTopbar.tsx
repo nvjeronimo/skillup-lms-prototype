@@ -12,6 +12,7 @@ import {
   StaffAccessSection,
   PROFILE_PANEL,
   ProfileFooter,
+  TestEnvironment,
   ProfileLinks,
   SignOutLink,
   SkillUpOnlineLink,
@@ -97,12 +98,7 @@ function SectionLinks({
                 {s.count}
               </Badge>
             ) : null}
-            {tabs && isCurrent ? (
-              <span
-                aria-hidden="true"
-                className={styles.currentBar}
-              />
-            ) : null}
+            {tabs && isCurrent ? <span aria-hidden="true" className={styles.currentBar} /> : null}
           </>
         );
         return (
@@ -162,11 +158,11 @@ function ProfilePanel({
       <AccessibilitySection />
       <SignOutLink onDone={onDone} />
       <SkillUpOnlineLink onDone={onDone} />
-      {demo ? (
-        <PreviewDeviceSection onDone={onDone} />
-      ) : null}
-      <PersonasMenuRow onDone={onDone} />
-      <ProfileFooter onDone={onDone} />
+      <TestEnvironment>
+        {demo ? <PreviewDeviceSection onDone={onDone} /> : null}
+        <PersonasMenuRow onDone={onDone} />
+        <ProfileFooter onDone={onDone} />
+      </TestEnvironment>
     </div>
   );
 }
@@ -175,10 +171,7 @@ function ProfilePanel({
 function Initials() {
   const platformUser = useLearner();
   return (
-    <span
-      aria-hidden
-      className={cn("sk-text-body-medium-semibold", styles.initials)}
-    >
+    <span aria-hidden className={cn("sk-text-body-medium-semibold", styles.initials)}>
       {platformUser.initials}
     </span>
   );
@@ -234,15 +227,7 @@ export function PlatformTopbar({ current }: { current: PlatformSection | null })
       className={styles.bell}
     >
       <Icon icon={Bell} size={20} />
-      {unread ? (
-        <span
-          aria-hidden
-          className={cn(
-            dotPop,
-            styles.dot,
-          )}
-        />
-      ) : null}
+      {unread ? <span aria-hidden className={cn(dotPop, styles.dot)} /> : null}
     </button>
   );
 
@@ -261,12 +246,7 @@ export function PlatformTopbar({ current }: { current: PlatformSection | null })
             (100% − 1200) / 2 − 24, never narrower than the logo (104); the middle column gives way
             on the right where the actions need the room (both edges line up from about 1900).
             Harbor keeps its panel layout. */}
-        <div
-          className={cn(
-            styles.desktop,
-            harbor ? styles.desktopHarbor : styles.desktopColumns,
-          )}
-        >
+        <div className={cn(styles.desktop, harbor ? styles.desktopHarbor : styles.desktopColumns)}>
           {harbor ? (
             // Harbor (Nelson, 25 Oct 2026, after the DreamHost panel): the menu button folds the
             // rail on the left, where the sections are; the middle of the bar is the search pill.
@@ -281,7 +261,11 @@ export function PlatformTopbar({ current }: { current: PlatformSection | null })
                 {/* The ICP sidebar's own panel glyph (Nelson, 26 Oct 2026): left pane filled when the rail is open. */}
                 <SidebarToggleGlyph expanded={railExpanded} />
               </button>
-              <Link href="/platform/dashboard" aria-label="SkillUp, Dashboard" className={styles.logoLink}>
+              <Link
+                href="/platform/dashboard"
+                aria-label="SkillUp, Dashboard"
+                className={styles.logoLink}
+              >
                 <SkillUpLogo className={styles.logo} />
               </Link>
             </div>
@@ -299,11 +283,7 @@ export function PlatformTopbar({ current }: { current: PlatformSection | null })
           ) : (
             <div className={styles.middle}>
               <nav aria-label="Platform" className={styles.nav}>
-                <SectionLinks
-                  current={current}
-                  look="tabs"
-                  className={styles.tabList}
-                />
+                <SectionLinks current={current} look="tabs" className={styles.tabList} />
               </nav>
               {/* Every skin has the search + Assistant pill (Nelson, 26 Oct 2026): at the end of the
                   middle column here, in the middle of the bar in the panel layout. With the five

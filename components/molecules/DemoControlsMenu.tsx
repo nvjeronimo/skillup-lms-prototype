@@ -32,6 +32,7 @@ import {
   StaffAccessSection,
   PROFILE_PANEL,
   ProfileFooter,
+  TestEnvironment,
   ProfileLinks,
   SignOutLink,
   SkillUpOnlineLink,
@@ -87,13 +88,13 @@ const LAB_LAUNCHES: { value: LabLaunch; label: string }[] = [
 /** The five Studio ORA templates, in Studio's own words. */
 const ORA_LAYOUTS: { value: OraLayout; label: string }[] = [
   { value: "accordion", label: "Accordion" },
-  { value: "stepper", label: "Stepper (option B)" },
+  { value: "stepper", label: "Stepper · needs dev" },
 ];
 
 const ORA_INSTRUCTIONS: { value: OraInstructions; label: string }[] = [
-  { value: "inline", label: "Open (today)" },
-  { value: "tab", label: "Tab" },
-  { value: "accordion", label: "Accordion" },
+  { value: "inline", label: "All open (today)" },
+  { value: "tab", label: "Instructions tab (needs dev)" },
+  { value: "accordion", label: "Accordion (Raw HTML)" },
 ];
 
 const ORA_CONTENT: { value: OraContentSource; label: string }[] = [
@@ -105,17 +106,63 @@ const ORA_AVAILABILITY: { value: OraAvailability; label: string }[] = [
   { value: "open", label: "Open" },
   { value: "not-open", label: "Not open yet" },
   { value: "closed", label: "Closed" },
-  { value: "cancelled", label: "Cancelled" },
+  { value: "cancelled", label: "Cancelled (not used)" },
 ];
 
 const ORA_FLOWS: { value: OraFlow; label: string }[] = [
   { value: "staff", label: "Staff only" },
   { value: "peer-staff", label: "Peer + Staff" },
-  { value: "peer", label: "Peer only" },
+  { value: "peer", label: "Peer only (not used)" },
   { value: "self", label: "Self only" },
-  { value: "self-peer", label: "Self → Peer" },
-  { value: "self-staff", label: "Self → Staff" },
+  { value: "self-peer", label: "Self → Peer (not used)" },
+  { value: "self-staff", label: "Self → Staff (not used)" },
 ];
+
+/** One ORA setting: a label and a group of buttons (Nelson, 21 Dec 2026: buttons, not selects).
+ * Two short options sit side by side; longer lists stack. */
+function OraChoice({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (v: string) => void;
+}) {
+  const id = React.useId();
+  const stacked = options.length > 2;
+  return (
+    <div className={styles.oraRow}>
+      <span id={id} className={`sk-text-body-small-medium ${styles.oraLabel}`}>
+        {label}
+      </span>
+      <div
+        role="group"
+        aria-labelledby={id}
+        className={cn(styles.switch, stacked && styles.switchColumn)}
+      >
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={value === o.value}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              "sk-text-body-small-semibold",
+              styles.switchOption,
+              styles.switchFill,
+              value === o.value ? styles.switchOn : styles.switchOff,
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const COMPLETION_FLOWS: { value: CompletionFlow; label: string }[] = [
   { value: "ask-on-next", label: "Button + Next asks" },
@@ -147,10 +194,7 @@ export function PreviewDeviceSection({ onDone }: { onDone: () => void }) {
               aria-pressed={active}
               aria-label={m.label}
               title={m.label}
-              className={cn(
-                pill,
-                active ? styles.pillOn : styles.pillOff,
-              )}
+              className={cn(pill, active ? styles.pillOn : styles.pillOff)}
             >
               <Icon icon={m.icon} size={16} />
             </button>
@@ -220,6 +264,7 @@ export function DemoControlsMenu({
   const setOraInstructions = useLmsStore((s) => s.setOraInstructions);
   const oraContent = useLmsStore((s) => s.oraContent);
   const setOraContent = useLmsStore((s) => s.setOraContent);
+  const oraResetByStaff = useLmsStore((s) => s.oraResetByStaff);
   const oraAvailability = useLmsStore((s) => s.oraAvailability);
   const setOraAvailability = useLmsStore((s) => s.setOraAvailability);
   const completionFlow = useLmsStore((s) => s.completionFlow);
@@ -264,7 +309,12 @@ export function DemoControlsMenu({
           // (Nelson's SKO match review, 28 Oct 2026).
           <span className={styles.who}>
             <span className={`sk-text-body-small-semibold ${styles.name}`}>{userName}</span>
-            <span data-invented="personal: no learner role or plan in Open edX" className={`sk-text-label-small-regular ${styles.role}`}>{userRole}</span>
+            <span
+              data-invented="personal: no learner role or plan in Open edX"
+              className={`sk-text-label-small-regular ${styles.role}`}
+            >
+              {userRole}
+            </span>
           </span>
         ) : null}
       </button>
@@ -286,323 +336,239 @@ export function DemoControlsMenu({
           <AccessibilitySection />
           <SignOutLink onDone={() => setOpen(false)} />
           <SkillUpOnlineLink onDone={() => setOpen(false)} />
-          {demo ? (
-            <>
-              <PreviewDeviceSection onDone={() => setOpen(false)} />
-
-              <Section title="Content Shape Levels">
-                <div className={styles.stack}>
-                  {SHAPES.map((s) => {
-                    const active = activeSlug === s.slug;
-                    return (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => {
-                          track("sidebar_shape_change", { shape: s.id });
-                          router.push(`/course/${s.slug}/topic/${s.topicId}`);
-                          setOpen(false);
-                        }}
-                        aria-pressed={active}
-                        title={s.title}
-                        className={cn(
-                          "sk-text-body-medium-medium",
-                          styles.option,
-                          active ? styles.optionOn : styles.optionOff,
-                        )}
-                      >
-                        {s.label}
-                        {active ? <Icon icon={Check} size={16} className={styles.check} /> : null}
-                      </button>
-                    );
-                  })}
+          <TestEnvironment>
+            {/* ORA test settings: for the whole team, not only demo mode (Nelson, 21 Dec 2026). */}
+            {onOra ? (
+              <Section title="ORA · test settings">
+                <div className={styles.stackLoose}>
+                  <div className={styles.oraGrid}>
+                    <OraChoice
+                      label="Type"
+                      value={oraFlow}
+                      options={ORA_FLOWS}
+                      onChange={(v) => setOraFlow(v as OraFlow)}
+                    />
+                    <OraChoice
+                      label="Layout"
+                      value={oraLayout}
+                      options={ORA_LAYOUTS}
+                      onChange={(v) => setOraLayout(v as OraLayout)}
+                    />
+                    <OraChoice
+                      label="Instructions"
+                      value={oraInstructions}
+                      options={ORA_INSTRUCTIONS}
+                      onChange={(v) => setOraInstructions(v as OraInstructions)}
+                    />
+                    <OraChoice
+                      label="Content"
+                      value={oraContent}
+                      options={ORA_CONTENT}
+                      onChange={(v) => setOraContent(v as OraContentSource)}
+                    />
+                    <OraChoice
+                      label="State"
+                      value={oraAvailability}
+                      options={ORA_AVAILABILITY}
+                      onChange={(v) => setOraAvailability(v as OraAvailability)}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => activeTopic && oraResetByStaff(activeTopic.id)}
+                    className={cn("sk-text-body-small-semibold", styles.oraReset)}
+                  >
+                    Reset by the course team
+                  </button>
+                  <p className={styles.note}>
+                    &quot;not used&quot; = in Open edX, not used by SkillUp today. Changing the type
+                    starts the project again. Reset shows the proposed notice (needs development).
+                  </p>
                 </div>
               </Section>
+            ) : null}
+            {demo ? (
+              <>
+                <PreviewDeviceSection onDone={() => setOpen(false)} />
 
-              {/* Only on a quiz, and only in here. The mode must be visible to
-              whoever runs a session and invisible to whoever is being tested,
-              so it never appears on the page itself. */}
-              {onQuiz ? (
-                <Section title="Quiz mode">
-                  <div className={styles.stackLoose}>
-                    <div className={styles.labelled}>
-                      <span className={`sk-text-body-medium-medium ${styles.fieldLabel}`}>
-                        Experience
-                      </span>
-                      <div className={styles.switch}>
-                        {(["A", "B"] as const).map((value) => (
-                          <button
-                            key={value}
-                            type="button"
-                            aria-pressed={quizMode === value}
-                            onClick={() => setQuizMode(value)}
-                            className={cn(
-                              "sk-text-body-small-semibold",
-                              styles.switchOption,
-                              styles.switchAB,
-                              quizMode === value ? styles.switchOn : styles.switchOff,
-                            )}
-                          >
-                            {value}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <p className={`sk-text-body-small-regular ${styles.note}`}>
-                      A is the platform page, and where every quiz starts. Practice renders as
-                      A-2 (one Submit). Graded and final render as A-1 unless authored as one
-                      problem. B is the parked stepper.
-                    </p>
-                  </div>
-                </Section>
-              ) : null}
-
-              {onLtiLab ? (
-                <Section title="Lab launch">
-                  <div className={styles.stackLoose}>
-                    <div className={styles.switch}>
-                      {LAB_LAUNCHES.map((l) => (
+                <Section title="Content Shape Levels">
+                  <div className={styles.stack}>
+                    {SHAPES.map((s) => {
+                      const active = activeSlug === s.slug;
+                      return (
                         <button
-                          key={l.value}
+                          key={s.id}
                           type="button"
-                          aria-pressed={labLaunch === l.value}
-                          onClick={() => setLabLaunch(l.value)}
+                          onClick={() => {
+                            track("sidebar_shape_change", { shape: s.id });
+                            router.push(`/course/${s.slug}/topic/${s.topicId}`);
+                            setOpen(false);
+                          }}
+                          aria-pressed={active}
+                          title={s.title}
                           className={cn(
-                            "sk-text-body-small-semibold",
-                            styles.switchOption,
-                            styles.switchFill,
-                            labLaunch === l.value ? styles.switchOn : styles.switchOff,
+                            "sk-text-body-medium-medium",
+                            styles.option,
+                            active ? styles.optionOn : styles.optionOff,
                           )}
                         >
-                          {l.label}
+                          {s.label}
+                          {active ? <Icon icon={Check} size={16} className={styles.check} /> : null}
                         </button>
-                      ))}
-                    </div>
-                    <p className={`sk-text-body-small-regular ${styles.note}`}>
-                      New tab is the default for every lab. In the page is the option for the few
-                      courses whose lab already loads there (two Microsoft courses); Not loading is
-                      what those courses show today, with the way out to a new tab.
-                    </p>
+                      );
+                    })}
                   </div>
                 </Section>
-              ) : null}
 
-              {onOra ? (
-                <>
-                  <Section title="ORA assessment">
+                {/* Only on a quiz, and only in here. The mode must be visible to
+                whoever runs a session and invisible to whoever is being tested,
+                so it never appears on the page itself. */}
+                {onQuiz ? (
+                  <Section title="Quiz mode">
                     <div className={styles.stackLoose}>
-                      <div className={cn(styles.switch, styles.switchColumn)}>
-                        {ORA_FLOWS.map((f) => (
+                      <div className={styles.labelled}>
+                        <span className={`sk-text-body-medium-medium ${styles.fieldLabel}`}>
+                          Experience
+                        </span>
+                        <div className={styles.switch}>
+                          {(["A", "B"] as const).map((value) => (
+                            <button
+                              key={value}
+                              type="button"
+                              aria-pressed={quizMode === value}
+                              onClick={() => setQuizMode(value)}
+                              className={cn(
+                                "sk-text-body-small-semibold",
+                                styles.switchOption,
+                                styles.switchAB,
+                                quizMode === value ? styles.switchOn : styles.switchOff,
+                              )}
+                            >
+                              {value}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <p className={styles.note}>
+                        A is the platform page, and where every quiz starts. Practice renders as A-2
+                        (one Submit). Graded and final render as A-1 unless authored as one problem.
+                        B is the parked stepper.
+                      </p>
+                    </div>
+                  </Section>
+                ) : null}
+
+                {onLtiLab ? (
+                  <Section title="Lab launch">
+                    <div className={styles.stackLoose}>
+                      <div className={styles.switch}>
+                        {LAB_LAUNCHES.map((l) => (
                           <button
-                            key={f.value}
+                            key={l.value}
                             type="button"
-                            aria-pressed={oraFlow === f.value}
-                            onClick={() => setOraFlow(f.value)}
+                            aria-pressed={labLaunch === l.value}
+                            onClick={() => setLabLaunch(l.value)}
                             className={cn(
                               "sk-text-body-small-semibold",
                               styles.switchOption,
                               styles.switchFill,
-                              oraFlow === f.value ? styles.switchOn : styles.switchOff,
+                              labLaunch === l.value ? styles.switchOn : styles.switchOff,
+                            )}
+                          >
+                            {l.label}
+                          </button>
+                        ))}
+                      </div>
+                      <p className={styles.note}>
+                        New tab is the default for every lab. In the page is the option for the few
+                        courses whose lab already loads there (two Microsoft courses); Not loading
+                        is what those courses show today, with the way out to a new tab.
+                      </p>
+                    </div>
+                  </Section>
+                ) : null}
+
+                {onHandCompleted ? (
+                  <Section title="Completion">
+                    <div className={styles.stackLoose}>
+                      <div className={styles.switch}>
+                        {COMPLETION_FLOWS.map((f) => (
+                          <button
+                            key={f.value}
+                            type="button"
+                            aria-pressed={completionFlow === f.value}
+                            onClick={() => setCompletionFlow(f.value)}
+                            className={cn(
+                              "sk-text-body-small-semibold",
+                              styles.switchOption,
+                              styles.switchFill,
+                              completionFlow === f.value ? styles.switchOn : styles.switchOff,
                             )}
                           >
                             {f.label}
                           </button>
                         ))}
                       </div>
-                      <p className={`sk-text-body-small-regular ${styles.note}`}>
-                        SkillUp uses Staff only (most ORAs), Peer + Staff (Final Projects) and Self
-                        only. The others are available in Studio, not used today. Switching starts
-                        the project again from the response.
+                      <p className={styles.note}>
+                        The rule since 12 Oct: Mark as Complete at the end of the content, and Next
+                        asks whether you have completed the topic if you move on without it. Button
+                        only switches the question off, as it was before.
                       </p>
                     </div>
                   </Section>
-                  <Section title="ORA layout">
-                    <div className={styles.stackLoose}>
-                      <div className={styles.switch}>
-                        {ORA_LAYOUTS.map((o) => (
-                          <button
-                            key={o.value}
-                            type="button"
-                            aria-pressed={oraLayout === o.value}
-                            onClick={() => setOraLayout(o.value)}
-                            className={cn(
-                              "sk-text-body-small-semibold",
-                              styles.switchOption,
-                              styles.switchFill,
-                              oraLayout === o.value ? styles.switchOn : styles.switchOff,
-                            )}
-                          >
-                            {o.label}
-                          </button>
-                        ))}
-                      </div>
-                      <p className={`sk-text-body-small-regular ${styles.note}`}>
-                        Accordion is Open edX&apos;s own ORA view, what SkillUp shows today. The
-                        stepper needs extra development and is still to be reviewed.
-                      </p>
-                    </div>
-                  </Section>
-                  <Section title="ORA instructions">
-                    <div className={styles.stackLoose}>
-                      <div className={styles.switch}>
-                        {ORA_INSTRUCTIONS.map((o) => (
-                          <button
-                            key={o.value}
-                            type="button"
-                            aria-pressed={oraInstructions === o.value}
-                            onClick={() => setOraInstructions(o.value)}
-                            className={cn(
-                              "sk-text-body-small-semibold",
-                              styles.switchOption,
-                              styles.switchFill,
-                              oraInstructions === o.value ? styles.switchOn : styles.switchOff,
-                            )}
-                          >
-                            {o.label}
-                          </button>
-                        ))}
-                      </div>
-                      <p className={`sk-text-body-small-regular ${styles.note}`}>
-                        The Text component SkillUp puts above the ORA. Open is today. Tab moves it
-                        to an Instructions tab. Accordion folds each section; Overview starts open.
-                      </p>
-                    </div>
-                  </Section>
-                  <Section title="ORA content">
-                    <div className={styles.stackLoose}>
-                      <div className={styles.switch}>
-                        {ORA_CONTENT.map((o) => (
-                          <button
-                            key={o.value}
-                            type="button"
-                            aria-pressed={oraContent === o.value}
-                            onClick={() => setOraContent(o.value)}
-                            className={cn(
-                              "sk-text-body-small-semibold",
-                              styles.switchOption,
-                              styles.switchFill,
-                              oraContent === o.value ? styles.switchOn : styles.switchOff,
-                            )}
-                          >
-                            {o.label}
-                          </button>
-                        ))}
-                      </div>
-                      <p className={`sk-text-body-small-regular ${styles.note}`}>
-                        SkillUp example: a real Final Project (PDM151EN), instructions and four
-                        prompts as SkillUp shows them today.
-                      </p>
-                    </div>
-                  </Section>
-                  <Section title="ORA availability">
-                    <div className={styles.stackLoose}>
-                      <div className={cn(styles.switch, styles.switchColumn)}>
-                        {ORA_AVAILABILITY.map((o) => (
-                          <button
-                            key={o.value}
-                            type="button"
-                            aria-pressed={oraAvailability === o.value}
-                            onClick={() => setOraAvailability(o.value)}
-                            className={cn(
-                              "sk-text-body-small-semibold",
-                              styles.switchOption,
-                              styles.switchFill,
-                              oraAvailability === o.value ? styles.switchOn : styles.switchOff,
-                            )}
-                          >
-                            {o.label}
-                          </button>
-                        ))}
-                      </div>
-                      <p className={`sk-text-body-small-regular ${styles.note}`}>
-                        Open edX&apos;s messages when the ORA has not started, has closed, or the
-                        course team cancelled the submission.
-                      </p>
-                    </div>
-                  </Section>
-                </>
-              ) : null}
+                ) : null}
 
-              {onHandCompleted ? (
-                <Section title="Completion">
-                  <div className={styles.stackLoose}>
-                    <div className={styles.switch}>
-                      {COMPLETION_FLOWS.map((f) => (
+                {onMeasuredMedia && activeTopic ? (
+                  <Section title="Playback">
+                    <div className={styles.stack}>
+                      {[
+                        {
+                          label: "Mark 85% watched",
+                          run: () => {
+                            // Coverage and playhead at 85%: a short play (5% of the length) reaches the 90%.
+                            const at = 0.85 * mediaSeconds;
+                            setWatched(activeTopic.id, [[0, at]]);
+                            seekVideoTo(at, lineAt(getTranscript(activeTopic), at));
+                          },
+                        },
+                        { label: "Reset watched", run: () => resetWatched(activeTopic.id) },
+                      ].map((item) => (
                         <button
-                          key={f.value}
+                          key={item.label}
                           type="button"
-                          aria-pressed={completionFlow === f.value}
-                          onClick={() => setCompletionFlow(f.value)}
-                          className={cn(
-                            "sk-text-body-small-semibold",
-                            styles.switchOption,
-                            styles.switchFill,
-                            completionFlow === f.value ? styles.switchOn : styles.switchOff,
-                          )}
+                          onClick={() => {
+                            track("preview_toggle", { feature: "playback", value: item.label });
+                            item.run();
+                            setOpen(false);
+                          }}
+                          className={`sk-text-body-medium-medium ${styles.option} ${styles.optionOff}`}
                         >
-                          {f.label}
+                          {item.label}
                         </button>
                       ))}
+                      <p className={styles.note}>
+                        {`Watched ${watchedPct}%. This topic completes by itself once 90% has been played; a seek does not count. Mark 85% watched, then press Play: the last 5% takes under a minute, less at 2×.`}
+                      </p>
                     </div>
-                    <p className={`sk-text-body-small-regular ${styles.note}`}>
-                      The rule since 12 Oct: Mark as Complete at the end of the content, and Next
-                      asks whether you have completed the topic if you move on without it. Button
-                      only switches the question off, as it was before.
-                    </p>
-                  </div>
-                </Section>
-              ) : null}
+                  </Section>
+                ) : null}
 
-              {onMeasuredMedia && activeTopic ? (
-                <Section title="Playback">
+                <Section title="Preview features">
                   <div className={styles.stack}>
-                    {[
-                      {
-                        label: "Mark 85% watched",
-                        run: () => {
-                          // Coverage and playhead at 85%: a short play (5% of the length) reaches the 90%.
-                          const at = 0.85 * mediaSeconds;
-                          setWatched(activeTopic.id, [[0, at]]);
-                          seekVideoTo(at, lineAt(getTranscript(activeTopic), at));
-                        },
-                      },
-                      { label: "Reset watched", run: () => resetWatched(activeTopic.id) },
-                    ].map((item) => (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => {
-                          track("preview_toggle", { feature: "playback", value: item.label });
-                          item.run();
-                          setOpen(false);
-                        }}
-                        className={`sk-text-body-medium-medium ${styles.option} ${styles.optionOff}`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                    <p className={`sk-text-body-small-regular ${styles.note}`}>
-                      {`Watched ${watchedPct}%. This topic completes by itself once 90% has been played; a seek does not count. Mark 85% watched, then press Play: the last 5% takes under a minute, less at 2×.`}
-                    </p>
+                    <ToggleRow
+                      label="Discuss this topic"
+                      hint="In discussion, hidden by default"
+                      checked={discussionsPreview}
+                      onChange={setDiscussionsPreview}
+                    />
                   </div>
                 </Section>
-              ) : null}
+              </>
+            ) : null}
 
-              <Section title="Preview features">
-                <div className={styles.stack}>
-                  <ToggleRow
-                    label="Discuss this topic"
-                    hint="In discussion, hidden by default"
-                    checked={discussionsPreview}
-                    onChange={setDiscussionsPreview}
-                  />
-                </div>
-              </Section>
-            </>
-          ) : null}
-
-          <PersonasMenuRow onDone={() => setOpen(false)} />
-          <ProfileFooter onDone={() => setOpen(false)} />
+            <PersonasMenuRow onDone={() => setOpen(false)} />
+            <ProfileFooter onDone={() => setOpen(false)} />
+          </TestEnvironment>
         </div>
       ) : null}
     </div>

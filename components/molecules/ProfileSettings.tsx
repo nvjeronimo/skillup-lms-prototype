@@ -1,6 +1,14 @@
 import * as React from "react";
 import Link from "@/lib/router";
-import { Award, ExternalLink, LogOut, RotateCcw, UserPen } from "lucide-react";
+import {
+  Award,
+  ChevronDown,
+  ExternalLink,
+  FlaskConical,
+  LogOut,
+  RotateCcw,
+  UserPen,
+} from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { useLargeTargets, useLmsStore, type Skin } from "@/lib/store";
 import { restartFirstSteps } from "@/lib/first-steps/useFirstSteps";
@@ -77,7 +85,15 @@ export function ProfileSection({
 }) {
   return (
     <div data-invented={invented} className={cn(styles.section, roomy && styles.roomy)}>
-      <p className={cn("sk-text-label-small-medium", styles.sectionTitle, settings && styles.settingsTitle)}>{title}</p>
+      <p
+        className={cn(
+          "sk-text-label-small-medium",
+          styles.sectionTitle,
+          settings && styles.settingsTitle,
+        )}
+      >
+        {title}
+      </p>
       {children}
     </div>
   );
@@ -137,7 +153,13 @@ export function SignOutLink({ onDone }: { onDone?: () => void }) {
 export function SkillUpOnlineLink({ onDone }: { onDone?: () => void }) {
   return (
     <div className={styles.group}>
-      <a href={SKILLUP_ONLINE_URL} target="_blank" rel="noopener noreferrer" className={MENU_ROW} onClick={onDone}>
+      <a
+        href={SKILLUP_ONLINE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={MENU_ROW}
+        onClick={onDone}
+      >
         <Icon icon={ExternalLink} size={16} />
         SkillUp Online
         <span className="sk-sr-only"> (opens in a new tab)</span>
@@ -174,10 +196,7 @@ export function ToggleRow({
           adds a 1px inset border/default ring: the DS bg/muted track and white knob are
           about 1.25:1 against bg/page, below WCAG 1.4.11's 3:1 (DS defect BA-11 on the
           Accessibility Standards switches). The ring is inset, so the box stays 36×20. */}
-      <span
-        aria-hidden
-        className={cn(styles.track, checked ? styles.trackOn : styles.trackOff)}
-      >
+      <span aria-hidden className={cn(styles.track, checked ? styles.trackOn : styles.trackOff)}>
         {/* Knob: 16px, Elevation/level2 (= Tailwind `shadow`). */}
         <span
           className={cn(
@@ -347,11 +366,7 @@ export function AccessibilitySection() {
   const setLargeTargets = useLmsStore((s) => s.setLargeTargets);
   const sizes = ["md", "lg", "xl"] as const;
   return (
-    <ProfileSection
-      title="Accessibility standards"
-      settings
-      roomy
-    >
+    <ProfileSection title="Accessibility standards" settings roomy>
       {/* 16 between items: each toggle row's own 6 of padding + 4 (+ 6 under Text size). */}
       <div className={styles.accessibility}>
         <div className={`${styles.field} ${styles.textSize}`}>
@@ -362,7 +377,11 @@ export function AccessibilitySection() {
               value: sz,
               label: "A",
               aria: `Text size ${["normal", "large", "extra large"][i]}`,
-              className: ["sk-text-body-small-semibold", "sk-text-body-medium-semibold", "sk-text-body-large-semibold"][i],
+              className: [
+                "sk-text-body-small-semibold",
+                "sk-text-body-medium-semibold",
+                "sk-text-body-large-semibold",
+              ][i],
             }))}
             value={textSize}
             onChange={setTextSize}
@@ -374,8 +393,18 @@ export function AccessibilitySection() {
           checked={vision === "cvd"}
           onChange={(v) => setVision(v ? "cvd" : "default")}
         />
-        <ToggleRow label="Reduce motion" hint="Turn off animations and transitions" checked={reduceMotion} onChange={setReduceMotion} />
-        <ToggleRow label="Underline links" hint="Don’t rely on color alone" checked={underlineLinks} onChange={setUnderlineLinks} />
+        <ToggleRow
+          label="Reduce motion"
+          hint="Turn off animations and transitions"
+          checked={reduceMotion}
+          onChange={setReduceMotion}
+        />
+        <ToggleRow
+          label="Underline links"
+          hint="Don’t rely on color alone"
+          checked={underlineLinks}
+          onChange={setUnderlineLinks}
+        />
         <ToggleRow
           label="Larger touch targets"
           hint="Minimum 44×44 px controls · on by default on mobile"
@@ -434,5 +463,61 @@ export function ProfileFooter({ onDone }: { onDone?: () => void }) {
         Restart first steps
       </button>
     </div>
+  );
+}
+
+const TEST_ENV_KEY = "sk-test-env-open";
+
+/**
+ * The profile menu in two parts (Nelson, 21 Dec 2026): above, the menu that will be released;
+ * below, this "Test environment" group with the options the team tries out (ORA settings, demo
+ * controls, personas, Open edX scope, reset). Open by default; the choice is remembered.
+ */
+export function TestEnvironment({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = React.useState(() => {
+    try {
+      return localStorage.getItem(TEST_ENV_KEY) !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const id = React.useId();
+  const toggle = () => {
+    setOpen((o) => {
+      try {
+        localStorage.setItem(TEST_ENV_KEY, o ? "0" : "1");
+      } catch {
+        /* storage blocked: keep the in-memory choice */
+      }
+      return !o;
+    });
+  };
+  return (
+    <section aria-labelledby={`${id}-h`} className={styles.testEnv}>
+      <h2 id={`${id}-h`} className={styles.testEnvHeading}>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-body`}
+          onClick={toggle}
+          className={styles.testEnvToggle}
+        >
+          <Icon icon={FlaskConical} size={16} aria-hidden />
+          <span className={styles.testEnvText}>
+            <span className="sk-text-body-small-semibold">Test environment</span>
+            <span className={styles.testEnvHint}>Not released · options for the team to try</span>
+          </span>
+          <Icon
+            icon={ChevronDown}
+            size={16}
+            aria-hidden
+            className={cn(styles.testEnvChevron, open && styles.testEnvChevronOpen)}
+          />
+        </button>
+      </h2>
+      <div id={`${id}-body`} hidden={!open}>
+        {children}
+      </div>
+    </section>
   );
 }
