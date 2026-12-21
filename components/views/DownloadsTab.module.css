@@ -8,7 +8,8 @@
 /* The bar is this list's native bar, so it sits on the scroll box. Spacing/xs (4) on the
    top, right and bottom insets it inside the frame. The 12px that used to pad the list
    (Spacing/lg) is padding on the scroller: the first row stays put, and the bar does not
-   start 12px lower. No gap under the frame, or the bar ends short of Download all. */
+   start 12px lower. No gap under the frame, or the bar ends short of Download all; the 16 above
+   the rule is padding inside the scroller. */
 .files {
   display: flex;
   min-height: 0;
@@ -20,6 +21,9 @@
   margin-right: var(--sk-space-xs);
   margin-bottom: var(--sk-space-xs);
   padding-top: var(--sk-space-lg);
+  /* The same 16 under the last card as over the first (xs margin + lg padding), so the cards do
+     not sit tight on the Download all rule (Nelson, 21 Dec 2026). */
+  padding-bottom: var(--sk-space-lg);
 }
 .footer {
   flex-shrink: 0;
