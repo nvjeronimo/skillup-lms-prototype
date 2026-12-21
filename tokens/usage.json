@@ -181,7 +181,7 @@
       "css": [
         "--color-bg-primary-soft"
       ],
-      "files": 59,
+      "files": 60,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/strong": {
@@ -356,7 +356,7 @@
       "css": [
         "--color-border-primary"
       ],
-      "files": 55,
+      "files": 56,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/primary-muted": {
@@ -377,7 +377,7 @@
       "css": [
         "--color-border-strong"
       ],
-      "files": 3,
+      "files": 4,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/subtle": {
