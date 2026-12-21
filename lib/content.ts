@@ -1325,6 +1325,8 @@ export interface OraContent {
   textResponse?: OraResponseRule;
   /** File upload: SkillUp sets Optional. */
   fileUpload?: OraResponseRule;
+  /** The Text component above the ORA, when the course writes its own (see getOraInstructions). */
+  instructions?: OraInstructionSection[];
 }
 
 /**
@@ -1337,9 +1339,16 @@ export interface OraInstructionSection {
   title: string;
   body: string[];
   steps?: string[];
+  /** A bullet list after the body. */
+  bullets?: string[];
+  /** Sub-sections with their own heading and bullet list (e.g. one per exercise). */
+  groups?: { title: string; items: string[] }[];
+  /** Paragraphs after the lists. */
+  after?: string[];
 }
 
 export function getOraInstructions(ora: OraContent): OraInstructionSection[] {
+  if (ora.instructions) return ora.instructions;
   const { prompts, fileUpload } = oraResponse(ora);
   return [
     {
@@ -1846,3 +1855,113 @@ function plainSession(topic: FlatTopic, own: CourseContent): ViltSession {
     completionRule: "Attend live (join + at least 50% of the session) or watch the recording to 90%.",
   };
 }
+
+/* ---- SkillUp example: real content (Nelson authorised it in the public repo, 18 Dec 2026) ---- */
+
+const PDM151_EXERCISES: { title: string; items: string[]; upload: string; points: number }[] = [
+  {
+    title: "Exercise 1: Develop a Beta Plan (11 Points)",
+    points: 11,
+    items: [
+      "Define testing purpose, intended results and testing roles and responsibilities (2 points)",
+      "Describe tester recruitment and notification methods (1 point)",
+      "Describe two or more testing objectives (2 points)",
+      "Define test management logistics to include testing locations (1 point)",
+      "Address communications planning methods (1 point)",
+      "Define testing costs and schedules (2 points)",
+      "Define beta testing KPI’s (2 points)",
+    ],
+    upload: "Upload the Lab Beta Plan Format.pdf",
+  },
+  {
+    title: "Exercise 2: Develop a Launch Plan (12 Points)",
+    points: 12,
+    items: [
+      "Describe the launch strategy with objectives (1 point)",
+      "Define marketing strategies (4 points)",
+      "Describe advertising, demand generation, and public relations activities (3 points)",
+      "Summarize desired industry analyst and review criteria and planned events to support the product launch (2 points)",
+      "Define launch schedules and costs (2 points)",
+    ],
+    upload: "Upload the Lab Launch Plan Format.pdf.",
+  },
+  {
+    title: "Exercise 3: Develop a Demand Generation Plan (12 Points)",
+    points: 12,
+    items: [
+      "Outline marketing campaign objectives and demand generation budget and resource requirements (2 points)",
+      "Highlight current market trends, a primary marketing theme and market segments to be targeted (3 points)",
+      "Define advertising and promotion tactics and demand generation campaign milestones (3 points)",
+      "Identify organizations and key influencers the campaign will try to engage (2 points)",
+      "Identify campaign effectiveness metrics that will be tracked and the demand generation planning lead (2 points)",
+    ],
+    upload: "Upload Lab Demand Generation Plan Format.pdf",
+  },
+  {
+    title: "Exercise 4: Develop an End-of-Life (EOL) Plan (14 Points)",
+    points: 14,
+    items: [
+      "Identify the product and rationale for retirement (2 points)",
+      "Define the retirement strategy and proposed mitigation plan (2 points)",
+      "List internal and external retirement impacts (4 points)",
+      "Define a cost versus benefit analysis provided and plan approval (2 points)",
+      "Identify retirement risks and responses (2 points)",
+      "Define Critical Success Factors (CSF) to support the product retirement (2 points)",
+    ],
+    upload: "Upload Lab End-of-Life Planning Format.pdf",
+  },
+];
+
+/**
+ * A SkillUp Final Project as learners see it today (PDM151EN, Rashid's test course, read
+ * 16 Dec 2026): the Text component (Overview, Grading Criteria Overview) above a Peer + Staff ORA
+ * with one prompt per exercise. Demo controls → ORA content → SkillUp example.
+ */
+export const SKILLUP_EXAMPLE_ORA: OraContent = {
+  brief:
+    "Enter your response to the prompt. Your work will save automatically and you can return to complete your response at any time before the due date (Monday, Jan 1, 2029 00:00 WET). After you submit your response, you cannot edit it.",
+  deliverable: "One response per exercise; upload the lab format PDF for each.",
+  dueLabel: ORA_DEFAULT_DUE,
+  requiredReviews: 1,
+  acceptedTypes: ORA_PDF_AND_IMAGES,
+  overallCommentPrompt: "What should the learner keep, and what should they change?",
+  criteria: PDM151_EXERCISES.map((e, i) => ({
+    id: `ex${i + 1}`,
+    label: e.title.replace(/ \(\d+ Points\)$/, ""),
+    maxPoints: e.points,
+    options: [
+      { points: e.points, label: "Complete" },
+      { points: Math.round(e.points / 2), label: "Partial" },
+      { points: 0, label: "Missing" },
+    ],
+  })),
+  prompts: PDM151_EXERCISES.map((e, i) => ({
+    title: `Prompt ${i + 1}`,
+    text: [e.title, ...e.items.map((it, j) => `${j + 1}. ${it}`), e.upload].join("\n"),
+  })),
+  textResponse: "required",
+  fileUpload: "optional",
+  instructions: [
+    {
+      id: "overview",
+      title: "Overview",
+      body: [
+        "Let’s Work Together (LWT) LLC has a new product concept that was approved for development and launch.",
+        "You and your team will review a Product Concept Document and additional clarifying information and develop the following deliverables.",
+      ],
+      bullets: [
+        "A Beta Plan: The Beta Plan describes product testing objectives, testers, logistics, and schedules.",
+        "A Launch Plan: The Launch Plan defines strategies and all activities required to support the upcoming product launch.",
+        "A Demand Generation Plan: The Demand Generation Plan focuses on marketing activities to support the launch.",
+        "An End-of-Life (EOL) Plan: Focus of the EOL Plan is to retire a product effectively.",
+      ],
+      after: ["Total Points: 49 Total Tasks: 23"],
+    },
+    {
+      id: "grading",
+      title: "Grading Criteria Overview",
+      body: ["Here are the grading criteria for this project."],
+      groups: PDM151_EXERCISES.map((e) => ({ title: e.title, items: e.items })),
+    },
+  ],
+};

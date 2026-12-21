@@ -388,6 +388,8 @@ button.accHead:hover { background-color: var(--color-bg-hover); }
 .summaryRow { display: flex; flex-direction: column; gap: 2px; }
 .prompt { display: flex; flex-direction: column; gap: 8px; }
 .promptText { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--color-border-default); padding-left: 12px; }
+/* Prompts keep their line breaks (SkillUp writes numbered lists in the prompt). */
+.promptText p { white-space: pre-line; }
 .answer { resize: vertical; min-height: 96px; width: 100%; }
 .breakdownLabel { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 @media (max-width: 767px) {
@@ -395,3 +397,4 @@ button.accHead:hover { background-color: var(--color-bg-hover); }
   .accBody { padding: 12px; }
 }
 .answerText { margin-top: 4px; border-radius: var(--sk-radius-control); border: 1px solid var(--color-border-subtle); background-color: var(--color-bg-faint, var(--color-bg-page)); padding: 8px 12px; color: var(--color-text-default); white-space: pre-wrap; }
+.summaryRow > span { white-space: pre-line; }
