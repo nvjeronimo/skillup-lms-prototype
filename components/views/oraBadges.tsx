@@ -12,7 +12,7 @@ export type OraBadgeColor = Extract<
 
 /**
  * One ORA status or action badge. No ORA badge carries an icon (Icon leading = false).
- * `done` marks a finished step row (the success top rule). It is not inferred from colour.
+ * `done` marks a finished step row (the success accent). It is not inferred from colour.
  */
 export type OraBadgeSpec = {
   label: string;
@@ -53,7 +53,7 @@ export function oraTemplateBadge(label: string): OraBadgeSpec {
   return { label, color: "brand", variant: "soft" };
 }
 
-/** A finished step row. The success top rule follows `done`, not colour or an icon. */
+/** A finished step row. The success accent follows `done`, not colour or an icon. */
 export function oraStepDone(badge: OraBadgeSpec): boolean {
   return badge.done === true;
 }
