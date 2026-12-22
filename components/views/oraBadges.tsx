@@ -19,7 +19,7 @@ export type OraBadgeSpec = {
   color: OraBadgeColor;
   /** DS Style. Soft is a fill with no stroke. Modern is page fill plus a 1px semantic stroke. */
   variant: Extract<BadgeVariant, "soft" | "modern">;
-  /** Finished step: Complete and "N completed". Drives `.accItemDone`. */
+  /** Finished step: Complete and "X of N completed". Drives `.accItemDone`. */
   done?: boolean;
 };
 
@@ -33,9 +33,14 @@ export const ORA_BADGES = {
   cancelled: { label: "Cancelled", color: "error", variant: "soft" },
 } as const satisfies Record<string, OraBadgeSpec>;
 
-/** Peer step once the quota is met, including "0 completed" after an early staff grade. */
-export function oraReviewsCompleted(count: number): OraBadgeSpec {
-  return { label: `${count} completed`, color: "success", variant: "modern", done: true };
+/** Peer step once the quota is met, including "0 of N completed" after an early staff grade. */
+export function oraReviewsCompleted(given: number, required: number): OraBadgeSpec {
+  return {
+    label: `${given} of ${required} completed`,
+    color: "success",
+    variant: "modern",
+    done: true,
+  };
 }
 
 /** Peer step while the learner still owes reviews. */
@@ -100,8 +105,9 @@ export function oraGradeVisualState(opts: {
 export function oraBadgeCatalog(): { id: string; badge: OraBadgeSpec }[] {
   return [
     { id: "Complete", badge: ORA_BADGES.complete },
-    { id: "N completed", badge: oraReviewsCompleted(1) },
-    { id: "0 completed", badge: oraReviewsCompleted(0) },
+    { id: "1 of 1 completed", badge: oraReviewsCompleted(1, 1) },
+    { id: "3 of 3 completed", badge: oraReviewsCompleted(3, 3) },
+    { id: "0 of 3 completed", badge: oraReviewsCompleted(0, 3) },
     { id: "N of M completed", badge: oraReviewsProgress(1, 3) },
     { id: "0 of 1 completed", badge: oraReviewsProgress(0, 1) },
     { id: "In progress", badge: ORA_BADGES.inProgress },

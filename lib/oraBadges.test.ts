@@ -28,14 +28,20 @@ describe("ORA badge descriptors", () => {
       variant: "soft",
       done: true,
     });
-    expect(byId["N completed"]).toEqual({
-      label: "1 completed",
+    expect(byId["1 of 1 completed"]).toEqual({
+      label: "1 of 1 completed",
       color: "success",
       variant: "modern",
       done: true,
     });
-    expect(byId["0 completed"]).toEqual({
-      label: "0 completed",
+    expect(byId["3 of 3 completed"]).toEqual({
+      label: "3 of 3 completed",
+      color: "success",
+      variant: "modern",
+      done: true,
+    });
+    expect(byId["0 of 3 completed"]).toEqual({
+      label: "0 of 3 completed",
       color: "success",
       variant: "modern",
       done: true,
@@ -85,7 +91,7 @@ describe("ORA badge descriptors", () => {
     expect(oraStepDone({ label: "Marked as completed", color: "success", variant: "soft" })).toBe(
       false,
     );
-    expect(oraStepDone(oraReviewsCompleted(0))).toBe(true);
+    expect(oraStepDone(oraReviewsCompleted(0, 3))).toBe(true);
     expect(oraStepDone(oraReviewsProgress(0, 2))).toBe(false);
     expect(oraStepDone(ORA_BADGES.complete)).toBe(true);
     expect(oraTemplateBadge("Peer-graded project").done).toBeUndefined();
@@ -95,7 +101,7 @@ describe("ORA badge descriptors", () => {
 describe("ORA accordion visual state", () => {
   it("maps every step badge to a distinct data-ora-state", () => {
     expect(oraAccVisualState(ORA_BADGES.complete)).toBe("done");
-    expect(oraAccVisualState(oraReviewsCompleted(0))).toBe("done");
+    expect(oraAccVisualState(oraReviewsCompleted(0, 3))).toBe("done");
     expect(oraAccVisualState(ORA_BADGES.inProgress)).toBe("active");
     expect(oraAccVisualState(oraReviewsProgress(1, 3))).toBe("active");
     expect(oraAccVisualState(ORA_BADGES.waiting)).toBe("waiting");
