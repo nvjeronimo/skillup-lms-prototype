@@ -26,8 +26,7 @@ const TABLE: { view: MyLearningView; label: string; icon: LucideIcon } = { view:
  * radius 6, icon/primary. The other has no fill (bg/subtle on hover) and icon/subtle.
  * Nelson chose the pill on 11 Oct 2026; before that the segments were joined by a rule and
  * the current one sat on bg/primary-soft. Icon 20.
- * A group of two toggle buttons (aria-pressed). Desktop only: below desktop the collections
- * are Grid only, so the parent hides it.
+ * A group of two toggle buttons (aria-pressed), at every width; 44 tall on a phone.
  */
 export function ViewToggle({ view, onChange, withTable = false, className }: ViewToggleProps) {
   const options = withTable ? [...OPTIONS, TABLE] : OPTIONS;

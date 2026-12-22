@@ -133,6 +133,52 @@
     display: none;
   }
 }
+/* Phone (Nelson, 22 Dec 2026): each row stacks: the item, then its progress, then the action. The
+   column names stay for a screen reader; the explicit roles in the markup keep it a table. */
+@media (max-width: 767.98px) {
+  .table,
+  .table > tbody {
+    display: block;
+  }
+  .table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .frame {
+    position: relative;
+    padding-bottom: 0;
+  }
+  .row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-block: 16px;
+  }
+  .table > tbody > .row:first-child {
+    border-top-width: 0;
+  }
+  .cell,
+  .actionCell {
+    padding: 0;
+    text-align: left;
+  }
+  .row > .desktopOnly {
+    display: none;
+  }
+  /* The 36 button's touch target grows to 44, as on the cards. */
+  .actionCell :is(a, button) {
+    position: relative;
+  }
+  .actionCell :is(a, button)::before {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .titleLink:hover {
     text-decoration-line: underline;
