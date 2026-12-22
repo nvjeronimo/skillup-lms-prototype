@@ -64,20 +64,28 @@
 /* outline-none, but the global :focus-visible ring still wins on focus, as it did. */
 .content:not(:focus-visible) { outline: 2px solid transparent; outline-offset: 2px; }
 .contentScroll { flex: 1 1 0%; overflow-y: auto; overflow-anchor: none; }
-/* Reading, quiz and the other scrolling topics. The card's 1px border already insets the
+/* Reading, quiz, ORA and the other scrolling topics. The card's 1px border already insets the
    bar by 1, so Spacing/md − 1 puts the top at +8 and Spacing/xs − 1 puts the right edge 4px
-   in. The child is pulled back by the same amount: its top padding is what gets clipped, and
-   the text stays. A video does not scroll this box, and a package has no padding to give, so
-   neither carries the class. The bar still ends at the footer nav, the next sibling. */
+   in. The arrival wrapper is pulled back by the same amount: its top padding is what gets
+   clipped, and the text stays. A video does not scroll this box, and a package has no padding
+   to give, so neither carries the class. The bar still ends at the footer nav, the next sibling. */
 .scrollInset {
   margin-top: calc(var(--sk-space-md) - 1px);
   margin-right: calc(var(--sk-space-xs) - 1px);
   overflow-x: clip;
 }
-/* data-arrival-content is display:contents, so the margin has to land on the padded box it wraps. */
-.scrollInset > [data-arrival-content] > * {
+/* data-arrival-content is display:contents everywhere else. Inside this scroll box it is a
+   block, so the pull-back sits on the wrapper and the 1200 measure keeps margin-inline: auto.
+   Putting that pull-back on the measure itself overrode margin-right: auto and pinned the
+   capped column to one side of a wide panel. Video topics skip this inset, so they already
+   centre; this keeps ORA, Reading and the other scrolling units on the same column. */
+.scrollInset > [data-arrival-content] {
+  display: block;
   margin-top: calc(1px - var(--sk-space-md));
   margin-right: calc(1px - var(--sk-space-xs));
+}
+:global([data-arrival="pending"]) .scrollInset > [data-arrival-content] {
+  display: none;
 }
 /* A video topic: the card itself does not scroll. The transcript text (and the Notes and
    Downloads lists) scroll inside the panel, so the like/dislike row can stay at its bottom. */
