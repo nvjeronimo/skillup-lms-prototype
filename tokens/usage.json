@@ -69,7 +69,7 @@
       "css": [
         "--color-bg-error-soft"
       ],
-      "files": 11,
+      "files": 12,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/faint": {
@@ -265,7 +265,7 @@
       "css": [
         "--color-border-accent-red-soft"
       ],
-      "files": 1,
+      "files": 2,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/accent-teal": {
@@ -321,7 +321,7 @@
       "css": [
         "--color-border-error-soft"
       ],
-      "files": 2,
+      "files": 3,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/focus-gap": {
@@ -412,7 +412,7 @@
       "css": [
         "--color-border-warning-soft"
       ],
-      "files": 5,
+      "files": 6,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/icon/accent-green": {
