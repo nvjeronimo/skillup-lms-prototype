@@ -22,8 +22,9 @@
   gap: 24px;
 }
 .progressRowSpread {
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px;
+  gap: 2px 8px;
 }
 .progressLabel {
   display: inline-flex;
@@ -226,8 +227,9 @@
 }
 .listOverlineRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 4px 16px;
 }
 .listNextTitle {
   width: 100%;
