@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/atoms/ButtonLink";
 import { Button } from "@/components/atoms/Button";
 import { CourseThumb } from "@/components/platform/my-learning/CourseThumb";
 import { PlatformProgressBar } from "@/components/platform/PlatformProgressBar";
+import { coursesBySlug } from "@/lib/data";
 import type { MyLearningCourse, MyLearningProgram } from "@/lib/platform/my-learning";
 import { cn } from "@/lib/utils";
 import styles from "./HarborCourseTable.module.css";
@@ -11,9 +12,10 @@ import styles from "./HarborCourseTable.module.css";
 /**
  * Harbor's table view of My Learning (Nelson, 25 Oct 2026, after the DreamHost panel's Websites
  * list): one row per course, the columns a learner with many courses scans: the course (picture,
- * title linking to its page, provider, then level and delivery as words), progress, what is next, the effort, and the action as the
- * panel's white "Manage" button. A real table (caption, column headers); on a tablet
- * (below lg) Up next and Effort sit under the progress bar so the action stays in view. Columns sit 32 apart (pr-8 on every cell but the last; Nelson, 29 Oct 2026).
+ * title linking to its page, provider, then level and delivery as words), progress, the module the learner is on, what is next,
+ * and the action as the panel's white "Manage" button. A real table (caption, column headers); on a tablet
+ * (below lg) Completion and Up next sit under the progress bar so the action stays in view. Columns sit 32 apart (pr-8 on every cell but the last; Nelson, 29 Oct 2026).
+ * Completion replaced Effort (Nelson, 22 Dec 2026): "Module 1 of 4" and the module's title.
  */
 export function HarborCourseTable({
   courses,
@@ -30,8 +32,8 @@ export function HarborCourseTable({
           <tr className={styles.headRow}>
             <th scope="col" className={cn(styles.colHead, "sk-text-body-small-semibold")}>Course</th>
             <th scope="col" className={cn(styles.colHead, "sk-text-body-small-semibold", styles.colProgress)}>Progress</th>
+            <th scope="col" className={cn(styles.colHead, styles.desktopOnly, styles.colCompletion, "sk-text-body-small-semibold")}>Completion</th>
             <th scope="col" className={cn(styles.colHead, styles.desktopOnly, "sk-text-body-small-semibold")}>Up next</th>
-            <th scope="col" className={cn(styles.colHead, styles.desktopOnly, styles.colEffort, "sk-text-body-small-semibold")}>Effort</th>
             <th scope="col" className={cn(styles.colHeadLast, "sk-text-body-small-semibold", styles.colAction)}>
               <span className="sk-sr-only">Action</span>
             </th>
@@ -42,6 +44,7 @@ export function HarborCourseTable({
             const pct = c.progressPct;
             // A completed course reads "Certificate issued …", as the Programs table (Nelson, 28 Oct 2026).
             const next = "certificate" in c.upNext ? c.upNext.certificate.replace(/^Issued /, "Certificate issued ") : c.upNext.title;
+            const completion = completionOf(c.id, pct);
             return (
               <tr key={c.id} className={styles.row}>
                 <th scope="row" className={cn("sk-text-body-medium-regular", styles.cell)}>
@@ -83,14 +86,28 @@ export function HarborCourseTable({
                         <span className={cn("sk-text-body-medium-semibold", styles.pct)}>{pct}%</span>
                       </span>
                     )}
-                    {/* On a tablet Up next and Effort move under the bar, so the row fits without
+                    {/* On a tablet Completion and Up next move under the bar, so the row fits without
                         scrolling the action out of view (Nelson, 3 Nov 2026). */}
+                    {completion && (
+                      <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>
+                        {completion.module}
+                        {completion.title ? ` · ${completion.title}` : ""}
+                      </span>
+                    )}
                     <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>{next}</span>
-                    <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>{c.progressMeta}</span>
                   </span>
                 </td>
+                <td className={cn(styles.cell, styles.desktopOnly)}>
+                  {completion && (
+                    <span className={styles.completion}>
+                      <span className="sk-text-body-medium-semibold">{completion.module}</span>
+                      {completion.title && (
+                        <span className={cn("sk-text-body-small-regular", styles.cellMuted)}>{completion.title}</span>
+                      )}
+                    </span>
+                  )}
+                </td>
                 <td className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>{next}</td>
-                <td className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>{c.progressMeta}</td>
                 <td className={styles.actionCell}>
                   {c.href ? (
                     <ButtonLink href={c.href} hierarchy="secondary" size="sm" aria-label={`${c.cta} ${c.title}`}>
@@ -109,6 +126,23 @@ export function HarborCourseTable({
       </table>
     </div>
   );
+}
+
+/**
+ * The module a course row is on, from the course's outline (Nelson, 22 Dec 2026): the first module
+ * not complete, as "Module 1 of 4" and its title; module 1 before the course starts; "Course
+ * completed" at 100%. Open edX: the course outline (blocks API `completion` per section).
+ * A course without an outline in the prototype shows nothing.
+ */
+function completionOf(slug: string, pct: number | null): { module: string; title?: string } | null {
+  const outline = coursesBySlug[slug];
+  if (!outline) return null;
+  const modules = outline.modules.filter((m) => !m.implicit);
+  if (modules.length === 0) return null;
+  if (pct !== null && pct >= 100) return { module: "Course completed" };
+  const open = modules.findIndex((m) => !m.isCompleted);
+  const index = pct === null ? 0 : open === -1 ? modules.length - 1 : open;
+  return { module: `Module ${index + 1} of ${modules.length}`, title: modules[index].title };
 }
 
 /**
