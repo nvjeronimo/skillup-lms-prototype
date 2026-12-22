@@ -210,9 +210,9 @@ export function MyLearningCollection({ courseRows }: { courseRows: MyLearningCou
         {/* Row 2 (Nelson, 13 Oct 2026): the status filter on the left, the search and the Grid /
           List toggle on the right, 24 apart. Mobile: the search at full width, then the filter. */}
         {/* One row from lg up. On a tablet the filter, the search and the view switch did not fit
-            one row and the switch ran off the right edge (Nelson, 3 Nov 2026): below lg the search
-            and the switch sit on their own row, the switch at its right end (the search keeps the
-            sticky toolbar's 400 cap). */}
+            one row and the switch ran off the right edge (Nelson, 3 Nov 2026): on a tablet
+            the search has its own row (400 cap) and the filter and the switch share the next one,
+            level also when the stuck bar folds the search away (Nelson, 22 Dec 2026). */}
         <div
           data-arrive={2}
           className={styles.filterRow}

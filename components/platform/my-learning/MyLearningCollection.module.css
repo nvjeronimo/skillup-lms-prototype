@@ -23,11 +23,22 @@
   }
 }
 
-/* Row 2: the filter, then the search and the view switch; one row from lg up. */
+/* Row 2: the filter, then the search and the view switch; one row from lg up. On a tablet the search
+   has its own row and the filter and the view switch always share the next one, so they stay level
+   when the stuck bar folds the search away (Nelson, 22 Dec 2026). */
 .filterRow {
   display: flex;
   flex-direction: column-reverse;
   gap: 16px;
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .filterRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    /* The 16 under the search is the search's own margin (globals.css), so it folds with it. */
+    row-gap: 0;
+  }
 }
 @media (min-width: 1024px) {
   .filterRow {
@@ -106,9 +117,13 @@
   align-items: center;
   gap: 8px;
 }
-@media (min-width: 768px) {
+@media (min-width: 768px) and (max-width: 1023.98px) {
   .searchSlot {
-    justify-content: space-between;
+    display: contents;
+  }
+  .searchHolder {
+    grid-column: 1 / -1;
+    order: -1;
   }
 }
 @media (min-width: 1024px) {

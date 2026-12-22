@@ -140,6 +140,13 @@
   flex-direction: column-reverse;
   gap: 16px;
 }
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .filterRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
 @media (min-width: 1024px) {
   .filterRow {
     flex-direction: row;
@@ -168,8 +175,9 @@
   align-items: center;
   gap: 8px;
 }
-@media (min-width: 768px) {
-  .searchRow { justify-content: space-between; }
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .searchRow { display: contents; }
+  .search { grid-column: 1 / -1; order: -1; }
 }
 @media (min-width: 1024px) {
   .searchRow { justify-content: flex-start; }
