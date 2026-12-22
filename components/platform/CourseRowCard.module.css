@@ -1,5 +1,8 @@
 /* DS Course-Row: the course card, a bar with its position and the modules toggle, the modules. */
 .frame {
+  /* The row is the container: the wide card needs ~1160 of its own width, not a 1024 screen
+     (Nelson, 22 Dec 2026: from 1024 to ~1280 the Up next box ran past the card's edge). */
+  container-type: inline-size;
   overflow: hidden;
   border-radius: var(--sk-radius-card);
   border-width: 1px;
@@ -12,7 +15,7 @@
 .cardDesktop {
   display: none;
 }
-@media (min-width: 1024px) {
+@container (min-width: 1160px) {
   .cardDesktop { display: flex; }
 }
 .cardTablet {
@@ -21,7 +24,7 @@
 @media (min-width: 768px) {
   .cardTablet { display: flex; }
 }
-@media (min-width: 1024px) {
+@container (min-width: 1160px) {
   .cardTablet,
   .cardBelowDesktop { display: none; }
 }
