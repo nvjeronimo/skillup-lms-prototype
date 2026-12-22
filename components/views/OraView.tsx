@@ -50,7 +50,7 @@ import styles from "./OraView.module.css";
  *
  * Layout (Nelson, 16 Dec 2026; store `oraLayout`): the ACCORDION is the default. It is Open edX's
  * own ORA view, what SkillUp shows today, so it needs no extra development: numbered step rows that
- * fold open, each with its due date and status, the current step open, Your grade last. The
+ * fold open inside one container, each with its due date and status, the current step open, Your grade last. The
  * STEPPER is option B: extra development, still to be reviewed and approved.
  *
  * Completion follows Open edX: an ORA is a scored block, so it completes when its score is
