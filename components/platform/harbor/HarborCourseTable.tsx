@@ -1,5 +1,6 @@
 import * as React from "react";
 import Link from "@/lib/router";
+import { Badge } from "@/components/atoms/Badge";
 import { ButtonLink } from "@/components/atoms/ButtonLink";
 import { Button } from "@/components/atoms/Button";
 import { CourseThumb } from "@/components/platform/my-learning/CourseThumb";
@@ -196,7 +197,7 @@ export function HarborProgramTable({
             const next = p.upNext ?? p.status ?? (p.certificateDate ? `Certificate issued ${p.certificateDate}` : "");
             const actionHref = p.actionHref ?? (p.cta === "View certificate" ? p.href : undefined);
             // Not started: Up next reads the start date ("Starts Wed 4 Nov"), or a dash when there is
-            // none (Nelson, 22 Dec 2026).
+            // none (Nelson, 22 Dec 2026). The date is the gray badge of the grid and list cards.
             const notStarted = !p.progressPct && !p.certificateDate;
             const startDate = notStarted && p.status?.startsWith("Starts ") ? p.status : undefined;
             const showNext = !notStarted || Boolean(startDate);
@@ -243,11 +244,15 @@ export function HarborProgramTable({
                     )}
                     <span className={cn("sk-text-body-small-regular", styles.note)}>{p.courses}</span>
                     {/* Up next under the bar on a tablet (Nelson, 3 Nov 2026), as the Courses table. */}
-                    {next && showNext ? <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>{next}</span> : null}
+                    {next && showNext ? (
+                      <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>
+                        {startDate ? <Badge color="gray">{startDate}</Badge> : next}
+                      </span>
+                    ) : null}
                   </span>
                 </td>
                 <td className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>
-                  {showNext ? next : <EmptyCell />}
+                  {startDate ? <Badge color="gray">{startDate}</Badge> : showNext ? next : <EmptyCell />}
                 </td>
                 <td className={styles.actionCell}>
                   {actionHref ? (
