@@ -130,8 +130,8 @@ export function HarborCourseTable({
 
 /**
  * The module a course row is on, from the course's outline (Nelson, 22 Dec 2026): the first module
- * not complete, as "Module 1 of 4" and its title; module 1 before the course starts; "Course
- * completed" at 100%. Open edX: the course outline (blocks API `completion` per section).
+ * not complete, as "Module 1 of 4" and its title; nothing before the course starts (Nelson,
+ * 22 Dec 2026); "Course completed" at 100%. Open edX: the course outline (blocks API `completion` per section).
  * A course without an outline in the prototype shows nothing.
  */
 function completionOf(slug: string, pct: number | null): { module: string; title?: string } | null {
@@ -139,9 +139,10 @@ function completionOf(slug: string, pct: number | null): { module: string; title
   if (!outline) return null;
   const modules = outline.modules.filter((m) => !m.implicit);
   if (modules.length === 0) return null;
-  if (pct !== null && pct >= 100) return { module: "Course completed" };
+  if (pct === null) return null;
+  if (pct >= 100) return { module: "Course completed" };
   const open = modules.findIndex((m) => !m.isCompleted);
-  const index = pct === null ? 0 : open === -1 ? modules.length - 1 : open;
+  const index = open === -1 ? modules.length - 1 : open;
   return { module: `Module ${index + 1} of ${modules.length}`, title: modules[index].title };
 }
 
