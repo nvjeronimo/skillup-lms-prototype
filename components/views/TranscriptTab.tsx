@@ -196,6 +196,12 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
               No transcript available for this video.
             </p>
           )}
+          {/* The licence ends the tab's content here too, not the pinned row (22 Dec 2026). */}
+          <p className={styles.licence}>
+            <a href="#" className={`sk-text-body-small-medium ${styles.licenceLink}`}>
+              CC BY-SA 4.0
+            </a>
+          </p>
         </div>
         <ContentFeedback
           className={styles.feedbackYoutube}
@@ -204,7 +210,6 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
           onLike={() => setFeedback(feedback === "like" ? null : "like")}
           onDislike={() => setFeedback(feedback === "dislike" ? null : "dislike")}
           onReport={() => showToast("Thanks, we'll take a look.")}
-          license="CC BY-SA 4.0"
         />
       </div>
     );
@@ -293,6 +298,14 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
               </div>
             );
           })}
+          {/* The content licence ends the list and scrolls with it, so it does not hold a pinned
+              row's height away from the lines (Nelson, 22 Dec 2026). Open edX has a licence per
+              video, so it shows in both scopes. */}
+          <p className={cn(styles.licence, CONTENT_PX[bp])}>
+            <a href="#" className={`sk-text-body-small-medium ${styles.licenceLink}`}>
+              CC BY-SA 4.0
+            </a>
+          </p>
         </div>
 
         {pill.mounted ? (
@@ -318,9 +331,10 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
         ) : null}
       </div>
 
-      {/* Feedback + license footer (ICP Phase 1). ContentFeedback carries its own DS
-          12/12 padding and right-aligned licence, so no wrapper padding here. With Mark as
-          Complete in the row, the licence follows the feedback and the button takes the right. */}
+      {/* Feedback footer (ICP Phase 1). ContentFeedback carries its own DS 12/12 padding, so no
+          wrapper padding here. The licence is no longer in it: it ends the transcript list and
+          scrolls away with it (Nelson, 22 Dec 2026). With no action, the row holds only invented
+          items, so in the Open edX scope it goes and the lines get its height. */}
       <ContentFeedback
         className={styles.feedback}
         action={endAction ?? undefined}
@@ -328,7 +342,6 @@ export function TranscriptTab({ topicId }: { topicId: string; courseSlug?: strin
         onLike={() => setFeedback(feedback === "like" ? null : "like")}
         onDislike={() => setFeedback(feedback === "dislike" ? null : "dislike")}
         onReport={() => showToast("Thanks, we'll take a look.")}
-        license="CC BY-SA 4.0"
       />
     </div>
   );

@@ -84,6 +84,9 @@
   padding-top: var(--sk-space-xs);
   padding-bottom: var(--sk-space-xs);
 }
+/* The licence after the last line: Spacing/xl (16) above, as between the content's blocks. */
+.licence { flex-shrink: 0; padding-top: var(--sk-space-xl); padding-bottom: var(--sk-space-xs); }
+.licenceLink { color: var(--color-text-primary); }
 .syncPill { position: absolute; left: 0; right: 0; bottom: 16px; z-index: 10; display: flex; justify-content: center; }
 .syncPillClosed { pointer-events: none; }
 
