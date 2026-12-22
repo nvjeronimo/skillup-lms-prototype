@@ -136,19 +136,14 @@
   .tab { height: 48px; }
 }
 .filterRow {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 16px;
-}
-@media (min-width: 768px) and (max-width: 1023.98px) {
-  .filterRow {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 8px;
 }
 @media (min-width: 1024px) {
   .filterRow {
+    display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -175,7 +170,7 @@
   align-items: center;
   gap: 8px;
 }
-@media (min-width: 768px) and (max-width: 1023.98px) {
+@media (max-width: 1023.98px) {
   .searchRow { display: contents; }
   .search { grid-column: 1 / -1; order: -1; }
 }
@@ -196,11 +191,7 @@
   .search { width: 320px; }
 }
 .toggle {
-  display: none;
   flex-shrink: 0;
-}
-@media (min-width: 768px) {
-  .toggle { display: block; }
 }
 .grid {
   align-items: flex-start;

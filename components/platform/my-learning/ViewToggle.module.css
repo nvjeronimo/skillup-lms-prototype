@@ -18,6 +18,12 @@
   transition-timing-function: var(--motion-easing-standard);
   transition-duration: var(--motion-duration-short3);
 }
+/* A phone's touch target, as the status filter beside it. */
+@media (max-width: 767.98px) {
+  .segment {
+    height: 44px;
+  }
+}
 .pressed {
   border-color: var(--color-border-subtle);
   background-color: var(--color-bg-page);

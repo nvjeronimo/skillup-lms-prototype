@@ -240,6 +240,34 @@
   -webkit-line-clamp: 2;
 }
 
+/* List on a phone (Nelson, 22 Dec 2026): a small square picture beside the title, the progress and
+   the Up next box under them at full width. */
+@media (max-width: 767.98px) {
+  .listCard {
+    min-height: 0;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px 12px;
+  }
+  .listCard > .listThumb {
+    margin: 0;
+    width: 72px;
+    height: 72px;
+    align-self: flex-start;
+    border-radius: var(--sk-radius-inner);
+  }
+  .listTypeLine {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .listBadges {
+    flex-wrap: wrap;
+  }
+  .statusStacked {
+    flex: 1 0 100%;
+  }
+}
+
 /* Grid. Display in :where(): the Course-Row's md:hidden class decides it. */
 :where(.gridCard) {
   display: flex;

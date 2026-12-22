@@ -289,6 +289,28 @@
   }
 }
 
+/* List on a phone (Nelson, 22 Dec 2026): the hero over the body, tighter than Grid: a 48 picture, a
+   title that takes only the lines it needs, no min height. */
+@media (max-width: 767.98px) {
+  .listFrame {
+    min-height: 0;
+    flex-direction: column;
+  }
+  .heroList {
+    width: 100%;
+  }
+  .heroList .thumb {
+    width: 48px;
+    height: 48px;
+  }
+  .heroList .titleRow {
+    align-items: center;
+  }
+  .titleList {
+    -webkit-line-clamp: 3;
+  }
+}
+
 /* Skins: the frame was .rounded-card.border (tokens/skin-harbor.css, skin-fluent.css,
    direction-studio.css, square-corners.css). */
 :global([data-skin="harbor"] [data-platform-page]) .frame,

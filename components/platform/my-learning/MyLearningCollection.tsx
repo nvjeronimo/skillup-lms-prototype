@@ -37,7 +37,7 @@ const ID_BASE = "my-learning";
 /* The status filter's track (DS Button group); its skeleton reuses it. */
 export const MY_LEARNING_FILTER_TRACK = styles.filterTrack;
 export const MY_LEARNING_GRID = styles.grid;
-/* List: one column, grid-gap apart; from a tablet up since 23 Oct 2026 (Nelson). */
+/* List: one column, grid-gap apart. */
 const LIST = styles.list;
 
 /* The row is the target of its card's title link: it shows it on hover, as the card did. */
@@ -53,13 +53,13 @@ const matches = (title: string, query: string) => title.toLowerCase().includes(q
  * Toolbar (Nelson, 13 Oct 2026): the Tabs alone on the first row, on a 1px border/subtle rule
  * across the width, 8 above. Second row: the status filter on the left, Search (320 on
  * desktop, 240 on tablet) and the Grid / List toggle on the right. Mobile: the tabs, the
- * search at full width, then the filter, 16 apart.
+ * search at full width, then the filter and the toggle on one row, 16 apart.
  * The tab and the view live in the URL (`?tab=programs`, `?view=list`; the drawn defaults,
  * Courses and Grid, leave it clean). Search filters the cards of the selected tab by title.
- * The Grid / List toggle shows from a tablet up (Nelson, 23 Oct 2026; it used to hide below
- * desktop). List on a tablet: course rows take the stacked list card (progress above the Up next
- * box), program cards their list layout. A phone stays Grid: a list card does not fit 343, and a
- * `?view=list` URL still shows the grid there.
+ * The view switch shows at every width (Nelson, 22 Dec 2026; hidden on a phone from 23 Oct 2026).
+ * List on a tablet: course rows take the stacked list card (progress above the Up next box),
+ * program cards their list layout. On a phone both stack under a small picture, and each row of
+ * the table does too, so nothing scrolls sideways.
  *
  * Status filter (decided by Nelson on 13 Oct 2026; it replaced the three sections of the same
  * day, which spread the cards and made the learner scroll): one list per tab, always ordered
@@ -171,6 +171,21 @@ export function MyLearningCollection({ courseRows }: { courseRows: MyLearningCou
   const notInPrototype = (name: string) => showToast(`${name} is not part of this prototype yet`);
 
   const listView = view === "list";
+  // The filter track says when segments wait past its right edge (a phone): its end fades.
+  const filterRef = React.useRef<HTMLDivElement>(null);
+  const [filterMore, setFilterMore] = React.useState(false);
+  const readFilterMore = React.useCallback(() => {
+    const el = filterRef.current;
+    if (el) setFilterMore(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+  }, []);
+  React.useEffect(() => {
+    const el = filterRef.current;
+    if (!el) return;
+    readFilterMore();
+    const ro = new ResizeObserver(readFilterMore);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [readFilterMore]);
   // Every card has the height of the tallest one, in the grid and in the list (course rows; a title can take two lines).
   // Not on a phone (below md, one column): there the cards keep their own height (25 Oct 2026).
   const gridRef = useEqualHeights<HTMLDivElement>(
@@ -208,9 +223,9 @@ export function MyLearningCollection({ courseRows }: { courseRows: MyLearningCou
         </div>
 
         {/* Row 2 (Nelson, 13 Oct 2026): the status filter on the left, the search and the Grid /
-          List toggle on the right, 24 apart. Mobile: the search at full width, then the filter. */}
+          List toggle on the right, 24 apart. Mobile: the search at full width, then the filter and the toggle. */}
         {/* One row from lg up. On a tablet the filter, the search and the view switch did not fit
-            one row and the switch ran off the right edge (Nelson, 3 Nov 2026): on a tablet
+            one row and the switch ran off the right edge (Nelson, 3 Nov 2026): below lg
             the search has its own row (400 cap) and the filter and the switch share the next one,
             level also when the stuck bar folds the search away (Nelson, 22 Dec 2026). */}
         <div
@@ -226,6 +241,9 @@ export function MyLearningCollection({ courseRows }: { courseRows: MyLearningCou
             <div
               role="group"
               aria-label={`Filter ${noun} by status`}
+              ref={filterRef}
+              onScroll={readFilterMore}
+              data-more={filterMore ? "" : undefined}
               className={MY_LEARNING_FILTER_TRACK}
             >
               {myLearningStatusFilters.map((item) => (
@@ -248,7 +266,7 @@ export function MyLearningCollection({ courseRows }: { courseRows: MyLearningCou
             </div>
           </div>
           {/* Stuck to the top, the bar keeps the tabs and the filter; the search steps out unless it holds a query. */}
-          <div data-search-slot="" data-keep={query ? "" : undefined} className={styles.searchSlot}>
+          <div className={styles.searchSlot}>
             <div data-hide-when-stuck="" data-keep={query ? "" : undefined} className={styles.searchHolder}>
               <SearchField
                 value={query}
@@ -304,7 +322,8 @@ export function MyLearningCollection({ courseRows }: { courseRows: MyLearningCou
                 </div>
               ) : null}
               {/* items-start: an opened row does not stretch the rows of its line. */}
-              <ul className={cn(MY_LEARNING_GRID, styles.gridTop, (listView || tableView) && styles.hideFromTablet)}>
+              {view === "grid" ? (
+              <ul className={cn(MY_LEARNING_GRID, styles.gridTop)}>
                 {courses.map((row, i) => (
                   <CourseRowCard
                     key={row.card.id}
@@ -317,6 +336,7 @@ export function MyLearningCollection({ courseRows }: { courseRows: MyLearningCou
                   />
                 ))}
               </ul>
+              ) : null}
               {listView ? (
                 <ul className={LIST}>
                   {courses.map((row, i) => (
@@ -343,7 +363,8 @@ export function MyLearningCollection({ courseRows }: { courseRows: MyLearningCou
                   <HarborProgramTable programs={programs} onAction={(p) => notInPrototype(p.cta)} />
                 </div>
               ) : null}
-              <ul className={cn(MY_LEARNING_GRID, styles.gridTop, (listView || tableView) && styles.hideFromTablet)}>
+              {view === "grid" ? (
+              <ul className={cn(MY_LEARNING_GRID, styles.gridTop)}>
                 {programs.map((program, i) => (
                   <li
                     key={program.id}
@@ -358,6 +379,7 @@ export function MyLearningCollection({ courseRows }: { courseRows: MyLearningCou
                   </li>
                 ))}
               </ul>
+              ) : null}
               {listView ? (
                 <ul className={LIST}>
                   {programs.map((program, i) => (

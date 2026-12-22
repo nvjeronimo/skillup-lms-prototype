@@ -27,20 +27,20 @@ export function HarborCourseTable({
 }) {
   return (
     <div className={styles.frame}>
-      <table className={styles.table}>
+      <table role="table" className={styles.table}>
         <caption className="sk-sr-only">Your courses</caption>
-        <thead>
-          <tr className={styles.headRow}>
-            <th scope="col" className={cn(styles.colHead, "sk-text-body-small-semibold")}>Course</th>
-            <th scope="col" className={cn(styles.colHead, "sk-text-body-small-semibold", styles.colProgress)}>Progress</th>
-            <th scope="col" className={cn(styles.colHead, styles.desktopOnly, styles.colCompletion, "sk-text-body-small-semibold")}>Completion</th>
-            <th scope="col" className={cn(styles.colHead, styles.desktopOnly, "sk-text-body-small-semibold")}>Up next</th>
-            <th scope="col" className={cn(styles.colHeadLast, "sk-text-body-small-semibold", styles.colAction)}>
+        <thead role="rowgroup">
+          <tr role="row" className={styles.headRow}>
+            <th role="columnheader" scope="col" className={cn(styles.colHead, "sk-text-body-small-semibold")}>Course</th>
+            <th role="columnheader" scope="col" className={cn(styles.colHead, "sk-text-body-small-semibold", styles.colProgress)}>Progress</th>
+            <th role="columnheader" scope="col" className={cn(styles.colHead, styles.desktopOnly, styles.colCompletion, "sk-text-body-small-semibold")}>Completion</th>
+            <th role="columnheader" scope="col" className={cn(styles.colHead, styles.desktopOnly, "sk-text-body-small-semibold")}>Up next</th>
+            <th role="columnheader" scope="col" className={cn(styles.colHeadLast, "sk-text-body-small-semibold", styles.colAction)}>
               <span className="sk-sr-only">Action</span>
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {courses.map((c) => {
             const pct = c.progressPct;
             // A completed course reads "Certificate issued …", as the Programs table (Nelson, 28 Oct 2026).
@@ -49,8 +49,8 @@ export function HarborCourseTable({
             // Not started: Up next and Completion read a dash (Nelson, 22 Dec 2026).
             const notStarted = pct === null;
             return (
-              <tr key={c.id} className={styles.row}>
-                <th scope="row" className={cn("sk-text-body-medium-regular", styles.cell)}>
+              <tr role="row" key={c.id} className={styles.row}>
+                <th role="rowheader" scope="row" className={cn("sk-text-body-medium-regular", styles.cell)}>
                   <span className={styles.item}>
                     {/* Square, 48 (Nelson, 26 Oct 2026): a table row is one line of type high. */}
                     <CourseThumb
@@ -74,7 +74,7 @@ export function HarborCourseTable({
                     </span>
                   </span>
                 </th>
-                <td className={styles.cell}>
+                <td role="cell" className={styles.cell}>
                   <span className={styles.progressStack}>
                     {pct === null ? (
                       <span className={cn("sk-text-body-medium-regular", styles.notStarted)}>Not started</span>
@@ -102,7 +102,7 @@ export function HarborCourseTable({
                     )}
                   </span>
                 </td>
-                <td className={cn(styles.cell, styles.desktopOnly)}>
+                <td role="cell" className={cn(styles.cell, styles.desktopOnly)}>
                   {notStarted ? (
                     <EmptyCell />
                   ) : completion && (
@@ -114,10 +114,10 @@ export function HarborCourseTable({
                     </span>
                   )}
                 </td>
-                <td className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>
+                <td role="cell" className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>
                   {notStarted ? <EmptyCell /> : next}
                 </td>
-                <td className={styles.actionCell}>
+                <td role="cell" className={styles.actionCell}>
                   {c.href ? (
                     <ButtonLink href={c.href} hierarchy="secondary" size="sm" aria-label={`${c.cta} ${c.title}`}>
                       {c.cta}
@@ -180,19 +180,19 @@ export function HarborProgramTable({
 }) {
   return (
     <div className={styles.frame}>
-      <table className={styles.table}>
+      <table role="table" className={styles.table}>
         <caption className="sk-sr-only">Your programs</caption>
-        <thead>
-          <tr className={styles.headRow}>
-            <th scope="col" className={cn(styles.colHead, "sk-text-body-small-semibold")}>Program</th>
-            <th scope="col" className={cn(styles.colHead, "sk-text-body-small-semibold", styles.colProgress, styles.colProgressWide)}>Progress</th>
-            <th scope="col" className={cn(styles.colHead, styles.desktopOnly, "sk-text-body-small-semibold")}>Up next</th>
-            <th scope="col" className={cn(styles.colHeadLast, "sk-text-body-small-semibold", styles.colActionWide)}>
+        <thead role="rowgroup">
+          <tr role="row" className={styles.headRow}>
+            <th role="columnheader" scope="col" className={cn(styles.colHead, "sk-text-body-small-semibold")}>Program</th>
+            <th role="columnheader" scope="col" className={cn(styles.colHead, "sk-text-body-small-semibold", styles.colProgress, styles.colProgressWide)}>Progress</th>
+            <th role="columnheader" scope="col" className={cn(styles.colHead, styles.desktopOnly, "sk-text-body-small-semibold")}>Up next</th>
+            <th role="columnheader" scope="col" className={cn(styles.colHeadLast, "sk-text-body-small-semibold", styles.colActionWide)}>
               <span className="sk-sr-only">Action</span>
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {programs.map((p) => {
             const next = p.upNext ?? p.status ?? (p.certificateDate ? `Certificate issued ${p.certificateDate}` : "");
             const actionHref = p.actionHref ?? (p.cta === "View certificate" ? p.href : undefined);
@@ -202,8 +202,8 @@ export function HarborProgramTable({
             const startDate = notStarted && p.status?.startsWith("Starts ") ? p.status : undefined;
             const showNext = !notStarted || Boolean(startDate);
             return (
-              <tr key={p.id} className={styles.row}>
-                <th scope="row" className={cn("sk-text-body-medium-regular", styles.cell)}>
+              <tr role="row" key={p.id} className={styles.row}>
+                <th role="rowheader" scope="row" className={cn("sk-text-body-medium-regular", styles.cell)}>
                   <span className={styles.item}>
                     <CourseThumb
                       shape="tile"
@@ -227,7 +227,7 @@ export function HarborProgramTable({
                     </span>
                   </span>
                 </th>
-                <td className={styles.cell}>
+                <td role="cell" className={styles.cell}>
                   <span className={styles.progressStack}>
                     {p.progressPct ? (
                       <span className={styles.progressRow}>
@@ -251,10 +251,10 @@ export function HarborProgramTable({
                     ) : null}
                   </span>
                 </td>
-                <td className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>
+                <td role="cell" className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>
                   {startDate ? <Badge color="gray">{startDate}</Badge> : showNext ? next : <EmptyCell />}
                 </td>
-                <td className={styles.actionCell}>
+                <td role="cell" className={styles.actionCell}>
                   {actionHref ? (
                     <ButtonLink href={actionHref} hierarchy="secondary" size="sm" aria-label={`${p.cta} ${p.title}`}>
                       {p.cta}

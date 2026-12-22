@@ -23,25 +23,20 @@
   }
 }
 
-/* Row 2: the filter, then the search and the view switch; one row from lg up. On a tablet the search
+/* Row 2: the filter, then the search and the view switch; one row from lg up. Below it the search
    has its own row and the filter and the view switch always share the next one, so they stay level
-   when the stuck bar folds the search away (Nelson, 22 Dec 2026). */
+   when the stuck bar folds the search away (Nelson, 22 Dec 2026; the phone too, same day). */
 .filterRow {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 16px;
-}
-@media (min-width: 768px) and (max-width: 1023.98px) {
-  .filterRow {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    /* The 16 under the search is the search's own margin (globals.css), so it folds with it. */
-    row-gap: 0;
-  }
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  /* The 16 under the search is the search's own margin (globals.css), so it folds with it. */
+  row-gap: 0;
 }
 @media (min-width: 1024px) {
   .filterRow {
+    display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -71,6 +66,10 @@
 }
 .filterTrack::-webkit-scrollbar {
   display: none;
+}
+/* More segments past the right edge (a phone, beside the view switch): the last visible one fades out. */
+.filterTrack[data-more] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
 }
 @media (min-width: 768px) {
   .filterTrack {
@@ -117,7 +116,7 @@
   align-items: center;
   gap: 8px;
 }
-@media (min-width: 768px) and (max-width: 1023.98px) {
+@media (max-width: 1023.98px) {
   .searchSlot {
     display: contents;
   }
@@ -145,25 +144,8 @@
     width: 320px;
   }
 }
-/* Doubled: it hides the toggle's own inline-flex below a tablet, wherever that stylesheet lands. */
-.viewToggle.viewToggle {
-  display: none;
+.viewToggle {
   flex-shrink: 0;
-}
-@media (min-width: 768px) {
-  .viewToggle.viewToggle {
-    display: inline-flex;
-  }
-}
-
-/* The table (from a tablet up). */
-.table {
-  display: none;
-}
-@media (min-width: 768px) {
-  .table {
-    display: block;
-  }
 }
 
 /* Grid: 3 columns on desktop, 2 on tablet, 1 on a phone, grid-gap apart. */
@@ -186,21 +168,11 @@
 .gridTop {
   align-items: flex-start;
 }
-@media (min-width: 768px) {
-  .hideFromTablet {
-    display: none;
-  }
-}
-/* List: one column, grid-gap apart, from a tablet up. */
+/* List: one column, grid-gap apart. */
 .list {
-  display: none;
+  display: flex;
   flex-direction: column;
   gap: var(--sk-layout-grid-gap);
-}
-@media (min-width: 768px) {
-  .list {
-    display: flex;
-  }
 }
 
 /* The row is the target of its card's title link: it shows it on hover, as the card did. */
