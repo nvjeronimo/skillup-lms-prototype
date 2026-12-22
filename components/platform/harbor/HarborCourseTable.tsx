@@ -45,6 +45,8 @@ export function HarborCourseTable({
             // A completed course reads "Certificate issued …", as the Programs table (Nelson, 28 Oct 2026).
             const next = "certificate" in c.upNext ? c.upNext.certificate.replace(/^Issued /, "Certificate issued ") : c.upNext.title;
             const completion = completionOf(c.id, pct);
+            // Not started: Up next and Completion read a dash (Nelson, 22 Dec 2026).
+            const notStarted = pct === null;
             return (
               <tr key={c.id} className={styles.row}>
                 <th scope="row" className={cn("sk-text-body-medium-regular", styles.cell)}>
@@ -94,11 +96,15 @@ export function HarborCourseTable({
                         {completion.title ? ` · ${completion.title}` : ""}
                       </span>
                     )}
-                    <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>{next}</span>
+                    {!notStarted && (
+                      <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>{next}</span>
+                    )}
                   </span>
                 </td>
                 <td className={cn(styles.cell, styles.desktopOnly)}>
-                  {completion && (
+                  {notStarted ? (
+                    <EmptyCell />
+                  ) : completion && (
                     <span className={styles.completion}>
                       <span className="sk-text-body-medium-semibold">{completion.module}</span>
                       {completion.title && (
@@ -107,7 +113,9 @@ export function HarborCourseTable({
                     </span>
                   )}
                 </td>
-                <td className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>{next}</td>
+                <td className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>
+                  {notStarted ? <EmptyCell /> : next}
+                </td>
                 <td className={styles.actionCell}>
                   {c.href ? (
                     <ButtonLink href={c.href} hierarchy="secondary" size="sm" aria-label={`${c.cta} ${c.title}`}>
@@ -125,6 +133,16 @@ export function HarborCourseTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** An empty cell: a dash for the eye, "None" for a screen reader. */
+function EmptyCell() {
+  return (
+    <span className={cn("sk-text-body-medium-regular", styles.cellMuted)}>
+      <span aria-hidden="true">—</span>
+      <span className="sk-sr-only">None</span>
+    </span>
   );
 }
 
@@ -177,6 +195,8 @@ export function HarborProgramTable({
           {programs.map((p) => {
             const next = p.upNext ?? p.status ?? (p.certificateDate ? `Certificate issued ${p.certificateDate}` : "");
             const actionHref = p.actionHref ?? (p.cta === "View certificate" ? p.href : undefined);
+            // Not started: Up next reads a dash, as the Courses table (Nelson, 22 Dec 2026).
+            const notStarted = !p.progressPct && !p.certificateDate;
             return (
               <tr key={p.id} className={styles.row}>
                 <th scope="row" className={cn("sk-text-body-medium-regular", styles.cell)}>
@@ -220,10 +240,12 @@ export function HarborProgramTable({
                     )}
                     <span className={cn("sk-text-body-small-regular", styles.note)}>{p.courses}</span>
                     {/* Up next under the bar on a tablet (Nelson, 3 Nov 2026), as the Courses table. */}
-                    {next ? <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>{next}</span> : null}
+                    {next && !notStarted ? <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>{next}</span> : null}
                   </span>
                 </td>
-                <td className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>{next}</td>
+                <td className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>
+                  {notStarted ? <EmptyCell /> : next}
+                </td>
                 <td className={styles.actionCell}>
                   {actionHref ? (
                     <ButtonLink href={actionHref} hierarchy="secondary" size="sm" aria-label={`${p.cta} ${p.title}`}>
