@@ -57,7 +57,7 @@ import styles from "./OraView.module.css";
  * published (openedx completion `scorable_block_completion`): after the staff grade (Staff only,
  * Peer + Staff, Self → Staff), the peer grade (Peer only, Self → Peer) or the self-assessment
  * (Self only). There is no Mark as Complete button anywhere in the journey. In Peer + Staff the
- * staff grade can come before any peer review; the peer step then counts as done ("0 completed").
+ * staff grade can come before any peer review; the peer step then counts as done ("0 of N completed").
  */
 export function OraView({ topicId }: { topicId: string }) {
   // Demo controls → ORA content: a new key resets the answer boxes when the prompts change.
@@ -99,8 +99,8 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
   // Self only: the learner's own score is the grade, released at once.
   const score = grader === "self" ? state?.selfScore : state?.score;
   const graded = typeof score === "number";
-  // A staff grade closes every learner step (Open edX: the peer step then reads "0 completed" and
-  // counts as done).
+  // A staff grade closes every learner step (Open edX: the peer step then reads "0 of N completed"
+  // and counts as done).
   const staffGraded = graded && Boolean(state?.staffOverride);
   const quotaMet = reviewsGiven >= required || staffGraded;
 
@@ -417,7 +417,7 @@ function OraAccordion({
             id: "peer" as const,
             label: "Assess peers",
             status: quotaMet
-              ? oraReviewsCompleted(reviewsGiven)
+              ? oraReviewsCompleted(reviewsGiven, ora.requiredReviews)
               : !open
                 ? (cancelledStatus ?? closedStatus ?? unavailable)
                 : step === "peer"
