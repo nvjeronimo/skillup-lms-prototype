@@ -195,8 +195,11 @@ export function HarborProgramTable({
           {programs.map((p) => {
             const next = p.upNext ?? p.status ?? (p.certificateDate ? `Certificate issued ${p.certificateDate}` : "");
             const actionHref = p.actionHref ?? (p.cta === "View certificate" ? p.href : undefined);
-            // Not started: Up next reads a dash, as the Courses table (Nelson, 22 Dec 2026).
+            // Not started: Up next reads the start date ("Starts Wed 4 Nov"), or a dash when there is
+            // none (Nelson, 22 Dec 2026).
             const notStarted = !p.progressPct && !p.certificateDate;
+            const startDate = notStarted && p.status?.startsWith("Starts ") ? p.status : undefined;
+            const showNext = !notStarted || Boolean(startDate);
             return (
               <tr key={p.id} className={styles.row}>
                 <th scope="row" className={cn("sk-text-body-medium-regular", styles.cell)}>
@@ -240,11 +243,11 @@ export function HarborProgramTable({
                     )}
                     <span className={cn("sk-text-body-small-regular", styles.note)}>{p.courses}</span>
                     {/* Up next under the bar on a tablet (Nelson, 3 Nov 2026), as the Courses table. */}
-                    {next && !notStarted ? <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>{next}</span> : null}
+                    {next && showNext ? <span className={cn("sk-text-body-small-regular", styles.note, styles.tabletOnly)}>{next}</span> : null}
                   </span>
                 </td>
                 <td className={cn("sk-text-body-medium-regular", styles.cell, styles.desktopOnly, styles.cellMuted)}>
-                  {notStarted ? <EmptyCell /> : next}
+                  {showNext ? next : <EmptyCell />}
                 </td>
                 <td className={styles.actionCell}>
                   {actionHref ? (
