@@ -29,6 +29,8 @@ import { cn } from "@/lib/utils";
 import {
   ORA_BADGES,
   OraBadge,
+  oraAccVisualState,
+  oraGradeVisualState,
   oraReviewsCompleted,
   oraReviewsProgress,
   oraStepDone,
@@ -522,6 +524,7 @@ function OraAccordion({
             <li
               key={r.id}
               data-state={stateOf(r)}
+              data-ora-state={oraAccVisualState(r.status, r.id === step ? "active" : "idle")}
               data-open={isOpen || undefined}
               className={cn(styles.accItem, oraStepDone(r.status) && styles.accItemDone)}
             >
@@ -549,6 +552,11 @@ function OraAccordion({
 
         <li
           data-state={graded ? "done" : "idle"}
+          data-ora-state={oraGradeVisualState({
+            graded,
+            cancelled: availability === "cancelled",
+            waiting: open && step === "grade",
+          })}
           data-grade
           className={cn(styles.accItem, graded && styles.accItemDone)}
         >

@@ -53,6 +53,49 @@ export function oraStepDone(badge: OraBadgeSpec): boolean {
   return badge.done === true;
 }
 
+/**
+ * Fine-grained accordion row state for CSS. `data-state` stays the coarser
+ * done / active / locked / idle used by the other explorations; Option 3
+ * ("Elevated focus") draws from `data-ora-state` so waiting, closed and
+ * cancelled are distinct from idle and locked.
+ */
+export type OraAccVisualState =
+  | "done"
+  | "active"
+  | "waiting"
+  | "locked"
+  | "closed"
+  | "cancelled"
+  | "idle";
+
+export function oraAccVisualState(
+  badge: OraBadgeSpec | undefined,
+  fallback: OraAccVisualState = "idle",
+): OraAccVisualState {
+  if (!badge) return fallback;
+  if (oraStepDone(badge)) return "done";
+  if (badge.label === ORA_BADGES.cancelled.label) return "cancelled";
+  if (badge.label === ORA_BADGES.closed.label) return "closed";
+  if (badge.label === ORA_BADGES.waiting.label) return "waiting";
+  if (badge.label === ORA_BADGES.notAvailable.label) return "locked";
+  if (badge.label === ORA_BADGES.inProgress.label) return "active";
+  // Peer step while reviews are still owed: "N of M completed".
+  if (badge.color === "brand" && badge.variant === "modern") return "active";
+  return fallback;
+}
+
+/** Your grade row: not started, waiting, graded, or cancelled (zero). */
+export function oraGradeVisualState(opts: {
+  graded: boolean;
+  cancelled: boolean;
+  waiting: boolean;
+}): OraAccVisualState {
+  if (opts.graded) return "done";
+  if (opts.cancelled) return "cancelled";
+  if (opts.waiting) return "waiting";
+  return "idle";
+}
+
 /** Every badge an ORA screen can show, for stories and tests. */
 export function oraBadgeCatalog(): { id: string; badge: OraBadgeSpec }[] {
   return [

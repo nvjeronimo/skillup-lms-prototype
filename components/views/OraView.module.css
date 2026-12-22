@@ -401,7 +401,8 @@ button.accHead:hover { background-color: var(--color-bg-hover); }
 
 /* ---- Test explorations of the accordion (21 Dec 2026, Test environment only) ----
    Same rows, states and Open edX markup; only the drawing changes. data-acc-style on .acc,
-   data-state (done / active / locked / idle) and data-open on each row. DS tokens only. */
+   data-state (done / active / locked / idle), data-ora-state (done / active / waiting /
+   locked / closed / cancelled / idle) and data-open on each row. DS tokens only. */
 .accEyebrow { flex-basis: 100%; color: var(--color-text-subtle); letter-spacing: 0.04em; }
 .accSubline { flex-basis: 100%; }
 .accNode, .accIndex, .accDot, .accGlyph { flex: none; }
@@ -439,16 +440,101 @@ button.accHead:hover { background-color: var(--color-bg-hover); }
 [data-acc-style="spine"] .accItem[data-open] { background-color: var(--color-bg-faint); }
 [data-acc-style="spine"] .accBody { border-top: 0; }
 
-/* 3 · Elevated focus: closed steps sit flat on a subtle fill; the open step lifts. */
+/* 3 · Elevated focus: collapsed rows stay calm and mostly neutral so the
+   status badges keep their contrast. State reads from the step circle and a
+   whisper hairline; the open step lifts. Distinct from the rail, spine,
+   Swiss, progress and receding explorations. Tokens only. */
 [data-acc-style="elevated"] .accList { gap: 8px; }
-[data-acc-style="elevated"] .accItem { border: 1px solid transparent; border-radius: var(--sk-radius-card); background-color: var(--color-bg-subtle); }
-[data-acc-style="elevated"] .accItem[data-open] { background-color: var(--color-bg-page); border-color: var(--color-border-primary); box-shadow: var(--sk-shadow-elevation-3); }
+[data-acc-style="elevated"] .accItem {
+  border: 1px solid transparent;
+  border-radius: var(--sk-radius-card);
+  background-color: var(--color-bg-subtle);
+}
 [data-acc-style="elevated"] .accNode {
   display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
   background: var(--color-bg-muted); color: var(--color-text-muted);
 }
-[data-acc-style="elevated"] [data-state="done"] .accNode { background: var(--color-bg-success-soft); color: var(--color-text-success); }
-[data-acc-style="elevated"] [data-open] .accNode { background: var(--color-bg-primary); color: var(--color-text-on-primary); }
+
+/* Not started / not available: recessed subtle fill, muted title and circle. */
+[data-acc-style="elevated"] .accItem[data-ora-state="locked"],
+[data-acc-style="elevated"] .accItem[data-ora-state="idle"] {
+  background-color: var(--color-bg-subtle);
+}
+[data-acc-style="elevated"] .accItem[data-ora-state="locked"] .accNode,
+[data-acc-style="elevated"] .accItem[data-ora-state="idle"] .accNode {
+  background: var(--color-bg-muted);
+  color: var(--color-text-subtle);
+}
+[data-acc-style="elevated"] .accItem[data-ora-state="locked"] .default,
+[data-acc-style="elevated"] .accItem[data-ora-state="idle"] .default,
+[data-acc-style="elevated"] .accItem[data-ora-state="idle"] .accHead {
+  color: var(--color-text-muted);
+}
+
+/* In progress: crisp page surface so the next step is the quiet focus. */
+[data-acc-style="elevated"] .accItem[data-ora-state="active"] {
+  border-color: var(--color-border-primary-soft);
+  background-color: var(--color-bg-page);
+}
+[data-acc-style="elevated"] .accItem[data-ora-state="active"] .accNode {
+  background: var(--color-bg-primary-soft);
+  color: var(--color-text-primary);
+}
+
+/* Completed: settled page surface, success-tinted circle. */
+[data-acc-style="elevated"] .accItem[data-ora-state="done"] {
+  border-color: var(--color-border-subtle);
+  background-color: var(--color-bg-page);
+}
+[data-acc-style="elevated"] .accItem[data-ora-state="done"] .accNode {
+  background: var(--color-bg-success-soft);
+  color: var(--color-text-success);
+}
+
+/* Waiting: neutral surface, warning-tinted circle, whisper hairline. */
+[data-acc-style="elevated"] .accItem[data-ora-state="waiting"] {
+  border-color: var(--color-border-warning-soft);
+  background-color: var(--color-bg-page);
+}
+[data-acc-style="elevated"] .accItem[data-ora-state="waiting"] .accNode {
+  background: var(--color-bg-warning-soft);
+  color: var(--color-text-warning);
+}
+
+/* Closed / cancelled: neutral surface, danger-tinted circle, whisper hairline. */
+[data-acc-style="elevated"] .accItem[data-ora-state="closed"] {
+  border-color: var(--color-border-accent-red-soft);
+  background-color: var(--color-bg-page);
+}
+[data-acc-style="elevated"] .accItem[data-ora-state="cancelled"] {
+  border-color: var(--color-border-error-soft);
+  background-color: var(--color-bg-page);
+}
+[data-acc-style="elevated"] .accItem[data-ora-state="closed"] .accNode,
+[data-acc-style="elevated"] .accItem[data-ora-state="cancelled"] .accNode {
+  background: var(--color-bg-error-soft);
+  color: var(--color-text-error);
+}
+[data-acc-style="elevated"] .accItem[data-ora-state="closed"] .default,
+[data-acc-style="elevated"] .accItem[data-ora-state="cancelled"] .default,
+[data-acc-style="elevated"] .accItem[data-ora-state="cancelled"] .accHead {
+  color: var(--color-text-muted);
+}
+
+/* Open: signature elevated card, neutral hairline. */
+[data-acc-style="elevated"] .accItem[data-open] {
+  background-color: var(--color-bg-page);
+  border-color: var(--color-border-subtle);
+  box-shadow: var(--sk-shadow-elevation-3);
+}
+[data-acc-style="elevated"] .accItem[data-open][data-ora-state="locked"] .default,
+[data-acc-style="elevated"] .accItem[data-open][data-ora-state="idle"] .default,
+[data-acc-style="elevated"] .accItem[data-open][data-ora-state="idle"] .accHead,
+[data-acc-style="elevated"] .accItem[data-open][data-ora-state="closed"] .default,
+[data-acc-style="elevated"] .accItem[data-open][data-ora-state="cancelled"] .default,
+[data-acc-style="elevated"] .accItem[data-open][data-ora-state="cancelled"] .accHead {
+  color: var(--color-text-default);
+}
 [data-acc-style="elevated"] .accBody { border-top: 0; }
 
 /* 4 · Hairline Swiss: no boxes, 1px rules, a 01/02/03 index, +/− instead of the chevron. */
