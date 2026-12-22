@@ -29,8 +29,13 @@
 .colProgress {
   width: 200px;
 }
-.colEffort {
-  width: 140px;
+.colCompletion {
+  width: 240px;
+}
+.completion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .desktopOnly {
   display: none;
