@@ -6,6 +6,8 @@ import {
   ORA_BADGES,
   OraBadge,
   oraBadgeCatalog,
+  oraAccVisualState,
+  oraGradeVisualState,
   oraReviewsCompleted,
   oraReviewsProgress,
   oraStepDone,
@@ -87,6 +89,27 @@ describe("ORA badge descriptors", () => {
     expect(oraStepDone(oraReviewsProgress(0, 2))).toBe(false);
     expect(oraStepDone(ORA_BADGES.complete)).toBe(true);
     expect(oraTemplateBadge("Peer-graded project").done).toBeUndefined();
+  });
+});
+
+describe("ORA accordion visual state", () => {
+  it("maps every step badge to a distinct data-ora-state", () => {
+    expect(oraAccVisualState(ORA_BADGES.complete)).toBe("done");
+    expect(oraAccVisualState(oraReviewsCompleted(0))).toBe("done");
+    expect(oraAccVisualState(ORA_BADGES.inProgress)).toBe("active");
+    expect(oraAccVisualState(oraReviewsProgress(1, 3))).toBe("active");
+    expect(oraAccVisualState(ORA_BADGES.waiting)).toBe("waiting");
+    expect(oraAccVisualState(ORA_BADGES.notAvailable)).toBe("locked");
+    expect(oraAccVisualState(ORA_BADGES.closed)).toBe("closed");
+    expect(oraAccVisualState(ORA_BADGES.cancelled)).toBe("cancelled");
+    expect(oraAccVisualState(undefined, "idle")).toBe("idle");
+  });
+
+  it("maps the grade row to done, waiting, cancelled or idle", () => {
+    expect(oraGradeVisualState({ graded: true, cancelled: false, waiting: false })).toBe("done");
+    expect(oraGradeVisualState({ graded: false, cancelled: false, waiting: true })).toBe("waiting");
+    expect(oraGradeVisualState({ graded: false, cancelled: true, waiting: false })).toBe("cancelled");
+    expect(oraGradeVisualState({ graded: false, cancelled: false, waiting: false })).toBe("idle");
   });
 });
 
