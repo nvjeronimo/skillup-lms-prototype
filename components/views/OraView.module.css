@@ -355,7 +355,8 @@
 .accItemDone { border-top-color: var(--color-border-success, var(--color-text-success)); }
 
 /* 0 · Current (Ready for Dev), 22 Dec 2026: one container with hairline dividers
-   (from Option 2 · Left accent spine) and a 3px left bar by data-ora-state.
+   (from Option 2 · Left accent spine). The 3px left bar by data-ora-state sits
+   on the step header tab only, including when the step is expanded.
    Options 1–6 keep the gapped cards above so the Test environment comparison holds. */
 [data-acc-style="baseline"] .accList {
   gap: 0;
@@ -365,30 +366,44 @@
 }
 [data-acc-style="baseline"] .accItem {
   border: 0;
+  border-bottom: 0;
   border-radius: 0;
   background-color: var(--color-bg-page);
-  box-shadow: inset 3px 0 0 var(--color-border-subtle);
 }
-[data-acc-style="baseline"] .accItem + .accItem { border-top: 1px solid var(--color-border-subtle); }
-[data-acc-style="baseline"] .accItemDone,
-[data-acc-style="baseline"] .accItem[data-ora-state="done"] {
-  box-shadow: inset 3px 0 0 var(--color-border-success);
-}
-[data-acc-style="baseline"] .accItem[data-ora-state="active"] {
-  box-shadow: inset 3px 0 0 var(--color-border-primary);
-}
-[data-acc-style="baseline"] .accItem[data-ora-state="waiting"] {
-  box-shadow: inset 3px 0 0 var(--color-border-warning);
-}
-[data-acc-style="baseline"] .accItem[data-ora-state="closed"] {
-  box-shadow: inset 3px 0 0 var(--color-border-accent-red);
-}
-[data-acc-style="baseline"] .accItem[data-ora-state="cancelled"] {
-  box-shadow: inset 3px 0 0 var(--color-border-error);
+/* One hairline between rows: the container owns the outer border, rows never
+   add a second bottom edge, and a closed body cannot leak its header rule. */
+[data-acc-style="baseline"] .accItem + .accItem {
+  border-top: 1px solid var(--color-border-subtle);
+  border-bottom: 0;
 }
 [data-acc-style="baseline"] .accItem[data-ora-state="locked"],
 [data-acc-style="baseline"] .accItem[data-ora-state="idle"] {
   background-color: var(--color-bg-subtle);
+}
+/* Spine on the header tab only: collapsed and expanded rows keep a clean body edge. */
+[data-acc-style="baseline"] .accHead {
+  border: 0;
+  border-bottom: 0;
+  box-shadow: inset 3px 0 0 var(--color-border-subtle);
+}
+[data-acc-style="baseline"] .accItemDone .accHead,
+[data-acc-style="baseline"] .accItem[data-ora-state="done"] .accHead {
+  box-shadow: inset 3px 0 0 var(--color-border-success);
+}
+[data-acc-style="baseline"] .accItem[data-ora-state="active"] .accHead {
+  box-shadow: inset 3px 0 0 var(--color-border-primary);
+}
+[data-acc-style="baseline"] .accItem[data-ora-state="waiting"] .accHead {
+  box-shadow: inset 3px 0 0 var(--color-border-warning);
+}
+[data-acc-style="baseline"] .accItem[data-ora-state="closed"] .accHead {
+  box-shadow: inset 3px 0 0 var(--color-border-accent-red);
+}
+[data-acc-style="baseline"] .accItem[data-ora-state="cancelled"] .accHead {
+  box-shadow: inset 3px 0 0 var(--color-border-error);
+}
+[data-acc-style="baseline"] .accItem[data-ora-state="locked"] .accHead,
+[data-acc-style="baseline"] .accItem[data-ora-state="idle"] .accHead {
   box-shadow: inset 3px 0 0 var(--color-border-subtle);
 }
 [data-acc-style="baseline"] .accItem[data-ora-state="locked"] .default,
@@ -411,7 +426,16 @@
 [data-acc-style="baseline"] .accItem[data-open][data-ora-state="idle"] .accNum {
   color: var(--color-text-default);
 }
-[data-acc-style="baseline"] .accBody { border-top: 1px solid var(--color-border-subtle); }
+[data-acc-style="baseline"] .accBody {
+  border-top: 1px solid var(--color-border-subtle);
+  padding: var(--sk-space-3xl);
+}
+[data-acc-style="baseline"] [data-collapse="closed"] .accBody { border-top: 0; }
+[data-acc-style="baseline"] .accBody .bare,
+[data-acc-style="baseline"] .accBody .card,
+[data-acc-style="baseline"] .accBody .summary {
+  gap: var(--sk-space-2xl);
+}
 .accHead {
   display: flex; width: 100%; align-items: center; gap: 12px;
   min-height: 56px; padding: 12px 16px; text-align: left;
