@@ -258,7 +258,7 @@
       "css": [
         "--color-border-accent-red"
       ],
-      "files": 1,
+      "files": 2,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/accent-red-soft": {
@@ -314,7 +314,7 @@
       "css": [
         "--color-border-error"
       ],
-      "files": 7,
+      "files": 8,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/error-soft": {
