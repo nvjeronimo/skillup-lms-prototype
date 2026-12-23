@@ -1,6 +1,7 @@
 import * as React from "react";
 import { FlaskConical, RotateCcw } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
+import { TestButton } from "@/components/atoms/TestButton";
 import { InlineAlert } from "@/components/atoms/InlineAlert";
 import { ScormContainer, type ScormState } from "@/components/molecules/ScormContainer";
 import { useLmsStore } from "@/lib/store";
@@ -152,9 +153,9 @@ export function ScormPackageActivity({
     >
       <div className={styles.testPanelHeader}>
         <span className={`sk-text-body-medium-semibold ${styles.testPanelTitle}`}>Test panel · what the package reported</span>
-        <Button variant="secondary" size="sm" leftIcon={RotateCcw} onClick={reset}>
+        <TestButton leftIcon={RotateCcw} onClick={reset}>
           Reset this package
-        </Button>
+        </TestButton>
       </div>
       <p className={`sk-text-body-small-regular ${styles.testPanelNote}`}>
         <FlaskConical aria-hidden className={styles.testPanelNoteIcon} />

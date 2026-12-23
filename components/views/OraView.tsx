@@ -2,6 +2,7 @@ import * as React from "react";
 import { Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { Button } from "@/components/atoms/Button";
+import { TestButton } from "@/components/atoms/TestButton";
 import { Collapse } from "@/components/atoms/Collapse";
 import { InlineAlert } from "@/components/atoms/InlineAlert";
 import { OptionRadio } from "@/components/views/LessonBlocks";
@@ -1128,9 +1129,7 @@ function ResponseStep({
 
       {textResponse !== "none" ? (
         <div className={styles.demo}>
-          <Button
-            variant="secondary"
-            size="sm"
+          <TestButton
             disabled={confirming}
             onClick={() => {
               setAnswers(prompts.map((_, i) => `Sample answer to prompt ${i + 1}.`));
@@ -1138,7 +1137,7 @@ function ResponseStep({
             }}
           >
             Fill sample answers
-          </Button>
+          </TestButton>
         </div>
       ) : null}
     </section>
@@ -1348,13 +1347,13 @@ function PeerStep({
         />
 
         <div className={styles.demo}>
-          <Button variant="secondary" size="sm" onClick={() => setHasPeer(true)}>
+          <TestButton onClick={() => setHasPeer(true)}>
             Simulate a submission to review
-          </Button>
+          </TestButton>
           {onSimulateStaffGrade ? (
-            <Button variant="secondary" size="sm" onClick={onSimulateStaffGrade}>
+            <TestButton onClick={onSimulateStaffGrade}>
               Simulate staff grade
-            </Button>
+            </TestButton>
           ) : null}
         </div>
       </section>
@@ -1440,17 +1439,17 @@ function WaitingStep({
       <div className={styles.demo}>
         {peer ? (
           <>
-            <Button variant="secondary" size="sm" onClick={() => onSimulate(false)}>
+            <TestButton onClick={() => onSimulate(false)}>
               Simulate peer grade
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => onSimulate(true)}>
+            </TestButton>
+            <TestButton onClick={() => onSimulate(true)}>
               Simulate staff override
-            </Button>
+            </TestButton>
           </>
         ) : (
-          <Button variant="secondary" size="sm" onClick={() => onSimulate(true)}>
+          <TestButton onClick={() => onSimulate(true)}>
             Simulate staff grade
-          </Button>
+          </TestButton>
         )}
       </div>
     </section>
@@ -1719,13 +1718,11 @@ export function ReadingOpenResponseBlock({
               description="Responses submitted. You'll get a notification when your grade is released."
             />
             <div>
-              <Button
-                variant="secondary"
-                size="sm"
+              <TestButton
                 onClick={() => oraReceiveGrade(topicId, 17, true)}
               >
                 Simulate staff grade
-              </Button>
+              </TestButton>
             </div>
           </>
         )
