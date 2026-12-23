@@ -88,10 +88,6 @@
   flex-shrink: 0;
   color: var(--color-icon-faint);
 }
-.upNext {
-  flex-shrink: 0;
-  color: var(--color-text-primary);
-}
 .lockedHint {
   display: flex;
   align-items: flex-start;

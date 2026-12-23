@@ -29,8 +29,6 @@ export interface TopicRowProps {
   lockedHint?: string;
   onClick?: () => void;
   onToggleBookmark?: () => void;
-  /** The next topic to open after the current one: a quiet "Up next" tag. */
-  upNext?: boolean;
   /** Collapsed sidebar shows only the status dot + active indicator. */
   collapsed?: boolean;
   className?: string;
@@ -87,7 +85,6 @@ export function TopicRow({
   showBookmark = false,
   bookmarked = false,
   optional = false,
-  upNext = false,
   lockedHint,
   onClick,
   onToggleBookmark,
@@ -124,7 +121,7 @@ export function TopicRow({
         aria-describedby={locked && lockedHint ? hintId : undefined}
         aria-current={active ? "page" : undefined}
         // Icon-only rail row: the name carries what the ring and badge show.
-        aria-label={`${title}, ${type}, ${STATUS_TEXT[status]}${bookmarked ? ", bookmarked" : ""}${upNext ? ", up next" : ""}`}
+        aria-label={`${title}, ${type}, ${STATUS_TEXT[status]}${bookmarked ? ", bookmarked" : ""}`}
         className={cn(
           // DS collapsed Topic Row: 72×42, 12/8 padding, status dot centred.
           styles.railRow,
@@ -187,9 +184,6 @@ export function TopicRow({
             ) : null}
             {optional ? (
               <span className={`sk-text-body-small-medium ${styles.optional}`}>Optional</span>
-            ) : null}
-            {upNext ? (
-              <span className={`sk-text-label-small-semibold ${styles.upNext}`}>Up next</span>
             ) : null}
             <span className="sk-sr-only">, {STATUS_TEXT[status]}</span>
           </span>
