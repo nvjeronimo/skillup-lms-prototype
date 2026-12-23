@@ -471,7 +471,7 @@ button.accHead:hover { background-color: var(--color-bg-hover); }
 }
 .summaryRow { display: flex; flex-direction: column; gap: 2px; }
 .prompt { display: flex; flex-direction: column; gap: 8px; }
-.promptText { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--color-border-default); padding-left: 12px; }
+.promptText { display: flex; flex-direction: column; gap: 4px; border-left: 2px solid var(--color-border-default); padding-left: 12px; }
 /* Prompts keep their line breaks (SkillUp writes numbered lists in the prompt). */
 .promptText p { white-space: pre-line; }
 .answer { resize: vertical; min-height: 96px; width: 100%; }
