@@ -22,7 +22,6 @@ export interface GradePanelProps {
   max: number;
   /** "85% · graded by the course team" */
   source: string;
-  /** Empty when there is no breakdown (Self only). */
   criteria: GradeCriterion[];
   breakdownLabel: string;
   peerPending: boolean;

@@ -174,8 +174,8 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
         ora={ora}
         grader={grader}
         fileName={state?.fileName}
-        onSubmit={(points) => {
-          oraSelfAssess(topicId, points);
+        onSubmit={(points, picks) => {
+          oraSelfAssess(topicId, points, picks);
           showToast(`Self-assessment submitted. ${nextAfter("self")}`);
         }}
       />
@@ -205,6 +205,7 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
         replacedPeer={Boolean(state?.staffOverride) && grader === "peer"}
         peerPending={hasPeer && hasStaff}
         selfScore={grader !== "self" ? state?.selfScore : undefined}
+        selfPicks={state?.selfPicks}
       />
     ) : (
       <WaitingStep
@@ -1156,7 +1157,7 @@ function RubricForm({
   commentRequired: boolean;
   commentPlaceholder: string;
   submitLabel: string;
-  onSubmit: (points: number) => void;
+  onSubmit: (points: number, picks: Record<string, number>) => void;
 }) {
   const [scores, setScores] = React.useState<Record<string, number>>({});
   const [comment, setComment] = React.useState("");
@@ -1231,7 +1232,12 @@ function RubricForm({
           variant="primary"
           size="md"
           disabled={!ready}
-          onClick={() => onSubmit(ora.criteria.reduce((sum, c) => sum + (scores[c.id] ?? 0), 0))}
+          onClick={() =>
+            onSubmit(
+              ora.criteria.reduce((sum, c) => sum + (scores[c.id] ?? 0), 0),
+              scores,
+            )
+          }
         >
           {submitLabel}
         </Button>
@@ -1270,7 +1276,7 @@ function SelfStep({
   ora: OraContent;
   grader: OraAssessment;
   fileName?: string;
-  onSubmit: (points: number) => void;
+  onSubmit: (points: number, picks: Record<string, number>) => void;
 }) {
   return (
     <section className={styles.card}>
@@ -1463,6 +1469,12 @@ const GRADED_BY: Record<OraAssessment, string> = {
   self: "self-assessed",
 };
 
+const BREAKDOWN_LABEL: Record<OraAssessment, string> = {
+  peer: "Breakdown · median score per criterion",
+  self: "Breakdown · your score per criterion",
+  staff: "Breakdown · score per criterion",
+};
+
 function GradeStep({
   ora,
   score,
@@ -1470,6 +1482,7 @@ function GradeStep({
   replacedPeer,
   peerPending = false,
   selfScore,
+  selfPicks,
 }: {
   ora: OraContent;
   score: number;
@@ -1481,13 +1494,18 @@ function GradeStep({
   replacedPeer: boolean;
   /** The learner's self-assessment, shown for reference when it does not count. */
   selfScore?: number;
+  /** The points the learner chose per criterion: they are the breakdown in Self only. */
+  selfPicks?: Record<string, number>;
 }) {
   const max = oraMaxPoints(ora);
   const pct = Math.round((score / max) * 100);
   const gradeStyle = useLmsStore((st) => st.oraGradeStyle);
   // Per-criterion breakdown (demo values): a peer grade is the median of the peers' scores.
   // Each row is a real rubric option, so the rows always add up to the total.
-  const picks = demoBreakdown(ora, score);
+  // Self only: the rows are the options the learner chose, as Open edX shows them.
+  const chosen = ora.criteria.map((c) => selfPicks?.[c.id] ?? 0);
+  const chosenAddUp = chosen.reduce((sum, points) => sum + points, 0) === score;
+  const picks = grader === "self" && chosenAddUp ? chosen : demoBreakdown(ora, score);
   const breakdown = ora.criteria.map((c, i) => ({
     label: c.label,
     got: picks[i],
@@ -1499,15 +1517,12 @@ function GradeStep({
     score,
     max,
     source: `${pct}% · ${GRADED_BY[grader]}`,
-    // Self only: the learner scored it a moment ago, so there is no breakdown and no feedback.
-    criteria: grader === "self" ? [] : breakdown,
-    breakdownLabel:
-      grader === "peer"
-        ? "Breakdown · median score per criterion"
-        : "Breakdown · score per criterion",
+    criteria: breakdown,
+    breakdownLabel: BREAKDOWN_LABEL[grader],
     peerPending,
     replacedPeer,
     selfScore,
+    // Self only: nobody else has read it, so there is no feedback.
     feedback:
       grader === "self"
         ? undefined
@@ -1542,12 +1557,9 @@ function GradeStep({
         />
       ) : null}
 
-      {grader !== "self" ? (
         <div className={styles.breakdown}>
           <span className={`sk-text-body-small-medium ${styles.eyebrow}`}>
-            {grader === "peer"
-              ? "Breakdown · median score per criterion"
-              : "Breakdown · score per criterion"}
+            {BREAKDOWN_LABEL[grader]}
           </span>
           <ul className={styles.breakdownList}>
             {breakdown.map((b) => (
@@ -1580,7 +1592,6 @@ function GradeStep({
             ))}
           </ul>
         </div>
-      ) : null}
 
       {typeof selfScore === "number" ? (
         <div className={styles.selfRow}>

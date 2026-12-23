@@ -118,6 +118,8 @@ interface LmsState {
       reviewsReceived: number;
       /** The learner's own rubric scores, summed (Self step). Counts only in Self only. */
       selfScore?: number;
+      /** The points behind `selfScore`, by criterion id. */
+      selfPicks?: Record<string, number>;
       /** Populated once the grade is released. */
       score?: number;
       staffOverride?: boolean;
@@ -249,7 +251,7 @@ interface LmsState {
   oraResetByStaff: (topicId: string) => void;
   /** Record one completed peer review; releases the grade once the quota is met. */
   oraGivePeerReview: (topicId: string) => void;
-  oraSelfAssess: (topicId: string, score: number) => void;
+  oraSelfAssess: (topicId: string, score: number, picks?: Record<string, number>) => void;
   /** Demo affordance: simulate a peer reviewing the learner's submission. */
   oraReceivePeerReview: (topicId: string, score: number, staffOverride?: boolean) => void;
   openNoteEditor: (params: { lineId?: string; noteId?: string }) => void;
@@ -494,14 +496,14 @@ export const useLmsStore = create<LmsState>()(
             },
           },
         })),
-      oraSelfAssess: (topicId, score) =>
+      oraSelfAssess: (topicId, score, picks) =>
         set((s) => {
           const cur = s.oraState[topicId] ?? {
             submitted: false,
             reviewsGiven: 0,
             reviewsReceived: 0,
           };
-          return { oraState: { ...s.oraState, [topicId]: { ...cur, selfScore: score } } };
+          return { oraState: { ...s.oraState, [topicId]: { ...cur, selfScore: score, selfPicks: picks } } };
         }),
       oraGivePeerReview: (topicId) =>
         set((s) => {

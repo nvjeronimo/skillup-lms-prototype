@@ -4,6 +4,7 @@
 
 ### Changed
 
+- ORA, Self only: the grade panel shows the score per criterion, with the options the learner chose, as Open edX and the approved screens do (23 Dec 2026).
 - Buttons that only test the prototype ("Simulate staff grade", "Fill sample answers", "Simulate load failure", "Reset this package") now have a dashed border, so they do not read as part of the design (23 Dec 2026).
 - The ORA "Your grade" panel is now a ledger (23 Dec 2026): one table with the score per criterion first and the total last, feedback as plain text below. Two other directions stay in Test environment › ORA · test settings › Grade panel: "Below full marks first" and the current DS panel.
 - My Learning lists Six Sigma for Process Improvement, the sample course of the player (5 levels, every topic type, the ORA in Module 3), as a single course at 19%: its title opens its course page and Resume opens the player. Every synthetic persona has it not started.
