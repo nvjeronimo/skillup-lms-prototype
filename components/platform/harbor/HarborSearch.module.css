@@ -8,11 +8,18 @@
   min-width: 0px;
   max-width: 100%;
   flex-shrink: 1;
-  transition-property: width;
+  transition-property: width, min-width;
   transition-duration: var(--motion-duration-short4);
   transition-timing-function: var(--motion-easing-standard);
 }
+/* Over the tabs (five of them, below 1536): out of the slot's width, to the left. */
+.rootOver {
+  max-width: none;
+  flex-shrink: 0;
+  z-index: 1;
+}
 .field {
+  cursor: text;
   display: flex;
   height: 48px;
   width: 100%;
@@ -40,6 +47,7 @@
   outline-offset: 2px;
 }
 .ask {
+  cursor: pointer;
   display: inline-flex;
   height: 36px;
   flex-shrink: 0;
