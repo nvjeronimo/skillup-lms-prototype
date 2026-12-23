@@ -306,7 +306,7 @@ export function PlatformTopbar({ current }: { current: PlatformSection | null })
                   outgrows the bar at 1280 and pushes the actions off screen (27 Oct 2026): it sits
                   in a box that contributes no width (contain: inline-size) and shrinks into it. */}
               <div className={styles.searchSlot}>
-                <HarborSearch width={340} />
+                <HarborSearch width={340} overTabs />
               </div>
             </div>
           )}

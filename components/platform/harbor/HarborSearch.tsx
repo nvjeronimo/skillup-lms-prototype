@@ -149,6 +149,7 @@ export function HarborSearch({
   scope = { kind: "platform" },
   layout = "bar",
   width = 420,
+  overTabs = false,
   onDone,
 }: {
   className?: string;
@@ -160,6 +161,8 @@ export function HarborSearch({
    * (COLLAPSED); it grows to this width while the learner is in it (Nelson, 26 Oct 2026).
    */
   width?: number;
+  /** The tabs bar: while the learner is in the field, the pill may cover the tabs to its left. */
+  overTabs?: boolean;
   /** Called once an option is chosen or the assistant opens (the sheet closes itself). */
   onDone?: () => void;
 }) {
@@ -185,6 +188,7 @@ export function HarborSearch({
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
   }, []);
+  const [typing, setTyping] = React.useState(false);
   const expanded = sheet || wide || focused || open || q.trim() !== "";
   // Open edX scope: search only (course titles, or the course's topics); the Go to palette, Help,
   // Ask about this course and the Assistant button are ours, and Enter never asks the assistant.
@@ -193,6 +197,9 @@ export function HarborSearch({
     () => (scope.kind === "course" ? courseGroupsFor(q, scope, edx) : groupsFor(q, edx)),
     [q, scope, edx],
   );
+  // The five-tab bar leaves the field no room at 1280: while the learner is in it, the pill takes its
+  // full width over the tabs, its right edge fixed. The Open edX bar has four tabs and has the room.
+  const over = overTabs && !sheet && !edx && (typing || open);
   const hasPalette = !edx || groups.length > 0 || q.trim() !== "";
   const presence = useExitTransition(open && hasPalette, MOTION_MS.short3);
   const options = groups.flatMap((g) => g.options);
@@ -262,10 +269,11 @@ export function HarborSearch({
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
-      style={sheet ? undefined : { width: expanded ? width : COLLAPSED }}
+      style={sheet ? undefined : { width: expanded ? width : COLLAPSED, minWidth: over ? width : undefined }}
       className={cn(
         styles.root,
         sheet ? styles.rootSheet : styles.rootBar,
+        over && styles.rootOver,
         className,
       )}
     >
@@ -277,6 +285,13 @@ export function HarborSearch({
           const picked = open && active >= 0 ? options[active] : undefined;
           if (picked) choose(picked);
           else searchCourses();
+        }}
+        // The whole pill is the field: where it is too narrow to show the input, a press on it still
+        // starts the search (the Assistant button keeps its own press).
+        onMouseDown={(e) => {
+          if ((e.target as HTMLElement).closest("button, input")) return;
+          e.preventDefault();
+          inputRef.current?.focus();
         }}
         className={styles.field}
       >
@@ -305,7 +320,11 @@ export function HarborSearch({
             setOpen(true);
             setActive(-1);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setTyping(true);
+            setOpen(true);
+          }}
+          onBlur={() => setTyping(false)}
           onClick={() => setOpen(true)}
           onKeyDown={onKeyDown}
           placeholder={scope.kind === "course" && expanded ? "Search this course" : "Search"}
