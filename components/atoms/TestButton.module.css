@@ -1,0 +1,8 @@
+/* The Secondary Button's inside stroke, dashed. An inset ring cannot be dashed, so the ring goes
+   and a real border takes its colour; the padding gives back the 1px, so the size stays the same.
+   The focus ring keeps its own, more specific rule. */
+.testButton:is(button) {
+  --btn-ring-shadow: 0 0 transparent;
+  padding-inline: 11px;
+  border: 1px dashed var(--btn-stroke);
+}

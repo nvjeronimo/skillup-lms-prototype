@@ -2,6 +2,7 @@ import * as React from "react";
 import { Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { Icon } from "@/lib/icons";
 import { Button } from "@/components/atoms/Button";
+import { TestButton } from "@/components/atoms/TestButton";
 import { Collapse } from "@/components/atoms/Collapse";
 import { InlineAlert } from "@/components/atoms/InlineAlert";
 import { OptionRadio } from "@/components/views/LessonBlocks";
@@ -37,6 +38,7 @@ import {
   oraTemplateBadge,
   type OraBadgeSpec,
 } from "./oraBadges";
+import { GradeBelowFullMarks, GradeLedger, type GradePanelProps } from "./OraGradePanels";
 import styles from "./OraView.module.css";
 
 /**
@@ -1127,9 +1129,7 @@ function ResponseStep({
 
       {textResponse !== "none" ? (
         <div className={styles.demo}>
-          <Button
-            variant="secondary"
-            size="sm"
+          <TestButton
             disabled={confirming}
             onClick={() => {
               setAnswers(prompts.map((_, i) => `Sample answer to prompt ${i + 1}.`));
@@ -1137,7 +1137,7 @@ function ResponseStep({
             }}
           >
             Fill sample answers
-          </Button>
+          </TestButton>
         </div>
       ) : null}
     </section>
@@ -1347,13 +1347,13 @@ function PeerStep({
         />
 
         <div className={styles.demo}>
-          <Button variant="secondary" size="sm" onClick={() => setHasPeer(true)}>
+          <TestButton onClick={() => setHasPeer(true)}>
             Simulate a submission to review
-          </Button>
+          </TestButton>
           {onSimulateStaffGrade ? (
-            <Button variant="secondary" size="sm" onClick={onSimulateStaffGrade}>
+            <TestButton onClick={onSimulateStaffGrade}>
               Simulate staff grade
-            </Button>
+            </TestButton>
           ) : null}
         </div>
       </section>
@@ -1439,17 +1439,17 @@ function WaitingStep({
       <div className={styles.demo}>
         {peer ? (
           <>
-            <Button variant="secondary" size="sm" onClick={() => onSimulate(false)}>
+            <TestButton onClick={() => onSimulate(false)}>
               Simulate peer grade
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => onSimulate(true)}>
+            </TestButton>
+            <TestButton onClick={() => onSimulate(true)}>
               Simulate staff override
-            </Button>
+            </TestButton>
           </>
         ) : (
-          <Button variant="secondary" size="sm" onClick={() => onSimulate(true)}>
+          <TestButton onClick={() => onSimulate(true)}>
             Simulate staff grade
-          </Button>
+          </TestButton>
         )}
       </div>
     </section>
@@ -1484,6 +1484,7 @@ function GradeStep({
 }) {
   const max = oraMaxPoints(ora);
   const pct = Math.round((score / max) * 100);
+  const gradeStyle = useLmsStore((st) => st.oraGradeStyle);
   // Per-criterion breakdown (demo values): a peer grade is the median of the peers' scores.
   // Each row is a real rubric option, so the rows always add up to the total.
   const picks = demoBreakdown(ora, score);
@@ -1493,6 +1494,32 @@ function GradeStep({
     max: c.maxPoints,
     feedbackOnly: c.options.length === 0,
   }));
+
+  const panel: GradePanelProps = {
+    score,
+    max,
+    source: `${pct}% · ${GRADED_BY[grader]}`,
+    // Self only: the learner scored it a moment ago, so there is no breakdown and no feedback.
+    criteria: grader === "self" ? [] : breakdown,
+    breakdownLabel:
+      grader === "peer"
+        ? "Breakdown · median score per criterion"
+        : "Breakdown · score per criterion",
+    peerPending,
+    replacedPeer,
+    selfScore,
+    feedback:
+      grader === "self"
+        ? undefined
+        : {
+            from: grader === "peer" ? "Feedback from your peers" : "Feedback from the course team",
+            text: replacedPeer
+              ? "“Your response plan was stronger than the peer score reflected. Ownership was clearly assigned. Score adjusted.”"
+              : "“Clear chart and well-structured limits. The response plan could name an owner for each trigger.”",
+          },
+  };
+  if (gradeStyle === "ledger") return <GradeLedger {...panel} />;
+  if (gradeStyle === "below") return <GradeBelowFullMarks {...panel} />;
 
   return (
     <section className={styles.card}>
@@ -1691,13 +1718,11 @@ export function ReadingOpenResponseBlock({
               description="Responses submitted. You'll get a notification when your grade is released."
             />
             <div>
-              <Button
-                variant="secondary"
-                size="sm"
+              <TestButton
                 onClick={() => oraReceiveGrade(topicId, 17, true)}
               >
                 Simulate staff grade
-              </Button>
+              </TestButton>
             </div>
           </>
         )

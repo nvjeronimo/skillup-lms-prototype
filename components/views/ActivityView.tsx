@@ -4,6 +4,7 @@ import { Icon } from "@/lib/icons";
 import { EmptyState } from "@/components/atoms/EmptyState";
 import { InlineAlert } from "@/components/atoms/InlineAlert";
 import { Button } from "@/components/atoms/Button";
+import { TestButton } from "@/components/atoms/TestButton";
 import { ProgressRail, type RailItemState } from "@/components/molecules/ProgressRail";
 import { ScormContainer, type ScormState } from "@/components/molecules/ScormContainer";
 import { ScormPackageActivity } from "@/components/views/ScormPackageActivity";
@@ -333,14 +334,12 @@ function ScormActivity({
       <DemoOnly>
         <div className={styles.demo}>
           {state !== "error" ? (
-            <Button variant="secondary" size="sm" onClick={() => setState("error")}>
+            <TestButton onClick={() => setState("error")}>
               Simulate load failure
-            </Button>
+            </TestButton>
           ) : null}
           {state === "window" ? (
-            <Button
-              variant="secondary"
-              size="sm"
+            <TestButton
               onClick={() => {
                 // Five of six right: the package reports completed, 83 points.
                 save(REPORTED_SAMPLE);
@@ -349,7 +348,7 @@ function ScormActivity({
               }}
             >
               Simulate: finish in the window
-            </Button>
+            </TestButton>
           ) : null}
         </div>
       </DemoOnly>

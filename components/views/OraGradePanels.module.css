@@ -1,0 +1,108 @@
+/* "Your grade" directions 1 and 5 (Figma ICP 9911:1216093). */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.default {
+  color: var(--color-text-default);
+}
+.muted {
+  color: var(--color-text-muted);
+}
+.subtle {
+  color: var(--color-text-subtle);
+}
+.success {
+  color: var(--color-text-success);
+}
+.overline {
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.score {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 1 · Ledger */
+.ledger {
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--sk-radius-card);
+}
+.ledgerHead {
+  padding: 12px 16px;
+}
+.ledgerRow {
+  border-top: 1px solid var(--color-border-subtle);
+  padding: 12px 16px;
+}
+.total {
+  border-top: 1px solid var(--color-border-strong);
+  background-color: var(--color-bg-subtle);
+  padding: 16px;
+}
+/* Self only has no criteria above the total, so the frame is its only line. */
+.total:first-child {
+  border-top: 0;
+}
+
+/* 5 · Below full marks first */
+.scoreCard {
+  border-radius: var(--sk-radius-card);
+  background-color: var(--color-bg-subtle);
+  padding: 16px;
+}
+.below {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--sk-radius-card);
+  padding: 16px;
+}
+.belowList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.feedbackRuled {
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: 12px;
+}
+.full {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fullLabel {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.check {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-icon-success);
+}
