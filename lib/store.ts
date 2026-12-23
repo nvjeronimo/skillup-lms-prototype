@@ -64,6 +64,12 @@ export type OraAccStyle =
   | "swiss"
   | "progress"
   | "receding";
+/**
+ * How "Your grade" is drawn (Nelson, 23 Dec 2026). "ledger" is the main one: criteria first, total
+ * last. "below" puts the criteria under full marks first; "current" is the DS ORA-Grade-Panel.
+ * Figma: ICP › Exploration · ORA grade panel (9911:1216093), options 1, 5 and 0.
+ */
+export type OraGradeStyle = "ledger" | "below" | "current";
 /** Demo controls: the ORA's copy, the prototype's demo text or a real SkillUp Final Project. */
 export type OraContentSource = "demo" | "skillup";
 /** Open edX's availability states of an ORA, for the demo (top message of the ORA). */
@@ -207,6 +213,7 @@ interface LmsState {
   oraFlow: OraFlow;
   oraLayout: OraLayout;
   oraAccStyle: OraAccStyle;
+  oraGradeStyle: OraGradeStyle;
   oraContent: OraContentSource;
   oraAvailability: OraAvailability;
 
@@ -279,6 +286,7 @@ interface LmsState {
   setOraFlow: (v: OraFlow) => void;
   setOraLayout: (v: OraLayout) => void;
   setOraAccStyle: (v: OraAccStyle) => void;
+  setOraGradeStyle: (v: OraGradeStyle) => void;
   setOraContent: (v: OraContentSource) => void;
   setOraAvailability: (v: OraAvailability) => void;
   /** The learner left for the partner's platform to take a hosted course. */
@@ -406,6 +414,7 @@ export const useLmsStore = create<LmsState>()(
       oraFlow: "staff",
       oraLayout: "accordion",
       oraAccStyle: "baseline",
+      oraGradeStyle: "ledger",
       oraContent: "demo",
       oraAvailability: "open",
       hostedCoursesStarted: {},
@@ -741,6 +750,10 @@ export const useLmsStore = create<LmsState>()(
         track("preview_toggle", { feature: "ora_acc_style", value: oraAccStyle });
         set({ oraAccStyle });
       },
+      setOraGradeStyle: (oraGradeStyle) => {
+        track("preview_toggle", { feature: "ora_grade_style", value: oraGradeStyle });
+        set({ oraGradeStyle });
+      },
       setOraLayout: (oraLayout) => {
         track("preview_toggle", { feature: "ora_layout", value: oraLayout });
         set({ oraLayout });
@@ -883,6 +896,7 @@ export const useLmsStore = create<LmsState>()(
         oraFlow: s.oraFlow,
         oraLayout: s.oraLayout,
         oraAccStyle: s.oraAccStyle,
+        oraGradeStyle: s.oraGradeStyle,
         oraContent: s.oraContent,
       }),
     },

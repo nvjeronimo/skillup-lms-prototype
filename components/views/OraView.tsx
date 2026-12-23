@@ -37,6 +37,7 @@ import {
   oraTemplateBadge,
   type OraBadgeSpec,
 } from "./oraBadges";
+import { GradeBelowFullMarks, GradeLedger, type GradePanelProps } from "./OraGradePanels";
 import styles from "./OraView.module.css";
 
 /**
@@ -1484,6 +1485,7 @@ function GradeStep({
 }) {
   const max = oraMaxPoints(ora);
   const pct = Math.round((score / max) * 100);
+  const gradeStyle = useLmsStore((st) => st.oraGradeStyle);
   // Per-criterion breakdown (demo values): a peer grade is the median of the peers' scores.
   // Each row is a real rubric option, so the rows always add up to the total.
   const picks = demoBreakdown(ora, score);
@@ -1493,6 +1495,32 @@ function GradeStep({
     max: c.maxPoints,
     feedbackOnly: c.options.length === 0,
   }));
+
+  const panel: GradePanelProps = {
+    score,
+    max,
+    source: `${pct}% · ${GRADED_BY[grader]}`,
+    // Self only: the learner scored it a moment ago, so there is no breakdown and no feedback.
+    criteria: grader === "self" ? [] : breakdown,
+    breakdownLabel:
+      grader === "peer"
+        ? "Breakdown · median score per criterion"
+        : "Breakdown · score per criterion",
+    peerPending,
+    replacedPeer,
+    selfScore,
+    feedback:
+      grader === "self"
+        ? undefined
+        : {
+            from: grader === "peer" ? "Feedback from your peers" : "Feedback from the course team",
+            text: replacedPeer
+              ? "“Your response plan was stronger than the peer score reflected. Ownership was clearly assigned. Score adjusted.”"
+              : "“Clear chart and well-structured limits. The response plan could name an owner for each trigger.”",
+          },
+  };
+  if (gradeStyle === "ledger") return <GradeLedger {...panel} />;
+  if (gradeStyle === "below") return <GradeBelowFullMarks {...panel} />;
 
   return (
     <section className={styles.card}>

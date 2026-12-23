@@ -24,6 +24,7 @@ import {
   type OraFlow,
   type OraLayout,
   type OraAccStyle,
+  type OraGradeStyle,
   type OraContentSource,
 } from "@/lib/store";
 import {
@@ -100,6 +101,13 @@ const ORA_ACC_STYLES: { value: OraAccStyle; label: string }[] = [
   { value: "swiss", label: "4 · Hairline Swiss · CSS" },
   { value: "progress", label: "5 · Progress strip · extra dev" },
   { value: "receding", label: "6 · Receding done · extra dev" },
+];
+
+/** Numbered as in the Figma exploration (ICP 9911:1216093). */
+const ORA_GRADE_STYLES: { value: OraGradeStyle; label: string }[] = [
+  { value: "ledger", label: "1 · Ledger (main) · markup + CSS" },
+  { value: "below", label: "5 · Below full marks first · extra dev" },
+  { value: "current", label: "0 · Current" },
 ];
 
 const ORA_CONTENT: { value: OraContentSource; label: string }[] = [
@@ -270,6 +278,8 @@ export function DemoControlsMenu({
   const oraResetByStaff = useLmsStore((s) => s.oraResetByStaff);
   const oraAccStyle = useLmsStore((s) => s.oraAccStyle);
   const setOraAccStyle = useLmsStore((s) => s.setOraAccStyle);
+  const oraGradeStyle = useLmsStore((s) => s.oraGradeStyle);
+  const setOraGradeStyle = useLmsStore((s) => s.setOraGradeStyle);
   const oraAvailability = useLmsStore((s) => s.oraAvailability);
   const setOraAvailability = useLmsStore((s) => s.setOraAvailability);
   const completionFlow = useLmsStore((s) => s.completionFlow);
@@ -320,6 +330,12 @@ export function DemoControlsMenu({
                         onChange={(v) => setOraAccStyle(v as OraAccStyle)}
                       />
                     ) : null}
+                    <OraChoice
+                      label="Grade panel (exploration)"
+                      value={oraGradeStyle}
+                      options={ORA_GRADE_STYLES}
+                      onChange={(v) => setOraGradeStyle(v as OraGradeStyle)}
+                    />
                     <OraChoice
                       label="Content"
                       value={oraContent}
