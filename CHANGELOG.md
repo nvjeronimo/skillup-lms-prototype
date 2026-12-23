@@ -4,6 +4,7 @@
 
 ### Changed
 
+- The ORA grade panel frame uses the softer border (`border/subtle`), as in the design system (23 Dec 2026).
 - ORA, Self only: the grade panel shows the score per criterion, with the options the learner chose, as Open edX and the approved screens do (23 Dec 2026).
 - Buttons that only test the prototype ("Simulate staff grade", "Fill sample answers", "Simulate load failure", "Reset this package") now have a dashed border, so they do not read as part of the design (23 Dec 2026).
 - The ORA "Your grade" panel is now a ledger (23 Dec 2026): one table with the score per criterion first and the total last, feedback as plain text below. Two other directions stay in Test environment › ORA · test settings › Grade panel: "Below full marks first" and the current DS panel.
