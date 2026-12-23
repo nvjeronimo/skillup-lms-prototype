@@ -62,7 +62,8 @@ export interface SidebarProps {
  * 2. Where am I, what's next: the open topic keeps the current look (brand row, empty ring: the
  *    In Progress ring was refused by the stakeholders, 24 Oct 2026),
  *    "Module N of M" is the module that holds the open topic (not modules done + 1, which read
- *    "Module 5 of 4" at 100%), "Course completed" at 100%, and a quiet "Up next" on the next topic.
+ *    "Module 5 of 4" at 100%), "Course completed" at 100%. (The "Up next" tag on the next topic was
+ *    removed: extra information, Nelson, 23 Dec 2026.)
  * 3. Locks: every locked row names the topic straight before it ("Unlocks after …"), read under
  *    the row instead of a 3 s tooltip; a module locked as a whole says so once, under its header.
  * 4. Structure: each module is a section with its toggle in a heading, topics are an ordered list,
@@ -105,10 +106,6 @@ export function Sidebar({
     const tops = moduleTopics(m);
     return tops.length > 0 && tops.every(isDone);
   };
-
-  // The next topic to open: the first after the open one that is neither done nor locked.
-  const currentIndex = ordered.findIndex((t) => t.id === currentTopicId);
-  const upNextId = ordered.slice(currentIndex + 1).find((t) => !t.locked && !isDone(t))?.id;
 
   // What opens a locked row: the topic straight before it. A locked module carries no note of its
   // own under its header: each of its rows already says what it waits for (Nelson, 30 Oct 2026).
@@ -309,7 +306,6 @@ export function Sidebar({
           status={statusOf(topic)}
           animateStatus={isFreshCompletion(lastCompleted, topic.id, Date.now())}
           active={topic.id === currentTopicId}
-          upNext={topic.id === upNextId}
           bookmarked={bookmarks.has(topic.id)}
           lockedHint={rowHints.get(topic.id)}
           onClick={() => onSelectTopic?.(topic.id)}
@@ -429,7 +425,6 @@ export function Sidebar({
         status={statusOf(topic)}
         animateStatus={isFreshCompletion(lastCompleted, topic.id, Date.now())}
         active={topic.id === currentTopicId}
-        upNext={topic.id === upNextId}
         showBookmark={bookmarks.has(topic.id)}
         bookmarked={bookmarks.has(topic.id)}
         lockedHint={rowHints.get(topic.id)}
