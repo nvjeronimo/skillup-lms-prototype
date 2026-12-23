@@ -173,7 +173,10 @@
   min-width: 0;
 }
 .listInfoWide {
-  min-width: 298px;
+  /* 298 left the Up next strip ~265 at 1280, too narrow for UP NEXT + type + Resume.
+     Intermediate + Flexible Learning need 271, so 271 still holds the badges on one line
+     and leaves the strip enough room from the 1160 container edge. */
+  min-width: 271px;
 }
 .listText {
   display: flex;
@@ -214,8 +217,11 @@
   width: 100%;
 }
 .listStripWide {
-  min-width: 250px;
+  min-width: 268px;
   flex: 1 1 0%;
+  /* Wide list: keep Up next and the action on one row. At 1280 the strip was ~265, so
+     wrap dropped Resume under the title on the wider progress lines. */
+  flex-wrap: nowrap;
 }
 .listNext {
   display: flex;
@@ -224,6 +230,13 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
+}
+.listStripWide .listNext {
+  /* Title wraps inside the strip; the action stays beside it. */
+  min-width: 0;
+}
+.listStripWide .listOverlineRow {
+  flex-wrap: nowrap;
 }
 .listOverlineRow {
   display: flex;

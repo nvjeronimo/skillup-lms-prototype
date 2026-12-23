@@ -9,6 +9,8 @@
   border-width: 1px;
   border-color: var(--color-border-subtle);
   background-color: var(--color-bg-page);
+  /* Footer layout follows the card, not the screen: a 3-col desktop card is as narrow as a phone. */
+  container-type: inline-size;
 }
 .linked {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
@@ -254,12 +256,14 @@
   gap: 2px;
 }
 .nextLabelRow {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 .nextLabel {
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .nextLabelOnGreen {
   color: var(--color-text-default);
@@ -286,6 +290,20 @@
     inset-inline: 0px;
     top: -4px;
     bottom: -4px;
+  }
+}
+/* Narrow cards (phone, and the 3-col desktop grid): "View certificate" beside the date
+   squeezed "Certificate issued" onto two lines and cut the date. Stack the action under
+   the label so the date stays whole. 360 is the card width where the completed footer
+   still fits label + button on one row. */
+@container (max-width: 359.98px) {
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .action {
+    width: 100%;
   }
 }
 
