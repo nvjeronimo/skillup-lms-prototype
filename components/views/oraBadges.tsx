@@ -29,6 +29,10 @@ export const ORA_BADGES = {
   inProgress: { label: "In progress", color: "brand", variant: "soft" },
   notAvailable: { label: "Not available", color: "gray", variant: "soft" },
   waiting: { label: "Waiting", color: "yellow", variant: "soft" },
+  notStarted: { label: "Not started", color: "gray", variant: "soft" },
+  notCompleted: { label: "Not completed", color: "gray", variant: "soft" },
+  waitingStaff: { label: "Waiting for staff grade", color: "yellow", variant: "soft" },
+  waitingAssessments: { label: "Waiting for assessments", color: "yellow", variant: "soft" },
   closed: { label: "Closed", color: "red", variant: "soft" },
   cancelled: { label: "Cancelled", color: "error", variant: "soft" },
 } as const satisfies Record<string, OraBadgeSpec>;
@@ -101,6 +105,35 @@ export function oraGradeVisualState(opts: {
   return "idle";
 }
 
+/**
+ * Heading of the Your grade row, in Open edX's order (grade_mixin.render_grade): cancelled, graded,
+ * waiting (every learner step done), not started (nothing submitted), else not completed.
+ * A deadline does not change it. Without a grade the state is a badge, as on the step rows. With a
+ * grade there is no badge: ORA has no pass mark, so a coloured one would read as passed or failed.
+ */
+export function oraGradeHeading(opts: {
+  submitted: boolean;
+  /** The learner has no step left to do. */
+  stepsDone: boolean;
+  cancelled: boolean;
+  /** The published score, or null while there is none. */
+  score: number | null;
+  max: number;
+  /** What is missing once the learner has finished. */
+  waitingFor?: "assessments" | "staff grade";
+}): { label: string; badge?: OraBadgeSpec } {
+  if (opts.cancelled) return { label: `Your grade: 0 out of ${opts.max}` };
+  if (opts.score !== null) return { label: `Your grade: ${opts.score} out of ${opts.max}` };
+  const label = "Your grade";
+  if (!opts.submitted) return { label, badge: ORA_BADGES.notStarted };
+  if (!opts.stepsDone) return { label, badge: ORA_BADGES.notCompleted };
+  return {
+    label,
+    badge:
+      opts.waitingFor === "staff grade" ? ORA_BADGES.waitingStaff : ORA_BADGES.waitingAssessments,
+  };
+}
+
 /** Every badge an ORA screen can show, for stories and tests. */
 export function oraBadgeCatalog(): { id: string; badge: OraBadgeSpec }[] {
   return [
@@ -113,6 +146,10 @@ export function oraBadgeCatalog(): { id: string; badge: OraBadgeSpec }[] {
     { id: "In progress", badge: ORA_BADGES.inProgress },
     { id: "Not available", badge: ORA_BADGES.notAvailable },
     { id: "Waiting", badge: ORA_BADGES.waiting },
+    { id: "Not started", badge: ORA_BADGES.notStarted },
+    { id: "Not completed", badge: ORA_BADGES.notCompleted },
+    { id: "Waiting for staff grade", badge: ORA_BADGES.waitingStaff },
+    { id: "Waiting for assessments", badge: ORA_BADGES.waitingAssessments },
     { id: "Closed", badge: ORA_BADGES.closed },
     { id: "Cancelled", badge: ORA_BADGES.cancelled },
     { id: "Peer-graded project", badge: oraTemplateBadge("Peer-graded project") },

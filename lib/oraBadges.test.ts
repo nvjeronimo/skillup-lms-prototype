@@ -7,6 +7,7 @@ import {
   OraBadge,
   oraBadgeCatalog,
   oraAccVisualState,
+  oraGradeHeading,
   oraGradeVisualState,
   oraReviewsCompleted,
   oraReviewsProgress,
@@ -114,7 +115,9 @@ describe("ORA accordion visual state", () => {
   it("maps the grade row to done, waiting, cancelled or idle", () => {
     expect(oraGradeVisualState({ graded: true, cancelled: false, waiting: false })).toBe("done");
     expect(oraGradeVisualState({ graded: false, cancelled: false, waiting: true })).toBe("waiting");
-    expect(oraGradeVisualState({ graded: false, cancelled: true, waiting: false })).toBe("cancelled");
+    expect(oraGradeVisualState({ graded: false, cancelled: true, waiting: false })).toBe(
+      "cancelled",
+    );
     expect(oraGradeVisualState({ graded: false, cancelled: false, waiting: false })).toBe("idle");
   });
 });
@@ -146,5 +149,46 @@ describe("ORA badge rendering", () => {
     expect(html).not.toContain("<svg");
     expect(html).not.toContain("softGreen");
     expect(html).not.toContain("stroked");
+  });
+});
+
+describe("Your grade heading", () => {
+  const base = { submitted: false, stepsDone: false, cancelled: false, score: null, max: 20 };
+  const read = (opts: Partial<Parameters<typeof oraGradeHeading>[0]>) => {
+    const { label, badge } = oraGradeHeading({ ...base, ...opts });
+    return [label, badge?.label, badge?.color];
+  };
+
+  it("follows Open edX from the first visit to the grade", () => {
+    expect(read({})).toEqual(["Your grade", "Not started", "gray"]);
+    expect(read({ submitted: true })).toEqual(["Your grade", "Not completed", "gray"]);
+    expect(read({ submitted: true, stepsDone: true })).toEqual([
+      "Your grade",
+      "Waiting for assessments",
+      "yellow",
+    ]);
+  });
+
+  it("names the staff grade when that is what the learner waits for", () => {
+    expect(read({ submitted: true, stepsDone: true, waitingFor: "staff grade" })).toEqual([
+      "Your grade",
+      "Waiting for staff grade",
+      "yellow",
+    ]);
+  });
+
+  it("shows no badge with a grade, whatever the score", () => {
+    for (const score of [0, 6, 20])
+      expect(read({ submitted: true, stepsDone: true, score })).toEqual([
+        `Your grade: ${score} out of 20`,
+        undefined,
+        undefined,
+      ]);
+  });
+
+  it("reads zero when the submission is cancelled, even after a grade", () => {
+    expect(read({ submitted: true, cancelled: true, score: 17 })[0]).toBe(
+      "Your grade: 0 out of 20",
+    );
   });
 });
