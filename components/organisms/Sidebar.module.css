@@ -1,6 +1,7 @@
 /* ── Collapsed: the 72 rail of dots ───────────────────────────── */
 .dot {
   position: relative;
+  scroll-snap-align: start;
   width: 100%;
 }
 .dotBookmark {
@@ -30,12 +31,15 @@
   gap: 8px;
   padding-bottom: 12px;
 }
+/* The list rests on the top of a row or a module, so the edge never cuts a dot or its bookmark. */
 .railScroll {
   width: 100%;
   flex: 1 1 0%;
   overflow-y: auto;
+  scroll-snap-type: y proximity;
 }
 .railModule {
+  scroll-snap-align: start;
   display: flex;
   width: 100%;
   flex-direction: column;
