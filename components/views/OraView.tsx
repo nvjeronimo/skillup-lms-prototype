@@ -152,6 +152,11 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
   const simulateGrade = (staff: boolean) =>
     oraReceiveGrade(topicId, demoGradeScore(ora, staff ? 1 : 2), staff);
 
+  // The form folds or unmounts when its step is done: move focus to the status line, which says
+  // what happens next, instead of letting it fall to <body>.
+  const focusStatus = () =>
+    window.requestAnimationFrame(() => document.getElementById(`ora-status-${topicId}`)?.focus());
+
   const bodies: Record<OraStep, React.ReactNode> = {
     response: (
       <ResponseStep
@@ -161,11 +166,7 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
         onSubmit={(name, answers) => {
           oraSubmit(topicId, name, answers);
           showToast(`Response submitted. ${nextAfter("response")}`);
-          // The form unmounts on submit: move focus to the status line, which now says what
-          // happens next, instead of letting it fall to <body>.
-          window.requestAnimationFrame(() =>
-            document.getElementById(`ora-status-${topicId}`)?.focus(),
-          );
+          focusStatus();
         }}
       />
     ),
@@ -177,6 +178,7 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
         onSubmit={(points, picks) => {
           oraSelfAssess(topicId, points, picks);
           showToast(`Self-assessment submitted. ${nextAfter("self")}`);
+          focusStatus();
         }}
       />
     ),
@@ -194,6 +196,7 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
                 : "Review submitted. Your grade arrives once your peers have reviewed you."
               : "Review submitted. One more to go.",
           );
+          if (reviewsGiven + 1 >= required) focusStatus();
         }}
       />
     ),
@@ -350,9 +353,19 @@ function OraAccordion({
   const max = oraMaxPoints(ora);
   const open = availability === "open";
   const [expanded, setExpanded] = React.useState<Set<string>>(() => new Set([step]));
-  // The step the learner has to do next opens by itself; the others keep what the learner chose.
+  // Finishing a step folds it and opens the next one (24 Dec 2026); the other rows keep what the
+  // learner chose, and a finished step can be opened again from its header.
+  const lastStep = React.useRef(step);
   React.useEffect(() => {
-    setExpanded((prev) => new Set(prev).add(step));
+    const from = lastStep.current;
+    if (from === step) return;
+    lastStep.current = step;
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      next.delete(from);
+      next.add(step);
+      return next;
+    });
   }, [step]);
   const toggle = (id: string) =>
     setExpanded((prev) => {
