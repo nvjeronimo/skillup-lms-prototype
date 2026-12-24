@@ -123,6 +123,8 @@ interface LmsState {
       /** Populated once the grade is released. */
       score?: number;
       staffOverride?: boolean;
+      /** Peer + Staff: the peers have reviewed too, so their median shows beside the staff grade. */
+      peersReviewed?: boolean;
     }
   >;
   /**
@@ -253,7 +255,12 @@ interface LmsState {
   oraGivePeerReview: (topicId: string) => void;
   oraSelfAssess: (topicId: string, score: number, picks?: Record<string, number>) => void;
   /** Demo affordance: simulate a peer reviewing the learner's submission. */
-  oraReceivePeerReview: (topicId: string, score: number, staffOverride?: boolean) => void;
+  oraReceivePeerReview: (
+    topicId: string,
+    score: number,
+    staffOverride?: boolean,
+    peersReviewed?: boolean,
+  ) => void;
   openNoteEditor: (params: { lineId?: string; noteId?: string }) => void;
   closeNoteEditor: () => void;
   saveNote: (note: NotePayload) => void;
@@ -516,7 +523,7 @@ export const useLmsStore = create<LmsState>()(
             oraState: { ...s.oraState, [topicId]: { ...cur, reviewsGiven: cur.reviewsGiven + 1 } },
           };
         }),
-      oraReceivePeerReview: (topicId, score, staffOverride) =>
+      oraReceivePeerReview: (topicId, score, staffOverride, peersReviewed) =>
         set((s) => {
           const cur = s.oraState[topicId] ?? {
             submitted: false,
@@ -531,6 +538,7 @@ export const useLmsStore = create<LmsState>()(
                 reviewsReceived: cur.reviewsReceived + 1,
                 score,
                 staffOverride,
+                peersReviewed,
               },
             },
           };

@@ -15,6 +15,8 @@ export interface GradeCriterion {
   got: number;
   max: number;
   feedbackOnly: boolean;
+  /** What each assessor chose, when more than one assessed the response. */
+  assessors?: { who: string; choice: string }[];
 }
 
 export interface GradePanelProps {
@@ -28,6 +30,10 @@ export interface GradePanelProps {
   replacedPeer: boolean;
   selfScore?: number;
   feedback?: { from: string; text: string };
+  /** Says which assessments do not count, when more than one assessed the response. */
+  note?: string;
+  /** Comments by assessor, when more than one commented: shown in place of `feedback`. */
+  comments?: { from: string; text: string }[];
 }
 
 const PEER_PENDING = "Peer median: waiting for peer reviews";
@@ -82,6 +88,23 @@ function Feedback({ from, text }: { from: string; text: string }) {
   );
 }
 
+/**
+ * Open edX lists every assessor per criterion (staff, then peer median, then self) with the option
+ * they chose. Only the assessment that counts has points, so the others show the option alone.
+ */
+function Assessors({ items }: { items: { who: string; choice: string }[] }) {
+  return (
+    <dl className={`sk-text-body-small-regular ${styles.assessors}`}>
+      {items.map((a) => (
+        <div key={a.who} className={styles.assessor}>
+          <dt className={styles.muted}>{a.who}</dt>
+          <dd className={styles.default}>{a.choice}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** 1 · Ledger, the main one: one table that adds up, criteria first and the total last. */
 export function GradeLedger({
   score,
@@ -89,10 +112,11 @@ export function GradeLedger({
   source,
   criteria,
   breakdownLabel,
-  peerPending,
   replacedPeer,
   selfScore,
   feedback,
+  note,
+  comments,
 }: GradePanelProps) {
   return (
     <section className={styles.panel} aria-label="Grade" data-grade-style="ledger">
@@ -104,17 +128,20 @@ export function GradeLedger({
               <span className={`sk-text-body-small-medium ${styles.overline}`}>
                 {breakdownLabel}
               </span>
-              {peerPending ? (
-                <span className={`sk-text-body-small-regular ${styles.subtle}`}>
-                  {PEER_PENDING}
-                </span>
+              {note ? (
+                <span className={`sk-text-body-small-regular ${styles.muted}`}>{note}</span>
               ) : null}
             </div>
             <ul>
               {criteria.map((c) => (
-                <li key={c.label} className={`${styles.row} ${styles.ledgerRow}`}>
-                  <span className={`sk-text-body-medium-regular ${styles.default}`}>{c.label}</span>
-                  <CriterionScore criterion={c} />
+                <li key={c.label} className={styles.ledgerRow}>
+                  <div className={styles.row}>
+                    <span className={`sk-text-body-medium-regular ${styles.default}`}>
+                      {c.label}
+                    </span>
+                    <CriterionScore criterion={c} />
+                  </div>
+                  {c.assessors ? <Assessors items={c.assessors} /> : null}
                 </li>
               ))}
             </ul>
@@ -133,7 +160,17 @@ export function GradeLedger({
           <SelfRow score={selfScore} max={max} className={styles.ledgerRow} />
         ) : null}
       </div>
-      {feedback ? (
+      {comments ? (
+        <div className={styles.comments}>
+          <span className={`sk-text-body-small-medium ${styles.overline}`}>Comments</span>
+          {comments.map((c) => (
+            <div key={c.from} className={styles.feedback}>
+              <span className={`sk-text-body-medium-semibold ${styles.default}`}>{c.from}</span>
+              <p className={`sk-text-body-medium-regular ${styles.default}`}>{c.text}</p>
+            </div>
+          ))}
+        </div>
+      ) : feedback ? (
         <div className={styles.feedback}>
           <Feedback {...feedback} />
         </div>
