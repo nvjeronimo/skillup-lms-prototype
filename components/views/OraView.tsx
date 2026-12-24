@@ -32,7 +32,7 @@ import {
   ORA_BADGES,
   OraBadge,
   oraAccVisualState,
-  oraGradeTitle,
+  oraGradeHeading,
   oraGradeVisualState,
   oraReviewsCompleted,
   oraReviewsProgress,
@@ -513,6 +513,15 @@ function OraAccordion({
           ? "active"
           : "idle";
 
+  const gradeHeading = oraGradeHeading({
+    submitted,
+    stepsDone: step === "grade",
+    cancelled: availability === "cancelled",
+    score: graded ? score! : null,
+    max,
+    waitingFor: hasStaff ? "staff grade" : "assessments",
+  });
+
   return (
     <section className={styles.acc} data-acc-style={accStyle} aria-label="Open response assessment">
       <div className={styles.accStatus}>
@@ -598,14 +607,8 @@ function OraAccordion({
         >
           <AccHeader
             accStyle={accStyle}
-            label={oraGradeTitle({
-              submitted,
-              stepsDone: step === "grade",
-              cancelled: availability === "cancelled",
-              score: graded ? score! : null,
-              max,
-              waitingFor: hasStaff ? "staff grade" : "assessments",
-            })}
+            label={gradeHeading.label}
+            status={gradeHeading.badge}
             expandable={gradeOpens}
             open={gradeOpens && expanded.has("grade")}
             controls="ora-step-grade"
