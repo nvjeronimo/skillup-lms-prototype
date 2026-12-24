@@ -164,8 +164,8 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
     return "The course team will grade it.";
   };
 
-  const simulateGrade = (staff: boolean) =>
-    oraReceiveGrade(topicId, demoGradeScore(ora, staff ? 1 : 2), staff);
+  const simulateGrade = (staff: boolean, peersReviewed = false) =>
+    oraReceiveGrade(topicId, demoGradeScore(ora, staff ? 1 : 2), staff, peersReviewed);
 
   // The form folds or unmounts when its step is done: move focus to the status line, which says
   // what happens next, instead of letting it fall to <body>.
@@ -225,7 +225,8 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
         score={score!}
         grader={state?.staffOverride ? "staff" : grader}
         replacedPeer={Boolean(state?.staffOverride) && grader === "peer"}
-        peerPending={hasPeer && hasStaff}
+        peerPending={hasPeer && hasStaff && !state?.peersReviewed}
+        hasPeer={hasPeer}
         selfScore={grader !== "self" ? state?.selfScore : undefined}
         selfPicks={state?.selfPicks}
       />
@@ -234,6 +235,7 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
         grader={grader}
         required={required}
         reviewsReceived={state?.reviewsReceived ?? 0}
+        withPeers={hasPeer && hasStaff}
         onSimulate={simulateGrade}
       />
     ),
@@ -1457,12 +1459,15 @@ function WaitingStep({
   grader,
   required,
   reviewsReceived,
+  withPeers,
   onSimulate,
 }: {
   grader: OraAssessment;
   required: number;
   reviewsReceived: number;
-  onSimulate: (staff: boolean) => void;
+  /** Peer + Staff: the grade can come with or without the peer reviews. */
+  withPeers: boolean;
+  onSimulate: (staff: boolean, peersReviewed?: boolean) => void;
 }) {
   const peer = grader === "peer";
   return (
@@ -1510,9 +1515,16 @@ function WaitingStep({
             </TestButton>
           </>
         ) : (
-          <TestButton onClick={() => onSimulate(true)}>
-            Simulate staff grade
-          </TestButton>
+          <>
+            <TestButton onClick={() => onSimulate(true)}>
+              Simulate staff grade
+            </TestButton>
+            {withPeers ? (
+              <TestButton onClick={() => onSimulate(true, true)}>
+                Simulate staff grade and peer reviews
+              </TestButton>
+            ) : null}
+          </>
         )}
       </div>
     </section>
@@ -1532,12 +1544,21 @@ const BREAKDOWN_LABEL: Record<OraAssessment, string> = {
   staff: "Breakdown · score per criterion",
 };
 
+/** "Staff grade", "Staff grade and peer median", "Staff grade, peer median and your self-assessment". */
+function joinAssessors(names: string[]): string {
+  const [first, ...rest] = names;
+  const lower = rest.map((n) => n.charAt(0).toLowerCase() + n.slice(1));
+  const last = lower.pop();
+  return last ? `${[first, ...lower].join(", ")} and ${last}` : first;
+}
+
 function GradeStep({
   ora,
   score,
   grader,
   replacedPeer,
   peerPending = false,
+  hasPeer,
   selfScore,
   selfPicks,
 }: {
@@ -1545,6 +1566,8 @@ function GradeStep({
   score: number;
   /** Peer + Staff: each criterion also shows the peer median, still waiting (Open edX). */
   peerPending?: boolean;
+  /** Peers assess this ORA, whether or not their score counts. */
+  hasPeer: boolean;
   /** Who set this grade. */
   grader: OraAssessment;
   /** The course team overrode a peer grade. */
@@ -1563,12 +1586,54 @@ function GradeStep({
   const chosen = ora.criteria.map((c) => selfPicks?.[c.id] ?? 0);
   const chosenAddUp = chosen.reduce((sum, points) => sum + points, 0) === score;
   const picks = grader === "self" && chosenAddUp ? chosen : demoBreakdown(ora, score);
+  // Every assessor per criterion, in Open edX order: staff, peers, the learner. One assessor needs
+  // no list: the total already says who graded.
+  // Demo peers: full marks except one criterion, so the two assessments differ somewhere.
+  const peerPicks =
+    grader === "peer"
+      ? picks
+      : ora.criteria.map((c, i) => {
+          const byPoints = c.options.map((o) => o.points).sort((x, y) => y - x);
+          return (i === 1 ? byPoints[1] : undefined) ?? byPoints[0] ?? 0;
+        });
+  const choice = (c: OraContent["criteria"][number], points: number | undefined) =>
+    c.options.find((o) => o.points === points)?.label;
+  const assessorsOf = (c: OraContent["criteria"][number], i: number) => {
+    const all = [
+      { who: "Staff grade", choice: grader === "staff" ? choice(c, picks[i]) : undefined },
+      {
+        who: "Peer median",
+        choice: !hasPeer
+          ? undefined
+          : peerPending
+            ? "Waiting for peer reviews"
+            : choice(c, peerPicks[i]),
+      },
+      {
+        who: "Your self-assessment",
+        choice: grader === "self" ? undefined : choice(c, selfPicks?.[c.id]),
+      },
+    ].filter((a): a is { who: string; choice: string } => Boolean(a.choice));
+    if (all.length < 2) return undefined;
+    // Assessors who chose the same option share one line: "Staff grade and peer median".
+    const byChoice = new Map<string, string[]>();
+    for (const a of all) byChoice.set(a.choice, [...(byChoice.get(a.choice) ?? []), a.who]);
+    return [...byChoice].map(([shared, who]) => ({ who: joinAssessors(who), choice: shared }));
+  };
   const breakdown = ora.criteria.map((c, i) => ({
     label: c.label,
     got: picks[i],
     max: c.maxPoints,
     feedbackOnly: c.options.length === 0,
+    assessors: c.options.length > 0 ? assessorsOf(c, i) : undefined,
   }));
+  // Only one assessment counts; the grade is never a mix.
+  const note =
+    grader === "staff" && hasPeer && !replacedPeer
+      ? "Peer reviews do not change this grade."
+      : grader !== "self" && !replacedPeer && typeof selfScore === "number"
+        ? "Your self-assessment does not change this grade."
+        : undefined;
 
   const panel: GradePanelProps = {
     score,
@@ -1590,7 +1655,19 @@ function GradeStep({
               : "“Clear chart and well-structured limits. The response plan could name an owner for each trigger.”",
           },
   };
-  if (gradeStyle === "ledger") return <GradeLedger {...panel} />;
+  // Staff and peers both commented: one entry each. Open edX names peers "Peer 1", "Peer 2".
+  const comments =
+    grader === "staff" && hasPeer && !peerPending && panel.feedback
+      ? [
+          { from: "Course team", text: panel.feedback.text },
+          {
+            from: "Peer 1",
+            text: "“Easy to follow, and the evidence is specific. I would add one more example.”",
+          },
+        ]
+      : undefined;
+  if (gradeStyle === "ledger")
+    return <GradeLedger {...panel} note={note} comments={comments} />;
   if (gradeStyle === "below") return <GradeBelowFullMarks {...panel} />;
 
   return (
