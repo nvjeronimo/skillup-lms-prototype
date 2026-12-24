@@ -43,8 +43,9 @@ import styles from "./OraView.module.css";
 
 /**
  * ORA — the only topic type the learner returns to over days or weeks.
- * One pipeline, Open edX order: Your response → [Assess yourself] → [Review peers] → [Staff grade]
- * → Your grade. Which steps run is the Studio template (Demo menu › ORA assessment; store
+ * One pipeline, Open edX order: Your response → [Assess yourself] → [Review peers] → Your grade.
+ * Open edX also lists a "Staff Grade" step, which asks nothing of the learner; here its states are
+ * part of Your grade (24 Dec 2026, proposal: needs a small ORA template change). Which steps run is the Studio template (Demo menu › ORA assessment; store
  * `oraFlow`): Staff only (most SkillUp ORAs, the default), Peer + Staff (SkillUp's Final Projects),
  * Self only, and the templates SkillUp does not use (Peer only, Self → Peer, Self → Staff).
  * Grading follows Open edX: staff overrides everything; with self and peer only the peer score
@@ -304,7 +305,7 @@ function AvailabilityNotice({ availability }: { availability: Exclude<OraAvailab
 
 /* ---- Accordion (default): Open edX's own ORA view, in the DS ---- */
 type AccRow = {
-  id: OraStep | "staff";
+  id: OraStep;
   label: string;
   status: OraBadgeSpec;
   /** Open edX shows a due date on the learner's steps (Studio default when none is set). */
@@ -452,22 +453,6 @@ function OraAccordion({
           },
         ]
       : []),
-    ...(hasStaff
-      ? [
-          {
-            id: "staff" as const,
-            label: "Staff grade",
-            status: graded
-              ? complete
-              : submitted && open
-                ? ORA_BADGES.waiting
-                : (cancelledStatus ?? unavailable),
-            due: false,
-            // Open edX: the staff step has no body; the grade shows under Your grade.
-            body: null,
-          },
-        ]
-      : []),
   ];
 
   const message = !open
@@ -479,6 +464,10 @@ function OraAccordion({
         : submitted
           ? "Your response is submitted. Complete the next step below."
           : "This assignment has several steps. In the first step, you provide a response to the prompts. The other steps appear below.";
+
+  // With a staff grade, Your grade also says what is missing while the learner still has steps.
+  const gradePending = hasStaff && open && submitted && step !== "grade";
+  const gradeOpens = open && (step === "grade" || gradePending);
 
   // Test explorations (21 Dec 2026): the same rows and states, drawn seven ways.
   const accStyle = useLmsStore((st) => st.oraAccStyle);
@@ -582,19 +571,34 @@ function OraAccordion({
               graded
                 ? `Your grade: ${score} out of ${max}`
                 : step === "grade" && open
-                  ? "Your grade: waiting for assessments"
+                  ? hasStaff
+                    ? "Your grade: waiting for staff grade"
+                    : "Your grade: waiting for assessments"
+                  : gradePending
+                    ? "Your grade: not completed"
                   : availability === "cancelled"
                     ? `Your grade: 0 out of ${max}`
                     : "Your grade: not started"
             }
-            expandable={open && step === "grade"}
-            open={open && step === "grade" && expanded.has("grade")}
+            expandable={gradeOpens}
+            open={gradeOpens && expanded.has("grade")}
             controls="ora-step-grade"
             onToggle={() => toggle("grade")}
           />
-          {open && step === "grade" ? (
+          {gradeOpens ? (
             <Collapse open={expanded.has("grade")} id="ora-step-grade">
-              <div className={styles.accBody}>{bodies.grade}</div>
+              <div className={styles.accBody}>
+                {gradePending ? (
+                  <p className={`sk-text-body-medium-regular ${styles.muted}`}>
+                    {/* Peer reviews do not hold up a staff grade; a self-assessment comes first. */}
+                    {step === "peer"
+                      ? "You will see your grade here once the course team has assessed your response."
+                      : "Complete the steps above to see your grade."}
+                  </p>
+                ) : (
+                  bodies.grade
+                )}
+              </div>
             </Collapse>
           ) : null}
         </li>
@@ -1432,7 +1436,7 @@ function WaitingStep({
         <span className={`sk-text-body-medium-regular ${styles.primary}`}>
           {peer
             ? `${reviewsReceived} of ${required} peer${required === 1 ? " has" : "s have"} reviewed your work`
-            : "Your mentor grades your work on the rubric"}
+            : "Check back later. You will see your grade here once the course team has assessed your response."}
         </span>
       </div>
 
@@ -1442,7 +1446,7 @@ function WaitingStep({
         description={
           peer
             ? "Response submitted and peer review given. You'll get a notification when your grade is released."
-            : "Response submitted. You'll get a notification when your grade is released."
+            : "There is nothing else you need to do in this assignment."
         }
       />
 
