@@ -7,7 +7,7 @@ import {
   OraBadge,
   oraBadgeCatalog,
   oraAccVisualState,
-  oraGradeTitle,
+  oraGradeHeading,
   oraGradeVisualState,
   oraReviewsCompleted,
   oraReviewsProgress,
@@ -152,22 +152,42 @@ describe("ORA badge rendering", () => {
   });
 });
 
-describe("Your grade title", () => {
+describe("Your grade heading", () => {
   const base = { submitted: false, stepsDone: false, cancelled: false, score: null, max: 20 };
+  const read = (opts: Partial<Parameters<typeof oraGradeHeading>[0]>) => {
+    const { label, badge } = oraGradeHeading({ ...base, ...opts });
+    return [label, badge?.label, badge?.color];
+  };
 
   it("follows Open edX from the first visit to the grade", () => {
-    expect(oraGradeTitle(base)).toBe("Your grade: not started");
-    expect(oraGradeTitle({ ...base, submitted: true })).toBe("Your grade: not completed");
-    expect(oraGradeTitle({ ...base, submitted: true, stepsDone: true })).toBe(
-      "Your grade: waiting for assessments",
-    );
-    expect(oraGradeTitle({ ...base, submitted: true, stepsDone: true, score: 0 })).toBe(
-      "Your grade: 0 out of 20",
-    );
+    expect(read({})).toEqual(["Your grade", "Not started", "gray"]);
+    expect(read({ submitted: true })).toEqual(["Your grade", "Not completed", "gray"]);
+    expect(read({ submitted: true, stepsDone: true })).toEqual([
+      "Your grade",
+      "Waiting for assessments",
+      "yellow",
+    ]);
+  });
+
+  it("names the staff grade when that is what the learner waits for", () => {
+    expect(read({ submitted: true, stepsDone: true, waitingFor: "staff grade" })).toEqual([
+      "Your grade",
+      "Waiting for staff grade",
+      "yellow",
+    ]);
+  });
+
+  it("shows no badge with a grade, whatever the score", () => {
+    for (const score of [0, 6, 20])
+      expect(read({ submitted: true, stepsDone: true, score })).toEqual([
+        `Your grade: ${score} out of 20`,
+        undefined,
+        undefined,
+      ]);
   });
 
   it("reads zero when the submission is cancelled, even after a grade", () => {
-    expect(oraGradeTitle({ ...base, submitted: true, cancelled: true, score: 17 })).toBe(
+    expect(read({ submitted: true, cancelled: true, score: 17 })[0]).toBe(
       "Your grade: 0 out of 20",
     );
   });

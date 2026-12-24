@@ -25,13 +25,14 @@ import {
   type OraAccStyle,
   type OraAvailability,
   type OraContentSource,
+  type OraStaffRelease,
 } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import {
   ORA_BADGES,
   OraBadge,
   oraAccVisualState,
-  oraGradeTitle,
+  oraGradeHeading,
   oraGradeVisualState,
   oraReviewsCompleted,
   oraReviewsProgress,
@@ -44,8 +45,9 @@ import styles from "./OraView.module.css";
 
 /**
  * ORA — the only topic type the learner returns to over days or weeks.
- * One pipeline, Open edX order: Your response → [Assess yourself] → [Review peers] → [Staff grade]
- * → Your grade. Which steps run is the Studio template (Demo menu › ORA assessment; store
+ * One pipeline, Open edX order: Your response → [Assess yourself] → [Review peers] → Your grade.
+ * Open edX also lists a "Staff Grade" step, which asks nothing of the learner; here its states are
+ * part of Your grade (24 Dec 2026, proposal: needs a small ORA template change). Which steps run is the Studio template (Demo menu › ORA assessment; store
  * `oraFlow`): Staff only (most SkillUp ORAs, the default), Peer + Staff (SkillUp's Final Projects),
  * Self only, and the templates SkillUp does not use (Peer only, Self → Peer, Self → Staff).
  * Grading follows Open edX: staff overrides everything; with self and peer only the peer score
@@ -78,6 +80,7 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
   const layout = useLmsStore((s) => s.oraLayout);
   const resetNotice = useLmsStore((s) => Boolean(s.oraResetNotice[topicId]));
   const availability = useLmsStore((s) => s.oraAvailability);
+  const release = useLmsStore((s) => s.oraStaffRelease);
   const state = useLmsStore((s) => s.oraState[topicId]);
   const oraSubmit = useLmsStore((s) => s.oraSubmit);
   const oraSelfAssess = useLmsStore((s) => s.oraSelfAssess);
@@ -99,11 +102,21 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
   const selfDone = typeof state?.selfScore === "number";
   const reviewsGiven = state?.reviewsGiven ?? 0;
 
+  // Two ways to grade in Open edX (24 Dec 2026, to confirm which one SkillUp uses): an override
+  // releases the grade at once; the normal staff form holds it until the learner's steps are done.
+  const ownStepsDone = (!hasSelf || selfDone) && (!hasPeer || reviewsGiven >= required);
+  const held =
+    hasStaff &&
+    release === "after-steps" &&
+    Boolean(state?.staffOverride) &&
+    typeof state?.score === "number" &&
+    !ownStepsDone;
+
   // Self only: the learner's own score is the grade, released at once.
-  const score = grader === "self" ? state?.selfScore : state?.score;
+  const score = grader === "self" ? state?.selfScore : held ? undefined : state?.score;
   const graded = typeof score === "number";
-  // A staff grade closes every learner step (Open edX: the peer step then reads "0 of N completed"
-  // and counts as done).
+  // A released staff grade closes every learner step (Open edX: the peer step then reads "0 of N
+  // completed" and counts as done).
   const staffGraded = graded && Boolean(state?.staffOverride);
   const quotaMet = reviewsGiven >= required || staffGraded;
 
@@ -147,6 +160,7 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
     if (next === "peer") return `Now review ${required === 1 ? "a peer" : `${required} peers`}.`;
     if (grader === "self") return "Your grade is your self-assessment.";
     if (grader === "peer") return "Your grade arrives once your peers have reviewed you.";
+    if (held) return "Your grade is ready.";
     return "The course team will grade it.";
   };
 
@@ -187,13 +201,17 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
       <PeerStep
         ora={ora}
         reviewsGiven={reviewsGiven}
-        onSimulateStaffGrade={hasStaff ? () => simulateGrade(true) : undefined}
+        staffGrades={hasStaff}
+        holdsGrade={release === "after-steps"}
+        onSimulateStaffGrade={hasStaff && !held ? () => simulateGrade(true) : undefined}
         onSubmitReview={() => {
           oraGivePeerReview(topicId);
           showToast(
             reviewsGiven + 1 >= required
               ? hasStaff
-                ? "Review submitted. The course team will grade your response."
+                ? held
+                  ? "Review submitted. Your grade is ready."
+                  : "Review submitted. The course team will grade your response."
                 : "Review submitted. Your grade arrives once your peers have reviewed you."
               : "Review submitted. One more to go.",
           );
@@ -259,6 +277,8 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
           hasSelf={hasSelf}
           hasPeer={hasPeer}
           hasStaff={hasStaff}
+          held={held}
+          release={release}
           fileName={state?.fileName}
           answers={state?.answers}
           bodies={bodies}
@@ -307,7 +327,7 @@ function AvailabilityNotice({ availability }: { availability: Exclude<OraAvailab
 
 /* ---- Accordion (default): Open edX's own ORA view, in the DS ---- */
 type AccRow = {
-  id: OraStep | "staff";
+  id: OraStep;
   label: string;
   status: OraBadgeSpec;
   /** Open edX shows a due date on the learner's steps (Studio default when none is set). */
@@ -329,6 +349,8 @@ function OraAccordion({
   hasSelf,
   hasPeer,
   hasStaff,
+  held,
+  release,
   fileName,
   answers,
   bodies,
@@ -349,6 +371,9 @@ function OraAccordion({
   hasSelf: boolean;
   hasPeer: boolean;
   hasStaff: boolean;
+  /** The course team has graded, and the grade waits for the learner's own steps. */
+  held: boolean;
+  release: OraStaffRelease;
   fileName?: string;
   answers?: string[];
   bodies: Record<OraStep, React.ReactNode>;
@@ -370,6 +395,10 @@ function OraAccordion({
       return next;
     });
   }, [step]);
+  // The course team graded while a step is still open: open Your grade, which says so.
+  React.useEffect(() => {
+    if (held) setExpanded((prev) => new Set(prev).add("grade"));
+  }, [held]);
   const toggle = (id: string) =>
     setExpanded((prev) => {
       const next = new Set(prev);
@@ -455,22 +484,6 @@ function OraAccordion({
           },
         ]
       : []),
-    ...(hasStaff
-      ? [
-          {
-            id: "staff" as const,
-            label: "Staff grade",
-            status: graded
-              ? complete
-              : submitted && open
-                ? ORA_BADGES.waiting
-                : (cancelledStatus ?? unavailable),
-            due: false,
-            // Open edX: the staff step has no body; the grade shows under Your grade.
-            body: null,
-          },
-        ]
-      : []),
   ];
 
   const message = !open
@@ -482,6 +495,10 @@ function OraAccordion({
         : submitted
           ? "Your response is submitted. Complete the next step below."
           : "This assignment has several steps. In the first step, you provide a response to the prompts. The other steps appear below.";
+
+  // With a staff grade, Your grade also says what is missing while the learner still has steps.
+  const gradePending = hasStaff && open && submitted && step !== "grade";
+  const gradeOpens = open && (step === "grade" || gradePending);
 
   // Test explorations (21 Dec 2026): the same rows and states, drawn seven ways.
   const accStyle = useLmsStore((st) => st.oraAccStyle);
@@ -495,6 +512,15 @@ function OraAccordion({
         : r.id === step
           ? "active"
           : "idle";
+
+  const gradeHeading = oraGradeHeading({
+    submitted,
+    stepsDone: step === "grade",
+    cancelled: availability === "cancelled",
+    score: graded ? score! : null,
+    max,
+    waitingFor: hasStaff ? "staff grade" : "assessments",
+  });
 
   return (
     <section className={styles.acc} data-acc-style={accStyle} aria-label="Open response assessment">
@@ -581,21 +607,30 @@ function OraAccordion({
         >
           <AccHeader
             accStyle={accStyle}
-            label={oraGradeTitle({
-              submitted,
-              stepsDone: step === "grade",
-              cancelled: availability === "cancelled",
-              score: graded ? score! : null,
-              max,
-            })}
-            expandable={open && step === "grade"}
-            open={open && step === "grade" && expanded.has("grade")}
+            label={gradeHeading.label}
+            status={gradeHeading.badge}
+            expandable={gradeOpens}
+            open={gradeOpens && expanded.has("grade")}
             controls="ora-step-grade"
             onToggle={() => toggle("grade")}
           />
-          {open && step === "grade" ? (
+          {gradeOpens ? (
             <Collapse open={expanded.has("grade")} id="ora-step-grade">
-              <div className={styles.accBody}>{bodies.grade}</div>
+              <div className={styles.accBody}>
+                {gradePending ? (
+                  <p className={`sk-text-body-medium-regular ${styles.muted}`}>
+                    {/* An override releases the grade before the peer reviews; a self-assessment
+                        comes first. Held: the course team has graded, a step is still open. */}
+                    {held
+                      ? "The course team has graded your response. Complete the steps above to see your grade."
+                      : step === "peer" && release === "override"
+                        ? "You will see your grade here once the course team has assessed your response."
+                        : "Complete the steps above to see your grade."}
+                  </p>
+                ) : (
+                  bodies.grade
+                )}
+              </div>
             </Collapse>
           ) : null}
         </li>
@@ -1329,11 +1364,17 @@ function PeerStep({
   ora,
   reviewsGiven,
   onSubmitReview,
+  staffGrades,
+  holdsGrade,
   onSimulateStaffGrade,
 }: {
   ora: OraContent;
   reviewsGiven: number;
   onSubmitReview: () => void;
+  /** Peer + Staff: the grade comes from the course team. */
+  staffGrades: boolean;
+  /** The normal staff form: the grade waits for these reviews. An override does not. */
+  holdsGrade: boolean;
   /** Peer + Staff: the course team can grade before any peer review (Open edX). */
   onSimulateStaffGrade?: () => void;
 }) {
@@ -1360,8 +1401,10 @@ function PeerStep({
           tone="success"
           title="Your submission is safe"
           description={
-            onSimulateStaffGrade
-              ? "Your response is in. The course team grades it; peer reviews do not hold up your grade."
+            staffGrades
+              ? holdsGrade
+                ? "Your response is in. The course team grades it. You will see your grade after you finish this step."
+                : "Your response is in. The course team grades it; peer reviews do not hold up your grade."
               : "Your response is in. Next, your peers review it."
           }
         />
@@ -1433,7 +1476,7 @@ function WaitingStep({
         <span className={`sk-text-body-medium-regular ${styles.primary}`}>
           {peer
             ? `${reviewsReceived} of ${required} peer${required === 1 ? " has" : "s have"} reviewed your work`
-            : "Your mentor grades your work on the rubric"}
+            : "Check back later. You will see your grade here once the course team has assessed your response."}
         </span>
       </div>
 
@@ -1443,7 +1486,7 @@ function WaitingStep({
         description={
           peer
             ? "Response submitted and peer review given. You'll get a notification when your grade is released."
-            : "Response submitted. You'll get a notification when your grade is released."
+            : "There is nothing else you need to do in this assignment."
         }
       />
 
