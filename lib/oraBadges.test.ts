@@ -7,6 +7,7 @@ import {
   OraBadge,
   oraBadgeCatalog,
   oraAccVisualState,
+  oraGradeTitle,
   oraGradeVisualState,
   oraReviewsCompleted,
   oraReviewsProgress,
@@ -114,7 +115,9 @@ describe("ORA accordion visual state", () => {
   it("maps the grade row to done, waiting, cancelled or idle", () => {
     expect(oraGradeVisualState({ graded: true, cancelled: false, waiting: false })).toBe("done");
     expect(oraGradeVisualState({ graded: false, cancelled: false, waiting: true })).toBe("waiting");
-    expect(oraGradeVisualState({ graded: false, cancelled: true, waiting: false })).toBe("cancelled");
+    expect(oraGradeVisualState({ graded: false, cancelled: true, waiting: false })).toBe(
+      "cancelled",
+    );
     expect(oraGradeVisualState({ graded: false, cancelled: false, waiting: false })).toBe("idle");
   });
 });
@@ -146,5 +149,26 @@ describe("ORA badge rendering", () => {
     expect(html).not.toContain("<svg");
     expect(html).not.toContain("softGreen");
     expect(html).not.toContain("stroked");
+  });
+});
+
+describe("Your grade title", () => {
+  const base = { submitted: false, stepsDone: false, cancelled: false, score: null, max: 20 };
+
+  it("follows Open edX from the first visit to the grade", () => {
+    expect(oraGradeTitle(base)).toBe("Your grade: not started");
+    expect(oraGradeTitle({ ...base, submitted: true })).toBe("Your grade: not completed");
+    expect(oraGradeTitle({ ...base, submitted: true, stepsDone: true })).toBe(
+      "Your grade: waiting for assessments",
+    );
+    expect(oraGradeTitle({ ...base, submitted: true, stepsDone: true, score: 0 })).toBe(
+      "Your grade: 0 out of 20",
+    );
+  });
+
+  it("reads zero when the submission is cancelled, even after a grade", () => {
+    expect(oraGradeTitle({ ...base, submitted: true, cancelled: true, score: 17 })).toBe(
+      "Your grade: 0 out of 20",
+    );
   });
 });

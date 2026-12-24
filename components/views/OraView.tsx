@@ -31,6 +31,7 @@ import {
   ORA_BADGES,
   OraBadge,
   oraAccVisualState,
+  oraGradeTitle,
   oraGradeVisualState,
   oraReviewsCompleted,
   oraReviewsProgress,
@@ -221,8 +222,10 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
   };
 
   // Availability as Open edX applies it: before the start nothing has happened yet; a cancelled
-  // submission has no grade (zero); an ORA that closes after it was graded still reads complete.
-  const avail: OraAvailability = availability === "closed" && graded ? "open" : availability;
+  // submission has no grade (zero); an ORA that closes once the learner has no step left still reads
+  // complete, graded or waiting for the grade (Open edX checks that before the deadline).
+  const avail: OraAvailability =
+    availability === "closed" && step === "grade" ? "open" : availability;
   const notOpen = avail === "not-open";
   const cancelled = avail === "cancelled";
 
@@ -578,15 +581,13 @@ function OraAccordion({
         >
           <AccHeader
             accStyle={accStyle}
-            label={
-              graded
-                ? `Your grade: ${score} out of ${max}`
-                : step === "grade" && open
-                  ? "Your grade: waiting for assessments"
-                  : availability === "cancelled"
-                    ? `Your grade: 0 out of ${max}`
-                    : "Your grade: not started"
-            }
+            label={oraGradeTitle({
+              submitted,
+              stepsDone: step === "grade",
+              cancelled: availability === "cancelled",
+              score: graded ? score! : null,
+              max,
+            })}
             expandable={open && step === "grade"}
             open={open && step === "grade" && expanded.has("grade")}
             controls="ora-step-grade"
