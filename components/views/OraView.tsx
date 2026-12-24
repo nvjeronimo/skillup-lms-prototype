@@ -1500,6 +1500,14 @@ const BREAKDOWN_LABEL: Record<OraAssessment, string> = {
   staff: "Breakdown · score per criterion",
 };
 
+/** "Staff grade", "Staff grade and peer median", "Staff grade, peer median and your self-assessment". */
+function joinAssessors(names: string[]): string {
+  const [first, ...rest] = names;
+  const lower = rest.map((n) => n.charAt(0).toLowerCase() + n.slice(1));
+  const last = lower.pop();
+  return last ? `${[first, ...lower].join(", ")} and ${last}` : first;
+}
+
 function GradeStep({
   ora,
   score,
@@ -1562,7 +1570,11 @@ function GradeStep({
         choice: grader === "self" ? undefined : choice(c, selfPicks?.[c.id]),
       },
     ].filter((a): a is { who: string; choice: string } => Boolean(a.choice));
-    return all.length > 1 ? all : undefined;
+    if (all.length < 2) return undefined;
+    // Assessors who chose the same option share one line: "Staff grade and peer median".
+    const byChoice = new Map<string, string[]>();
+    for (const a of all) byChoice.set(a.choice, [...(byChoice.get(a.choice) ?? []), a.who]);
+    return [...byChoice].map(([shared, who]) => ({ who: joinAssessors(who), choice: shared }));
   };
   const breakdown = ora.criteria.map((c, i) => ({
     label: c.label,
