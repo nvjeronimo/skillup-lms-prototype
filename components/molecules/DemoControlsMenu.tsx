@@ -21,6 +21,7 @@ import {
   type DeviceMode,
   type LabLaunch,
   type OraAvailability,
+  type OraStaffRelease,
   type OraFlow,
   type OraLayout,
   type OraAccStyle,
@@ -120,6 +121,11 @@ const ORA_AVAILABILITY: { value: OraAvailability; label: string }[] = [
   { value: "not-open", label: "Not open yet" },
   { value: "closed", label: "Closed" },
   { value: "cancelled", label: "Cancelled (not used)" },
+];
+
+const ORA_STAFF_RELEASE: { value: OraStaffRelease; label: string }[] = [
+  { value: "override", label: "Shows at once (override)" },
+  { value: "after-steps", label: "After the learner's steps" },
 ];
 
 const ORA_FLOWS: { value: OraFlow; label: string }[] = [
@@ -282,6 +288,8 @@ export function DemoControlsMenu({
   const setOraGradeStyle = useLmsStore((s) => s.setOraGradeStyle);
   const oraAvailability = useLmsStore((s) => s.oraAvailability);
   const setOraAvailability = useLmsStore((s) => s.setOraAvailability);
+  const oraStaffRelease = useLmsStore((s) => s.oraStaffRelease);
+  const setOraStaffRelease = useLmsStore((s) => s.setOraStaffRelease);
   const completionFlow = useLmsStore((s) => s.completionFlow);
   const setCompletionFlow = useLmsStore((s) => s.setCompletionFlow);
   // A video or podcast that completes at 90% played (BR-01): the shortcuts to test it.
@@ -348,6 +356,14 @@ export function DemoControlsMenu({
                       options={ORA_AVAILABILITY}
                       onChange={(v) => setOraAvailability(v as OraAvailability)}
                     />
+                    {oraFlow === "peer-staff" || oraFlow === "self-staff" ? (
+                      <OraChoice
+                        label="Staff grade"
+                        value={oraStaffRelease}
+                        options={ORA_STAFF_RELEASE}
+                        onChange={(v) => setOraStaffRelease(v as OraStaffRelease)}
+                      />
+                    ) : null}
                   </div>
                   <button
                     type="button"

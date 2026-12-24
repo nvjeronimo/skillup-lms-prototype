@@ -74,6 +74,11 @@ export type OraGradeStyle = "ledger" | "below" | "current";
 export type OraContentSource = "demo" | "skillup";
 /** Open edX's availability states of an ORA, for the demo (top message of the ORA). */
 export type OraAvailability = "open" | "not-open" | "closed" | "cancelled";
+/**
+ * Test: how a staff grade is released when the learner still has steps to do. "override" shows it
+ * at once; "after-steps" (the normal staff form) holds it until those steps are done.
+ */
+export type OraStaffRelease = "override" | "after-steps";
 
 /** Toast payload — supports an optional inline action (e.g. Undo). */
 export interface ToastModel {
@@ -218,6 +223,7 @@ interface LmsState {
   oraGradeStyle: OraGradeStyle;
   oraContent: OraContentSource;
   oraAvailability: OraAvailability;
+  oraStaffRelease: OraStaffRelease;
 
   setSidebarExpanded: (v: boolean) => void;
   toggleSidebar: () => void;
@@ -291,6 +297,7 @@ interface LmsState {
   setOraGradeStyle: (v: OraGradeStyle) => void;
   setOraContent: (v: OraContentSource) => void;
   setOraAvailability: (v: OraAvailability) => void;
+  setOraStaffRelease: (v: OraStaffRelease) => void;
   /** The learner left for the partner's platform to take a hosted course. */
   hostedCourseStarted: (slug: string) => void;
   setSkipLeavingDialog: (v: boolean) => void;
@@ -419,6 +426,7 @@ export const useLmsStore = create<LmsState>()(
       oraGradeStyle: "ledger",
       oraContent: "demo",
       oraAvailability: "open",
+      oraStaffRelease: "override",
       hostedCoursesStarted: {},
       skipLeavingDialog: false,
 
@@ -764,6 +772,10 @@ export const useLmsStore = create<LmsState>()(
         track("preview_toggle", { feature: "ora_content", value: oraContent });
         set({ oraContent });
       },
+      setOraStaffRelease: (oraStaffRelease) => {
+        track("preview_toggle", { feature: "ora_staff_release", value: oraStaffRelease });
+        set({ oraStaffRelease });
+      },
       setOraAvailability: (oraAvailability) => {
         track("preview_toggle", { feature: "ora_availability", value: oraAvailability });
         set({ oraAvailability });
@@ -900,6 +912,7 @@ export const useLmsStore = create<LmsState>()(
         oraAccStyle: s.oraAccStyle,
         oraGradeStyle: s.oraGradeStyle,
         oraContent: s.oraContent,
+        oraStaffRelease: s.oraStaffRelease,
       }),
     },
   ),

@@ -101,6 +101,29 @@ export function oraGradeVisualState(opts: {
   return "idle";
 }
 
+/**
+ * Title of the Your grade row, in Open edX's order (grade_mixin.render_grade): cancelled, graded,
+ * waiting (every learner step done), not started (nothing submitted), else not completed.
+ * A deadline does not change it.
+ */
+export function oraGradeTitle(opts: {
+  submitted: boolean;
+  /** The learner has no step left to do. */
+  stepsDone: boolean;
+  cancelled: boolean;
+  /** The published score, or null while there is none. */
+  score: number | null;
+  max: number;
+  /** What is missing once the learner has finished. */
+  waitingFor?: "assessments" | "staff grade";
+}): string {
+  if (opts.cancelled) return `Your grade: 0 out of ${opts.max}`;
+  if (opts.score !== null) return `Your grade: ${opts.score} out of ${opts.max}`;
+  if (!opts.submitted) return "Your grade: not started";
+  if (!opts.stepsDone) return "Your grade: not completed";
+  return `Your grade: waiting for ${opts.waitingFor ?? "assessments"}`;
+}
+
 /** Every badge an ORA screen can show, for stories and tests. */
 export function oraBadgeCatalog(): { id: string; badge: OraBadgeSpec }[] {
   return [
