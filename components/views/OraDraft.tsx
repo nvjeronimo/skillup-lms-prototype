@@ -92,6 +92,20 @@ const COPY = {
  *  upload, as in Open edX: it covers the written answers only, files are sent on their own. */
 export function DraftStatus({ status }: { status: DraftState }) {
   const copy = status === "idle" ? null : COPY[status];
+
+  // A failed save is pinned to the bottom edge: move the answer being typed clear of it, once when
+  // the error appears and again when another answer takes the focus (`scroll-margin` in OraView).
+  React.useEffect(() => {
+    if (status !== "error") return;
+    const clear = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLTextAreaElement) active.scrollIntoView({ block: "nearest" });
+    };
+    clear();
+    document.addEventListener("focusin", clear);
+    return () => document.removeEventListener("focusin", clear);
+  }, [status]);
+
   return (
     <>
       {copy ? (

@@ -4,6 +4,9 @@
 .saving { background-color: var(--color-bg-primary-soft); border-color: var(--color-border-primary); }
 .saved { background-color: var(--color-bg-success-soft); border-color: var(--color-border-success); }
 .error { background-color: var(--color-bg-error-soft); border-color: var(--color-border-error); }
+/* A failed save stays in view: with several prompts the status is below the fold while the learner
+   types. It sticks to the bottom edge only until its own place, after the last prompt, is reached. */
+.error { position: sticky; bottom: 16px; z-index: 5; }
 .icon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 9999px; color: var(--color-bg-page); }
 .saving .icon { background-color: var(--color-bg-primary); }
 .saved .icon { background-color: var(--color-text-success); }
