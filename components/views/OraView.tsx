@@ -40,6 +40,7 @@ import {
   oraTemplateBadge,
   type OraBadgeSpec,
 } from "./oraBadges";
+import { DraftStatus, useOraDraft } from "./OraDraft";
 import { GradeBelowFullMarks, GradeLedger, type GradePanelProps } from "./OraGradePanels";
 import styles from "./OraView.module.css";
 
@@ -175,6 +176,7 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
   const bodies: Record<OraStep, React.ReactNode> = {
     response: (
       <ResponseStep
+        topicId={topicId}
         ora={ora}
         assessments={assessments}
         bare={layout === "accordion"}
@@ -943,11 +945,13 @@ function responseCopy(ora: OraContent, assessments: OraAssessment[]) {
 }
 
 function ResponseStep({
+  topicId,
   ora,
   assessments,
   bare = false,
   onSubmit,
 }: {
+  topicId: string;
   ora: OraContent;
   assessments: OraAssessment[];
   /** Inside the accordion row: no card of its own. */
@@ -956,8 +960,8 @@ function ResponseStep({
 }) {
   const copy = responseCopy(ora, assessments);
   const { prompts, textResponse, fileUpload } = oraResponse(ora);
-  const [answers, setAnswers] = React.useState<string[]>(() => prompts.map(() => ""));
-  const [saved, setSaved] = React.useState<"idle" | "saving" | "saved">("idle");
+  const draft = useOraDraft(topicId, prompts.length);
+  const { answers } = draft;
   const [file, setFile] = React.useState<string | null>(null);
   const [description, setDescription] = React.useState("");
   const [confirming, setConfirming] = React.useState(false);
@@ -973,13 +977,6 @@ function ResponseStep({
     else if (wasConfirming.current) submitRef.current?.focus();
     wasConfirming.current = confirming;
   }, [confirming]);
-
-  // Open edX saves the draft as the learner types ("Draft saved").
-  React.useEffect(() => {
-    if (saved !== "saving") return;
-    const t = window.setTimeout(() => setSaved("saved"), 700);
-    return () => window.clearTimeout(t);
-  }, [saved, answers]);
 
   const textOk = textResponse !== "required" || answers.every((a) => a.trim().length > 0);
   const fileOk =
@@ -1036,9 +1033,7 @@ function ResponseStep({
                   aria-describedby={`${uid}-prompt-${i}`}
                   required={textResponse === "required"}
                   onChange={(e) => {
-                    const v = e.target.value;
-                    setAnswers((a) => a.map((x, j) => (j === i ? v : x)));
-                    setSaved("saving");
+                    draft.change(i, e.target.value);
                   }}
                   className={`sk-text-body-medium-regular ${styles.descriptionInput} ${styles.answer}`}
                 />
@@ -1048,15 +1043,7 @@ function ResponseStep({
         ))}
       </ol>
 
-      {textResponse !== "none" ? (
-        <p className={`sk-text-body-small-regular ${styles.subtle}`} aria-live="polite">
-          {saved === "saving"
-            ? "Saving draft…"
-            : saved === "saved"
-              ? "Draft saved"
-              : "Your work saves as you type."}
-        </p>
-      ) : null}
+      {textResponse !== "none" ? <DraftStatus status={draft.status} /> : null}
 
       {fileUpload !== "none" ? (
         <div className={styles.field}>
@@ -1184,11 +1171,13 @@ function ResponseStep({
           <TestButton
             disabled={confirming}
             onClick={() => {
-              setAnswers(prompts.map((_, i) => `Sample answer to prompt ${i + 1}.`));
-              setSaved("saving");
+              draft.fill(prompts.map((_, i) => `Sample answer to prompt ${i + 1}.`));
             }}
           >
             Fill sample answers
+          </TestButton>
+          <TestButton disabled={confirming} onClick={draft.toggleOffline}>
+            {draft.offline ? "Restore saving" : "Simulate save error"}
           </TestButton>
         </div>
       ) : null}
@@ -1760,8 +1749,8 @@ function GradeStep({
 /**
  * Figma Reading Row 6 (6014:5054, "Open Response · text only"; Nelson's SKO match review,
  * 28 Oct 2026), staff-graded as every SkillUp ORA: "Your turn", the two-step stepper, one text
- * response per prompt with Save draft, then Submit through the same Submit Gate. Once submitted
- * the answers read back and the page waits for the course team's grade. The Reading itself still
+ * response per prompt, one autosave status for all of them (as Open edX), then Submit through the
+ * same Submit Gate. Once submitted the answers read back and the page waits for the course team's grade. The Reading itself still
  * completes by hand (Mark as Complete in the feedback row).
  */
 export function ReadingOpenResponseBlock({
@@ -1775,15 +1764,13 @@ export function ReadingOpenResponseBlock({
   const oraSubmit = useLmsStore((s) => s.oraSubmit);
   const oraReceiveGrade = useLmsStore((s) => s.oraReceivePeerReview);
   const showToast = useLmsStore((s) => s.showToast);
-  const [answers, setAnswers] = React.useState<string[]>(() => openResponse.prompts.map(() => ""));
-  const [savedAt, setSavedAt] = React.useState<(string | null)[]>(() =>
-    openResponse.prompts.map(() => null),
-  );
+  const draft = useOraDraft(topicId, openResponse.prompts.length);
+  // Once submitted, the draft is gone: read the answers back from the submission.
+  const answers = state?.submitted && state.answers ? state.answers : draft.answers;
   const [confirming, setConfirming] = React.useState(false);
   const submitted = state?.submitted ?? false;
   const graded = typeof state?.score === "number";
   const ready = answers.every((a) => a.trim().length > 0);
-  const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
   return (
     <section className={styles.openResponse}>
@@ -1817,36 +1804,15 @@ export function ReadingOpenResponseBlock({
             required
             rows={4}
             onChange={(e) => {
-              const text = e.target.value;
-              setAnswers((prev) => prev.map((a, j) => (j === i ? text : a)));
+              draft.change(i, e.target.value);
             }}
             placeholder="Write your response here…"
             className={`sk-text-body-large-regular ${styles.responseInput}`}
           />
-          {!submitted ? (
-            <span className={styles.draftRow}>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  const at = new Date().toLocaleTimeString("en-US", {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  });
-                  setSavedAt((prev) => prev.map((s, j) => (j === i ? at : s)));
-                }}
-              >
-                Save draft
-              </Button>
-              {savedAt[i] ? (
-                <span role="status" className={`sk-text-body-small-regular ${styles.subtle}`}>
-                  Draft saved at {savedAt[i]} · {words(answers[i])} words
-                </span>
-              ) : null}
-            </span>
-          ) : null}
         </label>
       ))}
+
+      {!submitted ? <DraftStatus status={draft.status} /> : null}
 
       {submitted ? (
         graded ? (
@@ -1885,7 +1851,7 @@ export function ReadingOpenResponseBlock({
               variant="primary"
               size="md"
               onClick={() => {
-                oraSubmit(topicId, "Text response");
+                oraSubmit(topicId, "Text response", answers);
                 setConfirming(false);
                 showToast("Responses submitted. The course team will grade them.");
               }}

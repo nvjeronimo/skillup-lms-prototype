@@ -1,0 +1,13 @@
+/* DS LMS / Autosave Status (19975:538137): padding 12 / 16, gap 12, square, soft tone fill with a
+   1px tone border, 24px icon disc. Saving and Saved are the same height, so nothing moves while typing. */
+.status { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid; }
+.saving { background-color: var(--color-bg-primary-soft); border-color: var(--color-border-primary); }
+.saved { background-color: var(--color-bg-success-soft); border-color: var(--color-border-success); }
+.error { background-color: var(--color-bg-error-soft); border-color: var(--color-border-error); }
+.icon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 9999px; color: var(--color-bg-page); }
+.saving .icon { background-color: var(--color-bg-primary); }
+.saved .icon { background-color: var(--color-text-success); }
+.error .icon { background-color: var(--color-text-error); }
+.copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.title { color: var(--color-text-default); }
+.text { color: var(--color-text-muted); }
