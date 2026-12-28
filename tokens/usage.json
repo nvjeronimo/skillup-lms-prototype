@@ -69,7 +69,7 @@
       "css": [
         "--color-bg-error-soft"
       ],
-      "files": 12,
+      "files": 13,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/faint": {
@@ -160,14 +160,14 @@
       "css": [
         "--color-bg-page"
       ],
-      "files": 120,
+      "files": 121,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/primary": {
       "css": [
         "--color-bg-primary"
       ],
-      "files": 40,
+      "files": 41,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/primary-hover": {
@@ -181,7 +181,7 @@
       "css": [
         "--color-bg-primary-soft"
       ],
-      "files": 60,
+      "files": 61,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/strong": {
@@ -209,7 +209,7 @@
       "css": [
         "--color-bg-success-soft"
       ],
-      "files": 22,
+      "files": 23,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/bg/track": {
@@ -314,7 +314,7 @@
       "css": [
         "--color-border-error"
       ],
-      "files": 8,
+      "files": 9,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/error-soft": {
@@ -356,7 +356,7 @@
       "css": [
         "--color-border-primary"
       ],
-      "files": 56,
+      "files": 57,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/primary-muted": {
@@ -391,7 +391,7 @@
       "css": [
         "--color-border-success"
       ],
-      "files": 11,
+      "files": 12,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/border/success-soft": {
@@ -664,7 +664,7 @@
       "css": [
         "--color-text-default"
       ],
-      "files": 139,
+      "files": 140,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/disabled": {
@@ -678,7 +678,7 @@
       "css": [
         "--color-text-error"
       ],
-      "files": 17,
+      "files": 18,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/info": {
@@ -692,7 +692,7 @@
       "css": [
         "--color-text-muted"
       ],
-      "files": 94,
+      "files": 95,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/on-accent-green": {
@@ -811,7 +811,7 @@
       "css": [
         "--color-text-success"
       ],
-      "files": 22,
+      "files": 23,
       "from": "web"
     },
     "1. SKO-Semantics 🎨/text/warning": {
