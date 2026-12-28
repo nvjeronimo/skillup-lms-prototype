@@ -132,6 +132,8 @@ interface LmsState {
       peersReviewed?: boolean;
     }
   >;
+  /** The saved ORA draft per topic, one answer per prompt: the last version only, as Open edX. */
+  oraDrafts: Record<string, string[]>;
   /**
    * Partner-lab progress per topic (lab-third-party-platforms.md §4). `openedAt` is when the
    * learner first opened the lab: the launch card shows it. Nothing comes back from the partner,
@@ -254,6 +256,7 @@ interface LmsState {
   /** Demo menu: forget a topic's coverage. Its completion, if any, stays. */
   resetWatched: (topicId: string) => void;
   /** Submit the learner's own ORA response. */
+  oraSaveDraft: (topicId: string, answers: string[]) => void;
   oraSubmit: (topicId: string, fileName: string, answers?: string[]) => void;
   /** Test: the course team resets the learner's ORA (Open edX Reset attempts / Delete state). */
   oraResetByStaff: (topicId: string) => void;
@@ -398,6 +401,7 @@ export const useLmsStore = create<LmsState>()(
       resumePositions: {},
       watched: {},
       oraState: {},
+      oraDrafts: {},
       oraResetNotice: {},
       labState: {},
       activeLineId: "ln-3",
@@ -489,17 +493,25 @@ export const useLmsStore = create<LmsState>()(
         set((s) => {
           const oraState = { ...s.oraState };
           delete oraState[topicId];
+          const oraDrafts = { ...s.oraDrafts };
+          delete oraDrafts[topicId];
           const completedTopics = new Set(s.completedTopics);
           completedTopics.delete(topicId);
           return {
             oraState,
+            oraDrafts,
             completedTopics,
             oraResetNotice: { ...s.oraResetNotice, [topicId]: true },
           };
         });
       },
+      oraSaveDraft: (topicId, answers) =>
+        set((s) => ({ oraDrafts: { ...s.oraDrafts, [topicId]: answers } })),
       oraSubmit: (topicId, fileName, answers) =>
         set((s) => ({
+          oraDrafts: Object.fromEntries(
+            Object.entries(s.oraDrafts).filter(([id]) => id !== topicId),
+          ),
           oraResetNotice: { ...s.oraResetNotice, [topicId]: false },
           oraState: {
             ...s.oraState,
@@ -760,6 +772,7 @@ export const useLmsStore = create<LmsState>()(
           return {
             oraFlow,
             oraState: {},
+            oraDrafts: {},
             completedTopics: new Set([...s.completedTopics].filter((id) => !ora.has(id))),
           };
         });
@@ -778,7 +791,7 @@ export const useLmsStore = create<LmsState>()(
       },
       setOraContent: (oraContent) => {
         track("preview_toggle", { feature: "ora_content", value: oraContent });
-        set({ oraContent });
+        set({ oraContent, oraDrafts: {} });
       },
       setOraStaffRelease: (oraStaffRelease) => {
         track("preview_toggle", { feature: "ora_staff_release", value: oraStaffRelease });
@@ -828,6 +841,7 @@ export const useLmsStore = create<LmsState>()(
           resumePositions: {},
           watched: {},
           oraState: {},
+          oraDrafts: {},
           labState: {},
           hostedCoursesStarted: {},
           skipLeavingDialog: false,
@@ -895,6 +909,7 @@ export const useLmsStore = create<LmsState>()(
         resumePositions: s.resumePositions,
         watched: s.watched,
         oraState: s.oraState,
+        oraDrafts: s.oraDrafts,
         labState: s.labState,
         hostedCoursesStarted: s.hostedCoursesStarted,
         skipLeavingDialog: s.skipLeavingDialog,

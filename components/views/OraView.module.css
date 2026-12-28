@@ -244,7 +244,6 @@
 .responseInput::placeholder { color: var(--color-text-placeholder); }
 .responseInput:focus { border-color: var(--color-border-primary); }
 .responseInput:read-only { background-color: var(--color-bg-subtle); }
-.draftRow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 4px; }
 
 /* Brand skins (tokens/direction-studio.css, skin-harbor.css, skin-fluent.css) select on the
    Tailwind class names this element used to carry; their rules are repeated here. The class is

@@ -143,3 +143,29 @@ describe("recordPlayback (auto-complete at 90%)", () => {
     expect(useLmsStore.getState().watched[video]).toBeUndefined();
   });
 });
+
+describe("ORA drafts", () => {
+  const id = "ora-under-test";
+  beforeEach(() => useLmsStore.setState({ oraDrafts: {}, oraState: {} }));
+
+  it("keeps the last version only, and submits nothing", () => {
+    useLmsStore.getState().oraSaveDraft(id, ["a", ""]);
+    useLmsStore.getState().oraSaveDraft(id, ["ab", "c"]);
+    expect(useLmsStore.getState().oraDrafts[id]).toEqual(["ab", "c"]);
+    expect(useLmsStore.getState().oraState[id]).toBeUndefined();
+  });
+
+  it("goes when the response is submitted; other drafts stay", () => {
+    useLmsStore.getState().oraSaveDraft(id, ["a"]);
+    useLmsStore.getState().oraSaveDraft("other", ["b"]);
+    useLmsStore.getState().oraSubmit(id, "", ["a"]);
+    expect(useLmsStore.getState().oraDrafts).toEqual({ other: ["b"] });
+    expect(useLmsStore.getState().oraState[id].answers).toEqual(["a"]);
+  });
+
+  it("goes when the course team resets the ORA", () => {
+    useLmsStore.getState().oraSaveDraft(id, ["a"]);
+    useLmsStore.getState().oraResetByStaff(id);
+    expect(useLmsStore.getState().oraDrafts[id]).toBeUndefined();
+  });
+});
