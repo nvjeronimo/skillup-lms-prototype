@@ -169,3 +169,16 @@ describe("ORA drafts", () => {
     expect(useLmsStore.getState().oraDrafts[id]).toBeUndefined();
   });
 });
+
+describe("ORA staff grade release", () => {
+  it("waits for the learner's steps by default, and a state from before v9 follows", async () => {
+    expect(useLmsStore.getInitialState().oraStaffRelease).toBe("after-steps");
+    const migrate = useLmsStore.persist.getOptions().migrate!;
+    expect(await migrate({ oraStaffRelease: "override" }, 8)).toMatchObject({
+      oraStaffRelease: "after-steps",
+    });
+    expect(await migrate({ oraStaffRelease: "override" }, 9)).toMatchObject({
+      oraStaffRelease: "override",
+    });
+  });
+});

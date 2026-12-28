@@ -75,8 +75,9 @@ export type OraContentSource = "demo" | "skillup";
 /** Open edX's availability states of an ORA, for the demo (top message of the ORA). */
 export type OraAvailability = "open" | "not-open" | "closed" | "cancelled";
 /**
- * Test: how a staff grade is released when the learner still has steps to do. "override" shows it
- * at once; "after-steps" (the normal staff form) holds it until those steps are done.
+ * Test: how a staff grade is released when the learner still has steps to do. "after-steps" is
+ * the standard staff form, the one SkillUp uses (28 Dec 2026): it holds the grade until those steps
+ * are done. "override" shows it at once.
  */
 export type OraStaffRelease = "override" | "after-steps";
 
@@ -437,7 +438,7 @@ export const useLmsStore = create<LmsState>()(
       oraGradeStyle: "ledger",
       oraContent: "demo",
       oraAvailability: "open",
-      oraStaffRelease: "override",
+      oraStaffRelease: "after-steps",
       hostedCoursesStarted: {},
       skipLeavingDialog: false,
 
@@ -852,7 +853,7 @@ export const useLmsStore = create<LmsState>()(
     }),
     {
       name: "sk-lms-demo",
-      version: 8,
+      version: 9,
       storage: skStorage,
       // v2 dropped the third "Default" quiz mode. Anyone carrying the stored
       // `null` from v1 lands on A, which is what Default resolved to anyway.
@@ -892,6 +893,9 @@ export const useLmsStore = create<LmsState>()(
         }
         // v8: the Red skin went (Nelson, 26 Oct 2026): a stored Red lands on SKO.
         if (from < 8 && (s.skin as string) === "red") s = { ...s, skin: "teal" };
+        // v9: the staff grade waits for the learner's steps (28 Dec 2026): a stored "override" was
+        // almost always the old default, so everyone starts on the new one.
+        if (from < 9) s = { ...s, oraStaffRelease: "after-steps" };
         return s;
       },
       // Runs on every read of the stored state, after `migrate`: the default shallow merge,

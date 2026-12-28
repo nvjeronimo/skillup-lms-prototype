@@ -103,8 +103,8 @@ function OraViewInner({ topicId, content }: { topicId: string; content: OraConte
   const selfDone = typeof state?.selfScore === "number";
   const reviewsGiven = state?.reviewsGiven ?? 0;
 
-  // Two ways to grade in Open edX (24 Dec 2026, to confirm which one SkillUp uses): an override
-  // releases the grade at once; the normal staff form holds it until the learner's steps are done.
+  // Two ways to grade in Open edX. SkillUp uses the standard staff form (28 Dec 2026): it holds the
+  // grade until the learner's steps are done. An override releases it at once.
   const ownStepsDone = (!hasSelf || selfDone) && (!hasPeer || reviewsGiven >= required);
   const held =
     hasStaff &&
