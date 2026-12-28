@@ -4,6 +4,7 @@
 
 ### Changed
 
+- ORA, Peer + Staff: the staff grade waits for the learner's peer reviews by default (28 Dec 2026). The course team confirmed that staff use the standard grading form, and Open edX then holds the grade until those reviews are done. The peer step says so, and Your grade explains the wait once staff have graded. The override, which shows the grade at once, stays in Test environment › ORA · test settings › Staff grade. A saved test setting goes back to the new default once.
 - ORA drafts save on their own everywhere, as in Open edX (28 Dec 2026): one status for the whole response, 2 to 4 seconds after the learner stops typing, with the design system's Autosave Status. The Open Response inside a Reading loses its "Save draft" buttons, time and word count. The draft survives a reload, a failed save says the text is still on the page and keeps trying, and the browser warns before leaving with unsaved text.
 - The ORA grade panel frame uses the softer border (`border/subtle`), as in the design system (23 Dec 2026).
 - ORA, Self only: the grade panel shows the score per criterion, with the options the learner chose, as Open edX and the approved screens do (23 Dec 2026).

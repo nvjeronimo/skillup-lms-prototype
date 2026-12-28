@@ -124,8 +124,8 @@ const ORA_AVAILABILITY: { value: OraAvailability; label: string }[] = [
 ];
 
 const ORA_STAFF_RELEASE: { value: OraStaffRelease; label: string }[] = [
+  { value: "after-steps", label: "After the learner's steps (SkillUp)" },
   { value: "override", label: "Shows at once (override)" },
-  { value: "after-steps", label: "After the learner's steps" },
 ];
 
 const ORA_FLOWS: { value: OraFlow; label: string }[] = [
