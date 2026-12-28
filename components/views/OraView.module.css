@@ -349,8 +349,10 @@
   border-top-left-radius: 0;
   border-top-right-radius: 0;
   background-color: var(--color-bg-page);
-  overflow: hidden;
+  /* clip, not hidden: hidden makes a scroll box, and the failed-save status could not stick. */
+  overflow: clip;
 }
+.accItem :global(.sk-collapse-body) { overflow: clip; }
 .accItemDone { border-top-color: var(--color-border-success, var(--color-text-success)); }
 
 /* 0 · Current (Ready for Dev), 22 Dec 2026: one container with hairline dividers
@@ -361,7 +363,7 @@
   gap: 0;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--sk-radius-card);
-  overflow: hidden;
+  overflow: clip;
 }
 [data-acc-style="baseline"] .accItem {
   border: 0;
@@ -473,6 +475,8 @@ button.accHead:hover { background-color: var(--color-bg-hover); }
 .promptText { display: flex; flex-direction: column; gap: 4px; border-left: 2px solid var(--color-border-default); padding-left: 12px; }
 /* Prompts keep their line breaks (SkillUp writes numbered lists in the prompt). */
 .promptText p { white-space: pre-line; }
+/* scroll-margin: a box that takes the focus clears the failed-save status pinned at the bottom. */
+.answer, .responseInput { scroll-margin-bottom: 152px; }
 .answer { resize: vertical; min-height: 96px; width: 100%; }
 .breakdownLabel { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 @media (max-width: 767px) {
@@ -515,7 +519,7 @@ button.accHead:hover { background-color: var(--color-bg-hover); }
 [data-acc-style="rail"] .accBody { margin-left: 44px; border: 1px solid var(--color-border-subtle); border-radius: var(--sk-radius-card); }
 
 /* 2 · Left accent spine: one container, hairline dividers, a 3px left bar by state. */
-[data-acc-style="spine"] .accList { gap: 0; border: 1px solid var(--color-border-subtle); border-radius: var(--sk-radius-card); overflow: hidden; }
+[data-acc-style="spine"] .accList { gap: 0; border: 1px solid var(--color-border-subtle); border-radius: var(--sk-radius-card); overflow: clip; }
 [data-acc-style="spine"] .accItem { border: 0; border-radius: 0; box-shadow: inset 3px 0 0 var(--color-border-subtle); }
 [data-acc-style="spine"] .accItem + .accItem { border-top: 1px solid var(--color-border-subtle); }
 [data-acc-style="spine"] .accItem[data-state="done"] { box-shadow: inset 3px 0 0 var(--color-border-success); }
