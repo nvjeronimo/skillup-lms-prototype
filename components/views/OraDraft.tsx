@@ -78,7 +78,7 @@ const COPY = {
   },
   saved: {
     icon: Check,
-    title: "Draft saved",
+    title: "Written response saved",
     text: "Not submitted yet. Finish it later.",
   },
   error: {
@@ -88,7 +88,8 @@ const COPY = {
   },
 } as const;
 
-/** DS `LMS / Autosave Status` (19975:538137). One per ORA, after the last prompt. */
+/** DS `LMS / Autosave Status` (19975:538137). One per ORA, after the last prompt and before the
+ *  upload, as in Open edX: it covers the written answers only, files are sent on their own. */
 export function DraftStatus({ status }: { status: DraftState }) {
   const copy = status === "idle" ? null : COPY[status];
   return (
